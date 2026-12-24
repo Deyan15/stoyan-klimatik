@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Стоян и откраднатият климатик</title>
+<meta name="description" content="Пикселен платформър на български: 10 нива, босове и един откраднат климатик.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#120c18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Стоян">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+// Пуснато от иконата на телефона: направо в играта
+if (navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) location.replace('igra.html');
+if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #120c18; color: #ffe9d0; font: 17px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  .hero { display: block; width: 100%; height: 46vh; min-height: 220px; object-fit: cover; image-rendering: pixelated; border-bottom: 4px solid #ffd23c; }
+  main { max-width: 640px; margin: auto; padding: 24px 18px 48px; }
+  h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.1; color: #ffd23c; text-shadow: 3px 3px 0 #c8402c; }
+  h2 { margin: 32px 0 10px; font-size: 20px; color: #ffd23c; }
+  p { margin: 0 0 16px; }
+  .btn { display: block; margin: 12px 0; padding: 14px; text-align: center; font-weight: bold; font-size: 19px; color: #fff; text-decoration: none; background: #c8402c; border: 3px solid #ffd23c; box-shadow: 0 0 0 3px #1a1020, 0 8px 0 0 #8f5a14; }
+  .btn.blue { background: #2f6fd8; }
+  .btn:active { transform: translateY(5px); box-shadow: 0 0 0 3px #1a1020, 0 3px 0 0 #8f5a14; }
+  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+  ol { margin: 0; padding-left: 28px; }
+  li { margin-bottom: 8px; }
+  b { color: #8ff0ff; }
+  small { display: block; font-size: 14px; color: #b8b0d0; margin-top: 18px; }
+  .ios .android, .droid .iphone { display: none; }
+</style>
+</head>
+<body>
+<img class="hero" src="cover.png" alt="Стоян, ядосаното слънце и летящият климатик">
+<main>
+  <h1>Стоян и откраднатият климатик</h1>
+  <p>42 градуса на сянка. Котарак му открадна климатика. Стоян тръгва да си го върне.</p>
+  <section class="iphone">
+    <h2>iPhone и iPad</h2>
+    <ol>
+      <li>Отвори тази страница в <b>Safari</b>.</li>
+      <li>Натисни <b>Споделяне</b> (квадратчето със стрелка нагоре).</li>
+      <li>Избери <b>Добавяне към Начален екран</b>.</li>
+      <li>Пусни играта от иконата. Отваря се на цял екран и върви без интернет.</li>
+    </ol>
+  </section>
+  <section class="android">
+    <h2>Android</h2>
+    <a class="btn blue" href="https://github.com/Deyan15/stoyan-klimatik/releases/latest/download/stoyan.apk">ИЗТЕГЛИ APK</a>
+    <p>При първото инсталиране телефонът ще поиска разрешение за приложения от браузъра.</p>
+  </section>
+  <h2>Без инсталиране</h2>
+  <a class="btn" href="igra.html">ИГРАЙ В БРАУЗЪРА</a>
+  <small>На компютър: стрелки, SPACE за скок, J удар, K студ и топло, L дистанционно, P пауза.</small>
+</main>
+<script>
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) document.body.classList.add('ios');
+  else if (/Android/.test(ua)) document.body.classList.add('droid');
+</script>
+</body>
+</html>

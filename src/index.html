@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Стоян и откраднатият климатик</title>
+<!--APP-->
+<meta name="claude:search" content="Пикселен 2D платформър на български в стил 16-битови игри. Герой с черни очила гони откраднатия си климатик през 10 нива с босове, карта и комична история. Играе се с клавиатура или с пикселни бутони на телефон. Pixel art side-scrolling platformer browser game.">
+<style>
+  :root { --t: env(safe-area-inset-top, 0px); --r: env(safe-area-inset-right, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); }
+  html, body { margin: 0; height: 100%; background: #120c18; overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body { background-size: 64px 32px; image-rendering: pixelated; }
+  #wrap { position: fixed; inset: var(--t) var(--r) var(--b) var(--l); display: flex; align-items: center; justify-content: center; }
+  canvas { image-rendering: pixelated; display: block; touch-action: none; }
+  #c { box-shadow: 0 0 0 2px #1a1020; }
+  #pad, #unit { display: none; }
+  .touch #pad { display: block; }
+  .grp { position: fixed; }
+  .grp canvas { position: absolute; opacity: .88; }
+  .dir { left: calc(var(--l) + 4px); bottom: calc(var(--b) + 4px); padding: 10px; width: 144px; height: 144px; }
+  .act { right: calc(var(--r) + 4px); bottom: calc(var(--b) + 4px); width: 172px; height: 164px; }
+  .act [data-a=jump] { right: 8px; bottom: 8px; }
+  .act [data-a=shoot] { right: 96px; bottom: 8px; }
+  .act [data-a=hit] { right: 96px; bottom: 84px; }
+  .act [data-a=mode] { right: 12px; bottom: 96px; }
+  .left { left: calc(var(--l) + 14px); bottom: calc(var(--b) + 172px); width: 68px; height: 52px; }
+  .mid { right: calc(var(--r) + 8px); top: calc(var(--t) + 8px); width: 104px; height: 48px; }
+  .mid [data-a=pause] { right: 0; }
+  .mid [data-a=full] { right: 54px; }
+  @media (orientation: landscape) {
+    .quiet .dir, .quiet .act, .quiet .left { display: none; }
+    /* Бутоните ползват и ивиците до изреза на камерата */
+    .touch #wrap { bottom: 0; }
+    .grp canvas { opacity: .8; }
+    .dir { left: max(4px, var(--l) * .3); bottom: max(4px, var(--b) * .5); }
+    .act { right: max(4px, var(--r) * .3); bottom: max(4px, var(--b) * .5); }
+    .left { left: max(14px, var(--l) * .45); bottom: auto; top: max(62px, 16%); }
+    .mid { right: max(8px, var(--r) * .45); top: max(10px, var(--t)); }
+    .mid { width: 48px; height: 104px; }
+    .mid [data-a=full] { right: 0; top: 54px; }
+  }
+  @media (orientation: portrait) {
+    .touch #wrap { inset: calc(var(--t) + 6px) 0 auto 0; height: 56.25vw; }
+    .left { bottom: auto; top: calc(var(--t) + 56.25vw + 20px); }
+    .mid { top: calc(var(--t) + 56.25vw + 22px); }
+    .dir { bottom: calc(var(--b) + 28px); }
+    .act { bottom: calc(var(--b) + 28px); }
+    .grp canvas { opacity: 1; }
+  }
+  @media (orientation: portrait) and (min-height: 620px) {
+    #unit { display: block; position: fixed; left: 0; right: 0; top: calc(var(--t) + 56.25vw + 84px); }
+    #unit canvas { width: 344px; max-width: 100%; margin: auto; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c" width="320" height="180"></canvas></div>
+<script>
+/*BUNDLE*/
+</script>
+</body>
+</html>

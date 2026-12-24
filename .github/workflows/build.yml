@@ -1,0 +1,45 @@
+name: Игра
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: { group: build, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py
+      - name: APK
+        env: { VERSION: "${{ github.run_number }}" }
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/3[4-9]* | sort -V | tail -1)
+          JAR=$(ls "$ANDROID_HOME"/platforms/android-3[4-9]/android.jar | sort -V | tail -1)
+          mkdir -p out/classes out/assets
+          cp web/igra.html out/assets/
+          "$BT/aapt2" compile --dir android/res -o out/res.zip
+          "$BT/aapt2" link -I "$JAR" --manifest android/AndroidManifest.xml -A out/assets --min-sdk-version 24 --target-sdk-version 34 --version-code "$VERSION" --version-name "1.$VERSION" -o out/raw.apk out/res.zip
+          javac --release 11 -cp "$JAR" -d out/classes android/src/MainActivity.java
+          "$BT/d8" --release --min-api 24 --lib "$JAR" --output out $(find out/classes -name '*.class')
+          (cd out && zip -q raw.apk classes.dex)
+          "$BT/zipalign" -f 4 out/raw.apk out/stoyan.apk
+          "$BT/apksigner" sign --ks android/debug.keystore --ks-pass pass:android --ks-key-alias stoyan out/stoyan.apk
+          "$BT/apksigner" verify --verbose out/stoyan.apk
+          "$BT/aapt2" dump badging out/stoyan.apk | head -8
+      - name: Издание
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "v1.${{ github.run_number }}" out/stoyan.apk --title "Версия 1.${{ github.run_number }}" --notes "Изтегли stoyan.apk и го отвори на телефона си с Android."
+  pages:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web }
+      - id: deploy
+        uses: actions/deploy-pages@v4
