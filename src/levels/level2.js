@@ -3,9 +3,9 @@ export const LEVEL2 = {
   outro: 'НАПРЕД КЪМ ПАЗАРА!',
   signs: ['[SPACE] ↑↑↑', '[J]'],
   extras: { M: [
-    { w: 48, dx: 9, sp: 0.8, style: 'tractor' },
+    { w: 48, dx: 11, sp: 0.8, style: 'tractor' },
     { w: 40, dy: -7, sp: 0.6, style: 'crate' },
-    { w: 48, dx: 12, sp: 0.9, style: 'tractor' },
+    { w: 48, dx: 14, sp: 0.9, style: 'tractor' },
   ] },
   chunks: [
     { a: [

@@ -3,7 +3,7 @@ export const LEVEL9 = {
   id: 9, name: 'СКЛАДЪТ ЗА КЛИМАТИЦИ', intro: 'Хиляди климатици. Нито един не е неговият.', theme: 'store', music: 'store', heatSeconds: 95,
   outro: 'СТУДЕНО Е. БЛИЗО Е!',
   signs: ['↑↑↑ ?!'],
-  extras: { M: [{ w: 48, dx: 8, sp: 0.9, style: 'ac' }, { w: 40, dy: -7, sp: 0.7, style: 'ac' }], O: [6] },
+  extras: { M: [{ w: 48, dx: 10, sp: 1, style: 'ac' }, { w: 40, dy: -7, sp: 0.7, style: 'ac' }], O: [6] },
   chunks: [
     { a: [
       '..............o.o...................',

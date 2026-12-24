@@ -78,6 +78,11 @@ function playReal(def, nodes, next, pol) {
       if (on.dx ? Math.abs(on.x - on.ox - Math.max(0, on.dx) * 16) < 5 : on.y - on.oy - Math.min(0, on.dy) * 16 < 5) break;
       step({});
     }
+    // От края на хоризонтална платформа скача напред към брега
+    if (on && on.dx) {
+      for (let i = 0; i < 90 && (i < 3 || !p.ground || p.bottom === on.y && p.x < on.x + on.w); i++) step({ right: true, jump: p.x + p.w > on.x + on.w - 8 || !p.ground });
+      return;
+    }
     const m = on ? null : movers.find((q) => p.x > Math.min(q.ox, q.ox + q.dx * 16) - 70 && p.x < q.ox + q.w && p.bottom > Math.min(q.oy, q.oy + q.dy * 16) - 20 && p.bottom < Math.max(q.oy, q.oy + q.dy * 16) + 60);
     if (m) for (let i = 0; i < 900; i++) {
       if (m.dx ? m.x + m.w > p.x - 6 && m.x - p.x - p.w < 26 && Math.abs(m.y - p.bottom) < 60 : p.bottom - m.y < 24) break;
