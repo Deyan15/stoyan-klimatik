@@ -4,10 +4,13 @@
 // Щайгите и ледът се махат (винаги могат да се счупят или стопят), противниците също.
 import './headless.mjs';
 import { World, newRun } from '../src/game/world.js';
-import { Player } from '../src/game/player.js';
+import { Player, PHYS } from '../src/game/player.js';
 import { LEVELS } from '../src/levels/index.js';
 import { overlap } from '../src/core/gfx.js';
 
+// Проба с по-слаб скок или друга скорост: JUMP=4.6 SPEED=2.3 node tools/verify.mjs 8
+if (process.env.JUMP) PHYS.jump = +process.env.JUMP;
+if (process.env.SPEED) PHYS.move = +process.env.SPEED;
 const only = process.argv[2] && +process.argv[2];
 let failed = false;
 
@@ -16,7 +19,7 @@ function policies() {
   const add = (name, f) => out.push([name, f]);
   for (const d of [1, -1]) {
     const go = d > 0 ? 'right' : 'left', back = d > 0 ? 'left' : 'right';
-    for (const run of [false, true]) {
+    for (const run of [false]) {
       for (const n of [5, 14, 40]) add(`ходи${d}`, (k) => (k < n ? { [go]: true, run } : null));
       for (const hold of [3, 40]) for (const air of [12, 26, 200]) add(`скок${d}`, (k, p, m) => (m.landed ? null : { jump: k < hold, [go]: k < air, run }));
       add(`ръб${d}`, (k, p, m, w) => {

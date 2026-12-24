@@ -17,33 +17,29 @@
   .touch #pad { display: block; }
   .grp { position: fixed; }
   .grp canvas { position: absolute; opacity: .88; }
-  .dir { left: calc(var(--l) + 4px); bottom: calc(var(--b) + 4px); padding: 10px; width: 144px; height: 144px; }
-  .act { right: calc(var(--r) + 4px); bottom: calc(var(--b) + 4px); width: 172px; height: 164px; }
-  .act [data-a=jump] { right: 8px; bottom: 8px; }
-  .act [data-a=shoot] { right: 96px; bottom: 8px; }
-  .act [data-a=hit] { right: 96px; bottom: 84px; }
-  .act [data-a=mode] { right: 12px; bottom: 96px; }
-  .left { left: calc(var(--l) + 14px); bottom: calc(var(--b) + 172px); width: 68px; height: 52px; }
+  .dir { left: calc(var(--l) + 4px); bottom: calc(var(--b) + 4px); box-sizing: border-box; padding: 14px; width: 180px; height: 180px; }
+  .act { right: calc(var(--r) + 4px); bottom: calc(var(--b) + 4px); width: 192px; height: 190px; }
+  .act [data-a=jump] { right: 6px; bottom: 6px; }
+  .act [data-a=shoot] { right: 110px; bottom: 6px; }
+  .act [data-a=hit] { right: 110px; bottom: 98px; }
+  .act [data-a=mode] { right: 10px; bottom: 112px; }
   .mid { right: calc(var(--r) + 8px); top: calc(var(--t) + 8px); width: 104px; height: 48px; }
   .mid [data-a=pause] { right: 0; }
   .mid [data-a=full] { right: 54px; }
   @media (orientation: landscape) {
-    .quiet .dir, .quiet .act, .quiet .left { display: none; }
     /* Бутоните ползват и ивиците до изреза на камерата */
     .touch #wrap { bottom: 0; }
     .grp canvas { opacity: .8; }
     .dir { left: max(4px, var(--l) * .3); bottom: max(4px, var(--b) * .5); }
     .act { right: max(4px, var(--r) * .3); bottom: max(4px, var(--b) * .5); }
-    .left { left: max(14px, var(--l) * .45); bottom: auto; top: max(62px, 16%); }
     .mid { right: max(8px, var(--r) * .45); top: max(10px, var(--t)); }
     .mid { width: 48px; height: 104px; }
     .mid [data-a=full] { right: 0; top: 54px; }
   }
   @media (orientation: portrait) {
     .touch #wrap { inset: calc(var(--t) + 6px) 0 auto 0; height: 56.25vw; }
-    .left { bottom: auto; top: calc(var(--t) + 56.25vw + 20px); }
     .mid { top: calc(var(--t) + 56.25vw + 22px); }
-    .dir { bottom: calc(var(--b) + 28px); }
+    .dir { left: calc(var(--l) - 8px); bottom: calc(var(--b) + 28px); }
     .act { bottom: calc(var(--b) + 28px); }
     .grp canvas { opacity: 1; }
   }

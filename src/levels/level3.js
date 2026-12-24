@@ -1,7 +1,7 @@
 export const LEVEL3 = {
   id: 3, name: 'ПАЗАРЪТ', intro: 'Пробвай, моето момче! Без пари!', theme: 'market', music: 'market', heatSeconds: 75,
   outro: 'МИРИШЕ НА ЗАХАР...',
-  signs: ['[SHIFT] → → →'],
+  signs: ['[→] → → →'],
   extras: { M: [{ w: 48, dy: -6, sp: 0.7, style: 'crate' }], O: [8] },
   chunks: [
     { a: [

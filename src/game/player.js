@@ -3,7 +3,7 @@ import { approach, clamp } from '../core/gfx.js';
 import { moveX, moveY } from './physics.js';
 
 export const PHYS = {
-  walk: 1.5, run: 2.65, crawl: 0.8, swim: 1.35,
+  move: 2.45, crawl: 0.8, swim: 1.35,
   accG: 0.17, accA: 0.13, stop: 0.22, skid: 0.34, stopA: 0.05,
   jump: 4.95, runBonus: 0.25, gravUp: 0.2, gravDown: 0.34, cut: 0.45, maxFall: 5.6,
   coyote: 7, buffer: 8,
@@ -99,7 +99,7 @@ export class Player {
     if (this.low && this.sliding && !wantLow && this.setLow(world, false)) this.sliding = false;
 
     // Хоризонтално
-    const max = this.swimming ? P.swim : this.low ? P.crawl : d.run ? P.run : P.walk;
+    const max = this.swimming ? P.swim : this.low ? P.crawl : P.move;
     if (this.sliding) this.vx = approach(this.vx, 0, P.slideDrag * grip);
     else if (dir) {
       const turning = this.vx * dir < 0;
@@ -227,7 +227,7 @@ export class Player {
     else if (this.shootT) a = 'shoot';
     else if (this.swimming && !this.ground) a = 'swim';
     else if (!this.ground) a = gripping ? 'wall' : this.vy < 0.4 ? 'jump' : 'fall';
-    else if (v > 1.75) a = 'run';
+    else if (v > 1.5) a = 'run';
     else if (v > 0.15 || dir) a = 'walk';
     else if (this.heat > 82) a = 'rage';
     else a = this.idleT % 300 > 190 && this.idleT % 300 < 262 ? 'wipe' : 'idle';

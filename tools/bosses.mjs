@@ -27,9 +27,10 @@ function brain(w, b, p, n) {
   if (b.mini) {
     if (b.open) { if (Math.abs(dx) > 24) { to(dx); d.run = true; } else { to(Math.sign(dx) * (p.dir !== Math.sign(dx))); d.hit = n % 6 < 2; } }
     else if (b.marks.length) { const m = b.marks.find((x) => Math.abs(x - p.cx) < 22); if (m) to(p.cx > m ? 1 : -1); }
+    else if (near && near.kind === 'pastry') to(near.x > p.cx ? -1 : 1);
     else if (Math.abs(dx) < 100 && b.state !== 'dash' && !near) to(p.x < b.x0 + 40 ? 1 : p.x > b.x1 - 50 ? -1 : -dx);
     if (b.state === 'dash' && Math.abs(dx) < 62 && Math.sign(dx) !== b.dir) d.jump = true;
-    if (near && near.kind === 'note' && near.y > p.y + 14) d.jump = true;
+    if (near && ((near.kind === 'note' && near.y > p.y + 14) || near.kind === 'wave')) d.jump = true;
     if (!p.ground && p.vy < 0) d.jump = true;
     return d;
   }

@@ -71,8 +71,8 @@ const settingItems = () => [
 ];
 
 // Помощен екран с управлението
-const CONTROLS = [['← →  A D', 'ХОДИ'], ['SPACE', 'СКОК, В ПОЛЕТ С ВЕНТИЛАТОР: ЗАДРЪЖ'], ['SHIFT', 'ТИЧАЙ'], ['↓  S', 'КЛЕКНИ, В ТИЧАНЕ: ПЛЪЗГАНЕ'], ['↓ + SPACE', 'СЛЕЗ ПРЕЗ ТЪНКА ПЛАТФОРМА'], ['K', 'СМЯНА СТУД / ТОПЛО'], ['L', 'ДИСТАНЦИОННО'], ['J', 'УДАР ИЛИ ЧЕХЪЛ'], ['P  ESC', 'ПАУЗА']];
-const TOUCH_CONTROLS = [['← →', 'ХОДИ'], ['СКОК', 'СКОК, В ПОЛЕТ С ВЕНТИЛАТОР: ЗАДРЪЖ'], ['БЯГ', 'ВКЛЮЧВА ТИЧАНЕТО'], ['↓', 'КЛЕКНИ, В ТИЧАНЕ: ПЛЪЗГАНЕ'], ['↓ + СКОК', 'СЛЕЗ ПРЕЗ ТЪНКА ПЛАТФОРМА'], ['СТУД', 'СМЕНЯ СТУД / ТОПЛО'], ['ОГЪН', 'ДИСТАНЦИОННО'], ['УДАР', 'УДАР ИЛИ ЧЕХЪЛ'], ['II', 'ПАУЗА']];
+const CONTROLS = [['← →  A D', 'ХОДИ'], ['SPACE', 'СКОК, В ПОЛЕТ С ВЕНТИЛАТОР: ЗАДРЪЖ'], ['↓  S', 'КЛЕКНИ, В ДВИЖЕНИЕ: ПЛЪЗГАНЕ'], ['↓ + SPACE', 'СЛЕЗ ПРЕЗ ТЪНКА ПЛАТФОРМА'], ['K', 'СМЯНА СТУД / ТОПЛО'], ['L', 'ДИСТАНЦИОННО'], ['J', 'УДАР ИЛИ ЧЕХЪЛ'], ['P  ESC', 'ПАУЗА']];
+const TOUCH_CONTROLS = [['ДЖОЙСТИК', 'ХОДИ'], ['СКОК', 'СКОК, В ПОЛЕТ С ВЕНТИЛАТОР: ЗАДРЪЖ'], ['↓', 'КЛЕКНИ, В ДВИЖЕНИЕ: ПЛЪЗГАНЕ'], ['↓ + СКОК', 'СЛЕЗ ПРЕЗ ТЪНКА ПЛАТФОРМА'], ['СТУД', 'СМЕНЯ СТУД / ТОПЛО'], ['ОГЪН', 'ДИСТАНЦИОННО'], ['УДАР', 'УДАР ИЛИ ЧЕХЪЛ'], ['II', 'ПАУЗА']];
 export function drawControls(g) {
   panelBox(g, 10, 8, 300, 164);
   drawText(g, 'УПРАВЛЕНИЕ', VW / 2, 14, { scale: 2, align: 'center', color: '#ffd23c', outline: INK });
@@ -243,7 +243,7 @@ export class PlayScene {
       return;
     }
     w.update(input);
-    if (w.state === 'lost' && w.stateT === 90) {
+    if (w.state === 'lost' && w.stateT === (w.why === 'heat' ? 200 : 90)) {
       if (this.run.lives > 0) this.game.go('play', { level: this.level, run: this.run });
       else this.game.go('over', { level: this.level, run: this.def.boss ? this.bossRun(true) : undefined });
     }
@@ -266,6 +266,10 @@ export class PlayScene {
     drawHeatVignette(g, (w.player.heat - 65) / 35 * (0.75 + Math.sin(w.t * 0.15) * 0.25));
     drawHud(g, w);
     if (w.state === 'lost') drawText(g, w.why === 'heat' ? 'ПРЕГРЯ!' : 'ОХ!', VW / 2, 66, { scale: 3, align: 'center', color: '#ff7a4a', outline: INK });
+    if (w.state === 'lost' && w.why === 'heat') {
+      drawText(g, 'СКАЛАТА „ЖЕГА“ СЕ НАПЪЛНИ: -1 ЖИВОТ', VW / 2, 100, { align: 'center', color: '#fff', outline: INK });
+      drawText(g, 'ПОЧИВАЙ НА СЯНКА И ПИЙ АЙРЯН', VW / 2, 112, { align: 'center', color: '#8ff0ff', outline: INK });
+    }
     if (w.state === 'won') drawText(g, this.def.outro, VW / 2, 56, { scale: textWidth(this.def.outro) > 150 ? 1 : 2, align: 'center', color: '#ffe36b', outline: INK });
     if (this.card > 0) this.drawCard(g);
     if (this.paused) {

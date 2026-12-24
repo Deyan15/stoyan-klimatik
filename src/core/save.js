@@ -4,6 +4,7 @@ const blankSave = () => ({
   unlocked: 1,
   seenIntro: false,
   finished: false,
+  heatSeen: false, // показано ли е обяснението за жегата
   levels: {}, // id -> {done, parts:[bool x3], time}
   stats: { time: 0, deaths: 0 },
   settings: { music: 7, sfx: 8, shake: true },
@@ -18,6 +19,7 @@ export function loadSave() {
     save.unlocked = Math.min(10, Math.max(d.unlocked || 1, ...Object.keys(save.levels).map((k) => +k + 1)));
     save.seenIntro = !!d.seenIntro;
     save.finished = !!d.finished;
+    save.heatSeen = !!d.heatSeen;
     Object.assign(save.stats, d.stats);
     Object.assign(save.settings, d.settings);
   } catch (e) {

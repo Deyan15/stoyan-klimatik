@@ -1,7 +1,8 @@
 // Индикатори по време на игра.
 import { VW, VH, clamp, mixHex } from '../core/gfx.js';
-import { drawText } from '../core/font.js';
+import { drawText, textWidth } from '../core/font.js';
 import { ART } from '../art/objects.js';
+import { save } from '../core/save.js';
 import { stoyanFrame, STOYAN_ORIGIN, HEAT_STEPS } from '../art/stoyan.js';
 
 const O = '#1a1020';
@@ -31,6 +32,21 @@ export function drawHud(g, w) {
   g.fillStyle = '#ffffff50';
   g.fillRect(x, y + 1, n, 1);
   drawText(g, 'ЖЕГА', x + W + 4, y, { color: hot ? '#ff7a4a' : p.cooling ? '#8ff0ff' : '#fff', outline: O });
+
+  // Обяснение на жегата: веднъж при половин скала и всеки път преди прегряване
+  if (p.heat < 45) w.heatTip = Math.min(w.heatTip || 0, 0);
+  if (p.heat >= 50 && !save.heatSeen) {
+    save.heatSeen = true;
+    w.heatTip = 300;
+  }
+  if (w.heatTip > 0) w.heatTip--;
+  if (w.state === 'play' && !(w.boss && w.boss.lockCam) && (p.heat > 80 || w.heatTip > 0)) {
+    const L = p.cooling ? ['ОХЛАЖДАШ СЕ...'] : p.heat > 80 ? ['ОЩЕ МАЛКО И ГУБИШ ЖИВОТ!', 'ТЪРСИ СЯНКА, АЙРЯН ИЛИ ВЕНТИЛАТОР'] : ['ПЪЛНА СКАЛА „ЖЕГА“ = ГУБИШ ЖИВОТ.', 'ОХЛАЖДАТ ТЕ СЯНКА, АЙРЯН, ВЕНТИЛАТОР, ВОДА'];
+    const lw = Math.max(...L.map(textWidth)) + 12;
+    g.fillStyle = '#1a1020d0';
+    g.fillRect(Math.round(VW / 2 - lw / 2), 26, lw, 4 + L.length * 11);
+    L.forEach((s, i) => drawText(g, s, VW / 2, 29 + i * 11, { align: 'center', color: i || !hot ? '#fff' : '#ffe36b' }));
+  }
 
   // Режим
   const mx = VW / 2 + 22;

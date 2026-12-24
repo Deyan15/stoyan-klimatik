@@ -25,33 +25,29 @@
   .touch #pad { display: block; }
   .grp { position: fixed; }
   .grp canvas { position: absolute; opacity: .88; }
-  .dir { left: calc(var(--l) + 4px); bottom: calc(var(--b) + 4px); padding: 10px; width: 144px; height: 144px; }
-  .act { right: calc(var(--r) + 4px); bottom: calc(var(--b) + 4px); width: 172px; height: 164px; }
-  .act [data-a=jump] { right: 8px; bottom: 8px; }
-  .act [data-a=shoot] { right: 96px; bottom: 8px; }
-  .act [data-a=hit] { right: 96px; bottom: 84px; }
-  .act [data-a=mode] { right: 12px; bottom: 96px; }
-  .left { left: calc(var(--l) + 14px); bottom: calc(var(--b) + 172px); width: 68px; height: 52px; }
+  .dir { left: calc(var(--l) + 4px); bottom: calc(var(--b) + 4px); box-sizing: border-box; padding: 14px; width: 180px; height: 180px; }
+  .act { right: calc(var(--r) + 4px); bottom: calc(var(--b) + 4px); width: 192px; height: 190px; }
+  .act [data-a=jump] { right: 6px; bottom: 6px; }
+  .act [data-a=shoot] { right: 110px; bottom: 6px; }
+  .act [data-a=hit] { right: 110px; bottom: 98px; }
+  .act [data-a=mode] { right: 10px; bottom: 112px; }
   .mid { right: calc(var(--r) + 8px); top: calc(var(--t) + 8px); width: 104px; height: 48px; }
   .mid [data-a=pause] { right: 0; }
   .mid [data-a=full] { right: 54px; }
   @media (orientation: landscape) {
-    .quiet .dir, .quiet .act, .quiet .left { display: none; }
     /* Бутоните ползват и ивиците до изреза на камерата */
     .touch #wrap { bottom: 0; }
     .grp canvas { opacity: .8; }
     .dir { left: max(4px, var(--l) * .3); bottom: max(4px, var(--b) * .5); }
     .act { right: max(4px, var(--r) * .3); bottom: max(4px, var(--b) * .5); }
-    .left { left: max(14px, var(--l) * .45); bottom: auto; top: max(62px, 16%); }
     .mid { right: max(8px, var(--r) * .45); top: max(10px, var(--t)); }
     .mid { width: 48px; height: 104px; }
     .mid [data-a=full] { right: 0; top: 54px; }
   }
   @media (orientation: portrait) {
     .touch #wrap { inset: calc(var(--t) + 6px) 0 auto 0; height: 56.25vw; }
-    .left { bottom: auto; top: calc(var(--t) + 56.25vw + 20px); }
     .mid { top: calc(var(--t) + 56.25vw + 22px); }
-    .dir { bottom: calc(var(--b) + 28px); }
+    .dir { left: calc(var(--l) - 8px); bottom: calc(var(--b) + 28px); }
     .act { bottom: calc(var(--b) + 28px); }
     .grp canvas { opacity: 1; }
   }
@@ -436,7 +432,6 @@ const KEYMAP = {
   ArrowUp: 'up', KeyW: 'up',
   ArrowDown: 'down', KeyS: 'down',
   Space: 'jump',
-  ShiftLeft: 'run', ShiftRight: 'run',
   KeyL: 'shoot', KeyX: 'shoot', KeyK: 'mode', KeyC: 'mode', KeyJ: 'hit', KeyZ: 'hit',
   KeyP: 'pause', Escape: 'pause', Enter: 'ok',
 };
@@ -445,10 +440,7 @@ const keysDown = new Set(); // физически натиснати клави�
 const latch = new Set(); // натиснати от последната стъпка насам
 const touchDown = new Set();
 
-const input = { down: {}, pressed: {}, touch: false, touchRun: false, tap: null, nextTap: null, onFirst: null };
-function setTouchRun(on) {
-  input.touchRun = on;
-}
+const input = { down: {}, pressed: {}, touch: false, tap: null, nextTap: null, onFirst: null };
 
 function firstGesture() {
   if (input.onFirst) input.onFirst();
@@ -459,7 +451,6 @@ function pollInput() {
   const now = {};
   for (const c of keysDown) now[KEYMAP[c]] = true;
   for (const a of touchDown) now[a] = true;
-  if (input.touchRun) now.run = true;
   input.pressed = {};
   for (const a of latch) {
     input.pressed[a] = true;
@@ -709,7 +700,7 @@ function acSprite() {
 }
 
 // ---- src/core/touchpad.js
-// Сензорно управление: пикселни бутони в стила на играта, кръстата с диагонали и докосване по екрана.
+// Сензорно управление: пикселни бутони в стила на играта, джойстик и докосване по екрана.
 
 
 
@@ -719,7 +710,6 @@ const EDGE = '#1a1020', GOLD = '#ffd23c';
 const ARROW = ['...W...', '..WWW..', '.WWWWW.', 'WWWWWWW', '..WWW..', '..WWW..', '..WWW..'];
 const FIST = ['..WWWWWW...', '.WWwWwWwWW.', '.WWwWwWwWWW', '.WWWWWWWWWW', 'WWWWWWWWWWW', 'WWwwwwWWWWW', '.WWWWWWWWW.', '..WWWWWWW..', '...WWWWW...'];
 const REMOTE = ['WWWWWWWWWWW.', 'WccccWwWwWWR', 'WccccWWWWWWR', 'WccccWwWwWWR', 'WWWWWWWWWWW.'];
-const SPEED = ['.W....WW....', 'WWW..WWWW...', '......WWWWW.', 'WW....WWWWWW', '.....WWWWWWW', '.WW.WWWWWWW.'];
 const CORNERS = ['WWW...WWW', 'W.......W', 'W.......W', '.........', '.........', 'W.......W', 'W.......W', 'WWW...WWW'];
 const PAD_PAL = { W: '#ffffff', w: '#c9a07a', c: '#59d4ff', R: '#ff5a3c' };
 
@@ -754,7 +744,6 @@ const LOOKS = {
   hit: { w: 34, h: 34, fill: '#a86f38', label: 'УДАР', icon: (g) => stampRows(g, FIST, 11, 6) },
   shoot: { w: 34, h: 34, fill: '#2f6fd8', hotFill: '#d8602c', label: 'ОГЪН', icon: (g) => stampRows(g, REMOTE, 11, 8) },
   mode: { w: 36, h: 34, fill: '#1c4f86', hotFill: '#8f2c1c', icon: (g, hot) => g.drawImage(ART.modeIcon(hot), 13, 5) },
-  run: { w: 34, h: 26, fill: '#3f7a6c', onFill: '#4fae5a', label: 'БЯГ', icon: (g) => stampRows(g, SPEED, 11, 4) },
   pause: { w: 24, h: 24, fill: '#2a2140', icon: (g) => { g.fillStyle = '#fff'; g.fillRect(8, 7, 3, 8); g.fillRect(13, 7, 3, 8); } },
   full: { w: 24, h: 24, fill: '#2a2140', icon: (g) => stampRows(g, CORNERS, 8, 7) },
 };
@@ -771,21 +760,44 @@ function buttonArt(name, on, hot) {
     return c;
   });
 }
-const ARM = 24;
-function crossArt(on) {
-  return cached('cross' + on, () => {
-    const S = ARM * 3, [c, g] = makeCanvas(S, S);
-    for (const [name, x, y, turn] of [['up', 1, 0, 0], ['left', 0, 1, 3], ['right', 2, 1, 1], ['down', 1, 2, 2]]) {
-      const hit = on.includes(name);
-      plate(g, x * ARM, y * ARM, ARM, ARM, hit ? '#ff7a4a' : '#2a2140', hit);
-      stampRows(g, ARROW, x * ARM + 9, y * ARM + 7 + (hit ? 2 : 0), turn);
-    }
-    g.fillStyle = EDGE;
-    g.fillRect(ARM + 3, ARM + 3, ARM - 6, ARM - 6);
-    g.fillStyle = '#4a3c50';
-    g.fillRect(ARM + 5, ARM + 5, ARM - 10, ARM - 10);
+// Джойстик: кръгла основа с четири стрелки и топка, която следва палеца
+const BASE = 76, KNOB = 34, REACH = 19;
+const stick = { x: 0, y: 0, on: false };
+function disc(g, cx, cy, r, color) {
+  g.fillStyle = color;
+  for (let y = -r; y < r; y++) {
+    const w = Math.round(Math.sqrt(r * r - (y + 0.5) * (y + 0.5)));
+    g.fillRect(cx - w, cy + y, w * 2, 1);
+  }
+}
+function baseArt() {
+  return cached('joyBase', () => {
+    const [c, g] = makeCanvas(BASE, BASE), m = BASE / 2;
+    disc(g, m, m, m, EDGE);
+    disc(g, m, m, m - 1, '#8f5a14');
+    disc(g, m, m - 1, m - 2, GOLD);
+    disc(g, m, m - 1, m - 4, '#2a2140');
+    disc(g, m, m, m - 9, '#1c1630');
+    for (const [x, y, turn] of [[m - 4, 5, 0], [BASE - 13, m - 4, 1], [m - 4, BASE - 14, 2], [5, m - 4, 3]]) stampRows(g, ARROW, x, y, turn);
     return c;
   });
+}
+function knobArt(on) {
+  return cached('joyKnob' + on, () => {
+    const [c, g] = makeCanvas(KNOB, KNOB), m = KNOB / 2;
+    disc(g, m, m, m, EDGE);
+    disc(g, m, m, m - 1, GOLD);
+    disc(g, m, m, m - 3, on ? '#d8502c' : '#a8331f');
+    disc(g, m, m - 1, m - 4, on ? '#ff7a4a' : '#c8402c');
+    disc(g, m - 4, m - 6, 4, '#ffffff70');
+    return c;
+  });
+}
+function joyArt() {
+  const [c, g] = makeCanvas(BASE, BASE), at = (BASE - KNOB) / 2;
+  g.drawImage(baseArt(), 0, 0);
+  g.drawImage(knobArt(stick.on), Math.round(at + stick.x * REACH), Math.round(at + stick.y * REACH));
+  return c;
 }
 // Тухлена стена зад екрана
 function wallArt() {
@@ -814,18 +826,19 @@ function drawPad(hot, playing) {
     wasPlaying = playing;
     document.body.classList.toggle('quiet', !playing);
     touchDown.clear();
+    Object.assign(stick, { x: 0, y: 0, on: false });
   }
-  const state = [...touchDown].sort().join() + '|' + input.touchRun + '|' + !!hot;
+  const state = [...touchDown].sort().join() + '|' + Math.round(stick.x * REACH) + '|' + Math.round(stick.y * REACH) + '|' + stick.on + '|' + !!hot;
   if (state === shown) return;
   shown = state;
-  for (const name in LOOKS) paint(views[name], buttonArt(name, name === 'run' ? input.touchRun : touchDown.has(name), !!hot));
-  paint(views.cross, crossArt(['up', 'left', 'right', 'down'].filter((a) => touchDown.has(a)).join()));
+  for (const name in LOOKS) paint(views[name], buttonArt(name, touchDown.has(name), !!hot));
+  paint(views.joy, joyArt());
 }
 
 function initPad(root, screen) {
   const pad = document.createElement('div');
   pad.id = 'pad';
-  pad.innerHTML = '<div id="unit"></div><div class="grp dir"></div><div class="grp act"></div><div class="grp left"></div><div class="grp mid"></div>';
+  pad.innerHTML = '<div id="unit"></div><div class="grp dir"></div><div class="grp act"></div><div class="grp mid"></div>';
   root.appendChild(pad);
   root.style.backgroundImage = `url(${wallArt().toDataURL()})`;
   const add = (box, name, w, h) => {
@@ -836,9 +849,9 @@ function initPad(root, screen) {
     pad.querySelector(box).appendChild(c);
     views[name] = c;
   };
-  for (const [name, box] of [['jump', '.act'], ['shoot', '.act'], ['hit', '.act'], ['mode', '.act'], ['run', '.left'], ['pause', '.mid']]) add(box, name, LOOKS[name].w, LOOKS[name].h);
+  for (const [name, box] of [['jump', '.act'], ['shoot', '.act'], ['hit', '.act'], ['mode', '.act'], ['pause', '.mid']]) add(box, name, LOOKS[name].w, LOOKS[name].h);
   add('.mid', 'full', 24, 24);
-  add('.dir', 'cross', ARM * 3, ARM * 3);
+  add('.dir', 'joy', BASE, BASE);
   if (!document.fullscreenEnabled) views.full.style.display = 'none';
 
   // Климатик и подсказка между екрана и бутоните при изправен телефон
@@ -856,16 +869,19 @@ function initPad(root, screen) {
   if (matchMedia('(pointer: coarse)').matches) showPad();
   addEventListener('touchstart', showPad, { passive: true });
 
-  // Кръстатата следи пръста и извън нея; по диагонал дава две посоки
+  // Топката следва палеца и извън основата. Посоката е ясна: настрани върви с една скорост,
+  // а надолу иска по-ясно движение, за да не кляка Стоян по погрешка
   const dirs = (t) => {
-    const r = views.cross.getBoundingClientRect(), x = (t.clientX - r.left - r.width / 2) / r.width, y = (t.clientY - r.top - r.height / 2) / r.height, out = [];
-    if (Math.abs(x) > 0.1 && Math.abs(x) > Math.abs(y) * 0.45) out.push(x > 0 ? 'right' : 'left');
-    if (Math.abs(y) > 0.14 && Math.abs(y) > Math.abs(x) * 0.75) out.push(y > 0 ? 'down' : 'up');
+    const r = views.joy.getBoundingClientRect(), R = r.width / 2, out = [];
+    const x = (t.clientX - r.left - R) / R, y = (t.clientY - r.top - R) / R, d = Math.hypot(x, y), k = d > 1 ? 1 / d : 1;
+    Object.assign(stick, { x: x * k, y: y * k, on: true });
+    if (Math.abs(x) > 0.2 && Math.abs(x) > Math.abs(y) * 0.5) out.push(x > 0 ? 'right' : 'left');
+    if (Math.abs(y) > 0.4 && Math.abs(y) > Math.abs(x) * 0.9) out.push(y > 0 ? 'down' : 'up');
     return out;
   };
   // Приема и докосване малко встрани от бутона
   const nearest = (t) => {
-    let best = null, d0 = 16;
+    let best = null, d0 = 11;
     for (const name of ['jump', 'shoot', 'hit', 'mode']) {
       const r = views[name].getBoundingClientRect();
       const d = Math.hypot(Math.max(r.left - t.clientX, 0, t.clientX - r.right), Math.max(r.top - t.clientY, 0, t.clientY - r.bottom));
@@ -876,15 +892,19 @@ function initPad(root, screen) {
   const track = (e) => {
     e.preventDefault();
     const now = new Set();
+    let held = false;
     for (const t of e.touches) {
       const zone = t.target.closest ? t.target.closest('.grp') : null;
       if (!zone) continue;
-      if (zone.classList.contains('dir')) dirs(t).forEach((a) => now.add(a));
+      if (zone.classList.contains('dir')) {
+        held = true;
+        dirs(t).forEach((a) => now.add(a));
+      }
       else if (zone.classList.contains('act')) { const a = nearest(t); if (a) now.add(a); }
       else if (t.target.dataset.a === 'pause') now.add('pause');
     }
-    if (e.type === 'touchstart') for (const t of e.changedTouches) if (t.target.dataset.a === 'run') setTouchRun(!input.touchRun);
     if (e.type === 'touchend') for (const t of e.changedTouches) if (t.target.dataset.a === 'full') toggleFull();
+    if (!held) Object.assign(stick, { x: 0, y: 0, on: false });
     for (const a of now) if (!touchDown.has(a)) latch.add(a);
     touchDown.clear();
     for (const a of now) touchDown.add(a);
@@ -916,6 +936,7 @@ const blankSave = () => ({
   unlocked: 1,
   seenIntro: false,
   finished: false,
+  heatSeen: false, // показано ли е обяснението за жегата
   levels: {}, // id -> {done, parts:[bool x3], time}
   stats: { time: 0, deaths: 0 },
   settings: { music: 7, sfx: 8, shake: true },
@@ -930,6 +951,7 @@ function loadSave() {
     save.unlocked = Math.min(10, Math.max(d.unlocked || 1, ...Object.keys(save.levels).map((k) => +k + 1)));
     save.seenIntro = !!d.seenIntro;
     save.finished = !!d.finished;
+    save.heatSeen = !!d.heatSeen;
     Object.assign(save.stats, d.stats);
     Object.assign(save.settings, d.settings);
   } catch (e) {
@@ -2131,7 +2153,7 @@ function moveY(world, e, dy, nudge = 0) {
 
 
 const PHYS = {
-  walk: 1.5, run: 2.65, crawl: 0.8, swim: 1.35,
+  move: 2.45, crawl: 0.8, swim: 1.35,
   accG: 0.17, accA: 0.13, stop: 0.22, skid: 0.34, stopA: 0.05,
   jump: 4.95, runBonus: 0.25, gravUp: 0.2, gravDown: 0.34, cut: 0.45, maxFall: 5.6,
   coyote: 7, buffer: 8,
@@ -2227,7 +2249,7 @@ class Player {
     if (this.low && this.sliding && !wantLow && this.setLow(world, false)) this.sliding = false;
 
     // Хоризонтално
-    const max = this.swimming ? P.swim : this.low ? P.crawl : d.run ? P.run : P.walk;
+    const max = this.swimming ? P.swim : this.low ? P.crawl : P.move;
     if (this.sliding) this.vx = approach(this.vx, 0, P.slideDrag * grip);
     else if (dir) {
       const turning = this.vx * dir < 0;
@@ -2355,7 +2377,7 @@ class Player {
     else if (this.shootT) a = 'shoot';
     else if (this.swimming && !this.ground) a = 'swim';
     else if (!this.ground) a = gripping ? 'wall' : this.vy < 0.4 ? 'jump' : 'fall';
-    else if (v > 1.75) a = 'run';
+    else if (v > 1.5) a = 'run';
     else if (v > 0.15 || dir) a = 'walk';
     else if (this.heat > 82) a = 'rage';
     else a = this.idleT % 300 > 190 && this.idleT % 300 < 262 ? 'wipe' : 'idle';
@@ -2499,7 +2521,7 @@ class Sign extends Thing {
   }
   drawTop(g) {
     if (this.k <= 0) return;
-    const TOUCH = { SPACE: 'СКОК', L: 'ОГЪН', K: 'СТУД', J: 'УДАР', SHIFT: 'БЯГ' };
+    const TOUCH = { SPACE: 'СКОК', L: 'ОГЪН', K: 'СТУД', J: 'УДАР' };
     const parts = this.text.match(/\[[^\]]+\]|\{[^}]+\}|[^[{]+/g).map((s) => {
       if (s[0] === '[') {
         const t = s.slice(1, -1), label = input.touch ? TOUCH[t] || t : t;
@@ -3092,7 +3114,7 @@ class Proj extends Thing {
   }
   // Дистанционното връща атаката на Фреон
   onShot(w, hot, dir) {
-    if (this.kind === 'note') this.gone = true;
+    if (this.kind === 'note' || this.kind === 'pastry') this.gone = true;
     if (this.back || this.kind !== 'ice') return;
     this.back = true;
     this.g = 0;
@@ -3104,7 +3126,7 @@ class Proj extends Thing {
     sfx('boing');
   }
   draw(g) {
-    g.drawImage(this.kind === 'egg' ? ART.egg() : this.kind === 'note' ? ART.note() : this.back ? ART.fireBall() : ART.iceBall(), Math.round(this.x - 1), Math.round(this.y - 1));
+    g.drawImage(this.kind === 'egg' ? ART.egg() : this.kind === 'note' ? ART.note() : this.kind === 'pastry' ? ART.banichka() : this.kind === 'wave' ? ART.shock((this.t >> 2) % 2) : this.back ? ART.fireBall() : ART.iceBall(), Math.round(this.x - 1), Math.round(this.y - 1));
   }
 }
 
@@ -4466,8 +4488,10 @@ const MARTIN_HEAD = [
 ];
 
 // Кадри: 0 стои, 1 крачи, 2 говори по телефона, 3 замаян, 4 крие се зад вестник, 5 хвърля
-function martinSprite(f, dir) {
-  return once(`martin${f}${dir}`, () => {
+// Ядосан: зачервено лице
+const ANGRY_PAL = { ...MARTIN_PAL, s: '#f07a5a', S: '#c84a34', r: '#6a1a18' };
+function martinSprite(f, dir, mad = false) {
+  return once(`martin${f}${dir}${mad}`, () => {
     const p = new Pix(44, 46), X = 13, low = f === 3 ? 3 : f === 1 ? 1 : 0, Y = 3 + low;
     const legs = f === 1 ? [[X, 0, -3], [X + 9, 3, 3]] : [[X + 1, 0, 0], [X + 9, 0, 0]];
     for (const [x, up, dx] of legs) {
@@ -4498,7 +4522,7 @@ function martinSprite(f, dir) {
       // Дупка за шпиониране
       p.rect(X + 2, Y + 14, 4, 3, 'G').set(X + 3, Y + 14, 'w');
     }
-    return p.outline('o').canvas(MARTIN_PAL, dir < 0);
+    return p.outline('o').canvas(mad ? ANGRY_PAL : MARTIN_PAL, dir < 0);
   });
 }
 
@@ -4566,21 +4590,25 @@ const GROUND = 13 * TILE;
 const TALK = [['m', 'КОЙ, АЗ? НИЩО НЕ ЗНАМ!'], ['s', 'ТИ КАЗА НА ФРЕОН КЪДЕ ЖИВЕЯ!'], ['m', 'АДВОКАТА МИ! ТЕЛЕФОНА МИ!']];
 const CONFESS = [['m', 'СТИГА! ПРИЗНАВАМ ВСИЧКО!'], ['m', 'АЗ МУ ДАДОХ АДРЕСА!'], ['s', 'ЗА КОЛКО ПАРИ?!'], ['m', 'ЗА ДВЕ БАНИЧКИ...'], ['m', 'ТОЙ Е В ЛЕДЕНАТА КРЕПОСТ!']];
 const OUCH = ['ОХ! САКОТО МИ!', 'НЕ СЪМ АЗ!', 'БРАТОВЧЕД МИ БЕШЕ!', 'ОЧИЛАТА НЕ!'];
-const LINE = 95;
+const LINE = 120;
 
 ART.note = () => mats('note', ['WWWWWWWW', 'WKKKKKWW', 'WWWWWWWW', 'WKKKKKKW', 'WWWWWWWW', 'WKKKWRRW', 'WWWWWRRW'], { W: '#ffffff', K: '#8a93a8', R: '#e8432f' });
 
+// Вълна по земята след тежкото му кацане
+ART.shock = (f) => mats('shock' + f, f ? ['...WW...', '..WYYW..', '.WYYYYW.', 'WYOOOOYW', 'YOOOOOOY', 'OOOOOOOO', 'OOOOOOOO'] : ['........', '...WW...', '..WYYW..', '.WYYYYW.', 'WYOOOOYW', 'YOOOOOOY', 'OOOOOOOO'], { W: '#ffffff', Y: '#ffe36b', O: '#ff8a3c' });
+
+const RAGE = ['СТИГА ТОЛКОВА! ЯДОСАХ СЕ!', 'ЩЕ ТЕ ЗАМЕРЯМ С БАНИЧКИТЕ!'];
 class Martin {
   constructor(x, y) {
-    Object.assign(this, { mini: true, x: x - 2, y: y + TILE - 40, w: 20, h: 40, t: 0, n: 0, hp: 5, maxHp: 5, dir: -1, flash: 0, marks: [] });
+    Object.assign(this, { mini: true, x: x - 2, y: y + TILE - 40, w: 20, h: 40, t: 0, n: 0, hp: 6, maxHp: 6, mad: false, vy: 0, dashes: 0, dir: -1, flash: 0, marks: [] });
     this.x0 = x - 15 * TILE; // лявата решетка
     this.x1 = x + 4 * TILE; // дясната решетка
     this.set('sleep');
   }
-  get title() { return 'МАРТИН ИНФОРМАТОРА'; }
+  get title() { return this.mad ? 'МАРТИН Е БЕСЕН!' : 'МАРТИН ИНФОРМАТОРА'; }
   get hud() { return !['sleep', 'intro', 'confess', 'flee'].includes(this.state); }
   get lockCam() { return this.state !== 'sleep' && this.state !== 'flee'; }
-  get open() { return this.state === 'dizzy' || (this.state === 'call' && this.st < 130); }
+  get open() { return this.state === 'dizzy' || (this.state === 'call' && this.st < (this.mad ? 95 : 130)); }
   set(s) {
     this.state = s;
     this.st = 0;
@@ -4599,7 +4627,7 @@ class Martin {
     if (!this.open) {
       if (this.t - (this.tip || -99) > 70) {
         this.tip = this.t;
-        w.pop(this.state === 'dash' ? 'ТВЪРДЕ БЪРЗ Е!' : 'СКРИТ Е ЗАД ВЕСТНИКА!', this.x + 10, this.y - 8, '#bff1ff');
+        w.pop(this.mad ? 'ИЗЧАКАЙ ДА СЕ ЗАМАЕ!' : this.state === 'dash' ? 'ТВЪРДЕ БЪРЗ Е!' : 'СКРИТ Е ЗАД ВЕСТНИКА!', this.x + 10, this.y - 8, '#bff1ff');
       }
       return true;
     }
@@ -4610,7 +4638,14 @@ class Martin {
     w.rumble(5);
     sfx('punch');
     w.puff(this.x + 10, this.y + 14, 18, ['#fff', '#ffe36b', '#ffb35c'], { sp: 2.6, life: 26 });
-    if (this.hp > 0) {
+    if (this.hp > 0 && this.hp <= this.maxHp / 2 && !this.mad) {
+      // На половин живот се ядосва и сменя атаките
+      this.mad = true;
+      this.n = 0;
+      for (const e of w.ents) if (e instanceof Proj) e.gone = true;
+      this.set('rage');
+      sfx('roar');
+    } else if (this.hp > 0) {
       this.say = OUCH[this.hp % OUCH.length];
       this.sayT = 70;
       this.set('idle');
@@ -4627,6 +4662,7 @@ class Martin {
     const p = w.player, dx = p.cx - this.x - 10;
     this.t++;
     this.st++;
+    if (this.mad && this.hud && this.t % 14 === 0) w.puff(this.x + 10, this.y + 2, 2, ['#fff', '#dfe6f2'], { sp: 0.5, up: 1, g: -0.02, size: 2, life: 24 });
     if (this.flash > 0) this.flash--;
     if (this.sayT > 0) this.sayT--;
     if (w.state !== 'play') return;
@@ -4644,10 +4680,55 @@ class Martin {
       }
     } else if (this.state === 'idle') {
       this.dir = Math.sign(dx) || 1;
-      if (this.st > 50 + this.hp * 4) {
-        this.set(['call', 'aimNotes', 'aimDash'][this.n++ % 3]);
+      if (this.st > (this.mad ? 34 : 50 + this.hp * 4)) {
+        const plan = this.mad ? ['crouch', 'aimThrow', 'aimDash', 'call'] : ['call', 'aimNotes', 'aimDash'];
+        this.dashes = 0;
+        this.set(plan[this.n++ % plan.length]);
         sfx('warn');
       }
+    } else if (this.state === 'rage') {
+      this.dir = Math.sign(dx) || 1;
+      if (this.st % 12 === 0) w.rumble(3);
+      if (this.st > 130) this.set('idle');
+    } else if (this.state === 'crouch') {
+      // Прицелва се, скача върху мястото на Стоян и пуска две вълни по земята
+      if (this.st < 30) this.target = clamp(p.cx - 10, this.x0 + 22, this.x1 - 30);
+      this.marks = [this.target + 10];
+      this.dir = Math.sign(this.target - this.x) || this.dir;
+      if (this.st > 46) {
+        this.vy = -7;
+        this.vx = (this.target - this.x) / 56;
+        this.set('leap');
+        sfx('jump');
+      }
+    } else if (this.state === 'leap') {
+      this.vy += 0.25;
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.vy > 0 && overlap({ x: this.x + 2, y: this.y + 6, w: 16, h: 34 }, p)) w.hurtPlayer(this.x + 10);
+      if (this.y >= GROUND - 40) {
+        this.y = GROUND - 40;
+        this.marks = [];
+        w.rumble(7);
+        sfx('crash');
+        w.fx('dust', this.x, GROUND);
+        w.fx('dust', this.x + 20, GROUND);
+        for (const s of [-1, 1]) w.ents.push(new Proj(this.x + 10 + s * 16, GROUND - 4, s * 2, 0, 'wave', 0));
+        this.stun = 95;
+        this.set('dizzy');
+      }
+    } else if (this.state === 'aimThrow') {
+      this.dir = Math.sign(dx) || 1;
+      if (this.st > 36) this.set('throw');
+    } else if (this.state === 'throw') {
+      // Банички по дъга: близо, на Стоян и зад него
+      this.dir = Math.sign(dx) || 1;
+      if (this.st % 26 === 1 && this.st < 100) {
+        const k = Math.floor(this.st / 26), aim = dx + [0, -44, 44, 0][k];
+        w.ents.push(new Proj(this.x + 10, this.y + 8, clamp(aim / 52, -4, 4), -4.2, 'pastry', 0.2));
+        sfx('whiff');
+      }
+      if (this.st > 150) this.set('idle');
     } else if (this.state === 'call') this.call(w, p);
     else if (this.state === 'aimNotes') {
       this.dir = Math.sign(dx) || 1;
@@ -4661,20 +4742,26 @@ class Martin {
       if (this.st > (this.hp < 3 ? 130 : 96)) this.set('idle');
     } else if (this.state === 'aimDash') {
       if (this.st < 20) this.dir = Math.sign(dx) || 1;
-      if (this.st > 54) this.set('dash');
+      if (this.st > (this.dashes ? 26 : this.mad ? 44 : 54)) this.set('dash');
     } else if (this.state === 'dash') {
-      this.x += this.dir * 3.8;
+      this.x += this.dir * (this.mad ? 4.2 : 3.8);
       if (this.st % 4 === 0) w.fx('dust', this.x + 10, GROUND);
       if (overlap({ x: this.x + 2, y: this.y + 8, w: 16, h: 32 }, p)) w.hurtPlayer(this.x + 10);
       if (this.x < this.x0 + 18 || this.x > this.x1 - 22) {
         this.x = clamp(this.x, this.x0 + 18, this.x1 - 22);
-        this.set('dizzy');
         w.rumble(5);
         sfx('crash');
+        // Бесен се засилва втори път, преди да се замае
+        if (this.mad && this.dashes++ === 0) {
+          this.set('aimDash');
+          return;
+        }
+        this.stun = 150;
+        this.set('dizzy');
         w.pop('БАМ! УДРЯЙ!', this.x + 10, this.y - 10, '#ffe36b');
       }
     } else if (this.state === 'dizzy') {
-      if (this.st > 150) this.set('idle');
+      if (this.st > this.stun) this.set('idle');
     } else if (this.state === 'confess') {
       this.dir = Math.sign(dx) || 1;
       if (this.st === 40) w.freezeInput = true;
@@ -4701,15 +4788,16 @@ class Martin {
   }
   // Обажда се на Фреон, а той праща лед отгоре
   call(w, p) {
-    if (this.st === 130) {
-      this.marks = [p.cx, p.cx - 48, p.cx + 48, ...(this.hp < 4 ? [p.cx + 96] : [])].filter((x) => x > this.x0 + 24 && x < this.x1 - 8);
+    const at = this.mad ? 95 : 130;
+    if (this.st === at) {
+      this.marks = [p.cx, p.cx - 48, p.cx + 48, ...(this.mad ? [p.cx + 96] : [])].filter((x) => x > this.x0 + 24 && x < this.x1 - 8);
       sfx('warn');
     }
-    if (this.st === 185) {
+    if (this.st === at + 55) {
       for (const x of this.marks) w.ents.push(new Proj(x, w.cam.y - 6, 0, 1.5, 'ice', 0.09));
       sfx('cold');
     }
-    if (this.st > 240) {
+    if (this.st > at + 110) {
       this.marks = [];
       this.set('idle');
     }
@@ -4729,22 +4817,23 @@ class Martin {
       g.fillRect(a, GROUND - 2, b - a, 2);
     }
     for (const m of this.marks)
-      if (this.st < 185 && this.st % 10 < 6) {
+      if ((s !== 'call' || this.st < (this.mad ? 150 : 185)) && this.st % 10 < 6) {
         g.fillStyle = '#ff4a5c';
         g.fillRect(Math.round(m) - 8, GROUND - 3, 16, 3);
         drawText(g, '!', m - 2, GROUND - 16, { color: '#ff4a3c', outline: '#fff' });
       }
     if (this.flash % 6 < 3) {
       const down = s === 'dizzy' || s === 'confess';
-      const f = down ? 3 : s === 'call' ? 2 : s === 'aimNotes' || s === 'notes' ? 5 : s === 'dash' || s === 'flee' ? (this.t >> 2) % 2 : s === 'aimDash' ? 0 : s === 'intro' ? 0 : 4;
-      const jit = (s === 'aimDash' && this.t % 4 < 2) || (s === 'sleep' && this.t % 90 < 4) ? 1 : 0;
-      g.drawImage(martinSprite(f, this.dir), x - 12 + jit, y - 5);
+      const f = s === 'rage' || s === 'crouch' ? 0 : s === 'leap' ? 1 : s === 'aimThrow' || s === 'throw' ? 5 : down ? 3 : s === 'call' ? 2 : s === 'aimNotes' || s === 'notes' ? 5 : s === 'dash' || s === 'flee' ? (this.t >> 2) % 2 : s === 'aimDash' ? 0 : s === 'intro' ? 0 : 4;
+      const jit = ((s === 'aimDash' || s === 'rage' || s === 'crouch') && this.t % 4 < 2) || (s === 'sleep' && this.t % 90 < 4) ? 1 : 0;
+      g.drawImage(martinSprite(f, this.dir, this.mad && !down), x - 12 + jit, y - 5);
       if (down) for (let i = 0; i < 3; i++) g.drawImage(ART.star(), Math.round(x + 7 + Math.cos(this.t * 0.2 + i * 2.1) * 13), Math.round(y - 4 + Math.sin(this.t * 0.2 + i * 2.1) * 3));
     }
-    if (s === 'aimNotes' || s === 'aimDash') drawText(g, '!', x + 6, y - 20, { color: '#ff4a3c', outline: '#fff', scale: 2 });
+    if (['aimNotes', 'aimDash', 'aimThrow', 'crouch'].includes(s)) drawText(g, '!', x + 6, y - 20, { color: '#ff4a3c', outline: '#fff', scale: 2 });
     if (s === 'intro') this.talk(g, w, TALK, this.st);
     else if (s === 'confess') this.talk(g, w, CONFESS, this.st - 40);
-    else if (s === 'call') speech(g, this.st < 130 ? 'АЛО, ФРЕОН? ТУК Е!' : 'ПУСКАЙ ЛЕДА!', clamp(x + 10, w.cam.x + 80, w.cam.x + 240), y - 6);
+    else if (s === 'rage') speech(g, RAGE[this.st < 65 ? 0 : 1], clamp(x + 10, w.cam.x + 90, w.cam.x + 230), y - 6);
+    else if (s === 'call') speech(g, this.st < (this.mad ? 95 : 130) ? 'АЛО, ФРЕОН? ТУК Е!' : 'ПУСКАЙ ЛЕДА!', clamp(x + 10, w.cam.x + 80, w.cam.x + 240), y - 6);
     else if (this.sayT > 0) speech(g, this.say, clamp(x + 10, w.cam.x + 80, w.cam.x + 240), y - 6);
   }
   drawOver() {}
@@ -5587,11 +5676,11 @@ class World {
   updateHeat(p) {
     const cool = this.ents.reduce((m, e) => Math.max(m, e.cools ? e.cools(p) : 0), p.swimming ? 0.6 : this.shaded(p) ? 0.22 : 0);
     const before = p.heat;
-    const rate = (100 / (this.def.heatSeconds * 60)) * (Math.abs(p.vx) > 2 ? 1.25 : 1);
+    const rate = 100 / (this.def.heatSeconds * 60);
     p.heat = clamp(p.heat + (cool ? -cool : rate), 0, 100);
     p.cooling = cool > 0 && before > 1;
     if (before < 80 && p.heat >= 80) {
-      this.pop('ЖЕГА!', p.cx, p.y - 8, '#ff7a4a');
+      this.pop('ПРЕГРЯВАМ!', p.cx, p.y - 8, '#ff7a4a');
       sfx('grumble');
     }
     if (p.heat > 80 && this.t % 70 === 0) sfx('warn');
@@ -5714,6 +5803,7 @@ function drawHeatVignette(g, k) {
 
 
 
+
 const O = '#1a1020';
 function drawHud(g, w) {
   const p = w.player, run = w.run;
@@ -5741,6 +5831,21 @@ function drawHud(g, w) {
   g.fillStyle = '#ffffff50';
   g.fillRect(x, y + 1, n, 1);
   drawText(g, 'ЖЕГА', x + W + 4, y, { color: hot ? '#ff7a4a' : p.cooling ? '#8ff0ff' : '#fff', outline: O });
+
+  // Обяснение на жегата: веднъж при половин скала и всеки път преди прегряване
+  if (p.heat < 45) w.heatTip = Math.min(w.heatTip || 0, 0);
+  if (p.heat >= 50 && !save.heatSeen) {
+    save.heatSeen = true;
+    w.heatTip = 300;
+  }
+  if (w.heatTip > 0) w.heatTip--;
+  if (w.state === 'play' && !(w.boss && w.boss.lockCam) && (p.heat > 80 || w.heatTip > 0)) {
+    const L = p.cooling ? ['ОХЛАЖДАШ СЕ...'] : p.heat > 80 ? ['ОЩЕ МАЛКО И ГУБИШ ЖИВОТ!', 'ТЪРСИ СЯНКА, АЙРЯН ИЛИ ВЕНТИЛАТОР'] : ['ПЪЛНА СКАЛА „ЖЕГА“ = ГУБИШ ЖИВОТ.', 'ОХЛАЖДАТ ТЕ СЯНКА, АЙРЯН, ВЕНТИЛАТОР, ВОДА'];
+    const lw = Math.max(...L.map(textWidth)) + 12;
+    g.fillStyle = '#1a1020d0';
+    g.fillRect(Math.round(VW / 2 - lw / 2), 26, lw, 4 + L.length * 11);
+    L.forEach((s, i) => drawText(g, s, VW / 2, 29 + i * 11, { align: 'center', color: i || !hot ? '#fff' : '#ffe36b' }));
+  }
 
   // Режим
   const mx = VW / 2 + 22;
@@ -5790,7 +5895,7 @@ const LEVEL1 = {
   heatSeconds: 85,
   signs: [
     '[←] [→]', '[SPACE]', '[J]',
-    '[SHIFT] + [SPACE]',
+    '[→] + [SPACE]',
     '[SPACE] ↑↑↑',
     '[K] {fire} [L]', '[→] + [↓]',
     '[K] {snow} [L]',
@@ -5979,7 +6084,7 @@ const LEVEL2 = {
 const LEVEL3 = {
   id: 3, name: 'ПАЗАРЪТ', intro: 'Пробвай, моето момче! Без пари!', theme: 'market', music: 'market', heatSeconds: 75,
   outro: 'МИРИШЕ НА ЗАХАР...',
-  signs: ['[SHIFT] → → →'],
+  signs: ['[→] → → →'],
   extras: { M: [{ w: 48, dy: -6, sp: 0.7, style: 'crate' }], O: [8] },
   chunks: [
     { a: [
@@ -6448,8 +6553,10 @@ const LEVEL7 = {
 
 // ---- src/levels/level8.js
 // Вертикално изкачване: картата е цялата, отгоре надолу. Стените са в крайните колони.
+// Всеки етаж е 9 реда: широк отвор, а стъпалата са под него и на 2-3 реда едно от друго,
+// за да не удря Стоян глава в тавана.
 const LEVEL8 = {
-  id: 8, name: 'БЛОКЪТ БЕЗ АСАНСЬОР', intro: '„Ремонтът“ е от 1994-та. Отдолу лютеница!', theme: 'tower', music: 'tower', heatSeconds: 100, lava: 0.2, lavaTop: 16,
+  id: 8, name: 'БЛОКЪТ БЕЗ АСАНСЬОР', intro: '„Ремонтът“ е от 1994-та. Отдолу лютеница!', theme: 'tower', music: 'tower', heatSeconds: 100, lava: 0.17, lavaTop: 16,
   outro: 'ОТТУК СЕ ВИЖДА СКЛАДЪТ!',
   signs: ['[SPACE] ↑↑↑'],
   extras: { M: [{ w: 40, dy: -6, sp: 0.6, style: 'lift' }] },
@@ -6458,96 +6565,96 @@ const LEVEL8 = {
     'B..................B',
     'B..................B',
     'B...............E..B',
-    'BBBB...BBBBBBBBBBBBB',
+    'B........BBBBBBBBBBB',
     'B..................B',
-    'B......o.....1.....B',
-    'B..====.....===....B',
-    'B..................B',
+    'B.....===..........B',
+    'B...o..........1...B',
+    'B.====........====.B',
     'B..................B',
     'B.......====.......B',
     'B..................B',
-    'B...z..........C...B',
-    'BBBBBBBBBBBB....BBBB',
+    'B......b...........B',
+    'BBBBBBBBBBB........B',
     'B..................B',
-    'B...............o..B',
-    'B............=====.B',
+    'B..........===.....B',
     'B..................B',
-    'B....o.............B',
-    'B...====...........B',
+    'B.............====.B',
+    'B........oo........B',
+    'B.......====.......B',
     'B..................B',
-    'B......d......a....B',
-    'B....BBBBBBBBBBBBBBB',
+    'B...........C.z....B',
+    'B........BBBBBBBBBBB',
+    'B......o...........B',
+    'B.....===..........B',
     'B..................B',
-    'B.o................B',
-    'B====..............B',
-    'B..................B',
-    'B..................B',
-    'B......====........B',
-    'B..................B',
-    'B............j..n..B',
-    'BBBBBBBBBBBB...BBBBB',
-    'B..................B',
-    'B..................B',
-    'B..........====....B',
-    'B..................B',
-    'B..............2...B',
-    'B....====.....===..B',
-    'B..................B',
-    'B...C.....z........B',
-    'BBBB....BBBBBBBBBBBB',
-    'B..................B',
-    'B..o...............B',
     'B.====.............B',
     'B..................B',
+    'B.......====.......B',
+    'B..................B',
+    'B..d....a..........B',
+    'BBBBBBBBBBB........B',
+    'B..................B',
+    'B..........===.....B',
+    'B.2............o...B',
+    'B===..........====.B',
+    'B..................B',
+    'B.......====.......B',
+    'B..................B',
+    'B...........j..n...B',
+    'B........BBBBBBBBBBB',
+    'B..................B',
+    'B.....===..........B',
+    'B...o..............B',
+    'B.====.............B',
+    'B..................B',
+    'B.......====.......B',
+    'B..................B',
+    'B.C...z............B',
+    'BBBBBBBBBBB........B',
     'B..................B',
     'B..................B',
     'B..................B',
-    'B......M.....b.....B',
-    'B..........BBBBBBBBB',
     'B..................B',
-    'B............o.....B',
-    'B..........=====...B',
+    'B.......oo.........B',
+    'B.......====.......B',
+    'B.............M....B',
+    'B...........b...a..B',
+    'B........BBBBBBBBBBB',
     'B..................B',
+    'B.....===..........B',
+    'B...o..............B',
+    'B.====.............B',
+    'B........oo........B',
+    'B.......====.......B',
     'B..................B',
-    'B.....====.........B',
+    'B...c..............B',
+    'BBBBBBBBBBB........B',
     'B..................B',
-    'B...........c......B',
-    'B...BBBBBBBBBBBBBBBB',
+    'B..........===.....B',
+    'B...............o..B',
+    'B.............====.B',
     'B..................B',
-    'B..o...............B',
-    'B.===..............B',
+    'B.......====.......B',
     'B..................B',
-    'B..........o.......B',
-    'B........===.......B',
+    'B...........C..d...B',
+    'B........BBBBBBBBBBB',
     'B..................B',
-    'B....C...d.........B',
-    'BBBBBBBBBBBBBB...BBB',
+    'B.....===..........B',
+    'B...o........BBBBBBB',
+    'B.====.......X::3::B',
+    'B............X:::::B',
+    'B.......====.======B',
     'B..................B',
+    'B..k..a..k.........B',
+    'BBBBBBBBBBB........B',
     'B..................B',
-    'B...........====...B',
+    'B..........===.....B',
+    'B..............oo..B',
+    'B.............====.B',
     'B..................B',
-    'B.....o............B',
-    'B....====..........B',
+    'B.......====.......B',
     'B..................B',
-    'B.a..........k..k..B',
-    'BB...BBBBBBBBBBBBBBB',
-    'B..................B',
-    'B..................B',
-    'B.====.........XXXXB',
-    'B..................B',
-    'B..............X:3:B',
-    'B.......===....XXXXB',
-    'B..................B',
-    'B..................B',
-    'BBBBBBBBBBBBBB...BBB',
-    'B..................B',
-    'B..............o...B',
-    'B............====..B',
-    'B..................B',
-    'B..................B',
-    'B......====........B',
-    'B..................B',
-    'B..P..i.......u....B',
+    'B..P..i.....u......B',
     'BBBBBBBBBBBBBBBBBBBB',
     'BBBBBBBBBBBBBBBBBBBB',
   ],
@@ -6868,8 +6975,8 @@ const settingItems = () => [
 ];
 
 // Помощен екран с управлението
-const CONTROLS = [['← →  A D', 'ХОДИ'], ['SPACE', 'СКОК, В ПОЛЕТ С ВЕНТИЛАТОР: ЗАДРЪЖ'], ['SHIFT', 'ТИЧАЙ'], ['↓  S', 'КЛЕКНИ, В ТИЧАНЕ: ПЛЪЗГАНЕ'], ['↓ + SPACE', 'СЛЕЗ ПРЕЗ ТЪНКА ПЛАТФОРМА'], ['K', 'СМЯНА СТУД / ТОПЛО'], ['L', 'ДИСТАНЦИОННО'], ['J', 'УДАР ИЛИ ЧЕХЪЛ'], ['P  ESC', 'ПАУЗА']];
-const TOUCH_CONTROLS = [['← →', 'ХОДИ'], ['СКОК', 'СКОК, В ПОЛЕТ С ВЕНТИЛАТОР: ЗАДРЪЖ'], ['БЯГ', 'ВКЛЮЧВА ТИЧАНЕТО'], ['↓', 'КЛЕКНИ, В ТИЧАНЕ: ПЛЪЗГАНЕ'], ['↓ + СКОК', 'СЛЕЗ ПРЕЗ ТЪНКА ПЛАТФОРМА'], ['СТУД', 'СМЕНЯ СТУД / ТОПЛО'], ['ОГЪН', 'ДИСТАНЦИОННО'], ['УДАР', 'УДАР ИЛИ ЧЕХЪЛ'], ['II', 'ПАУЗА']];
+const CONTROLS = [['← →  A D', 'ХОДИ'], ['SPACE', 'СКОК, В ПОЛЕТ С ВЕНТИЛАТОР: ЗАДРЪЖ'], ['↓  S', 'КЛЕКНИ, В ДВИЖЕНИЕ: ПЛЪЗГАНЕ'], ['↓ + SPACE', 'СЛЕЗ ПРЕЗ ТЪНКА ПЛАТФОРМА'], ['K', 'СМЯНА СТУД / ТОПЛО'], ['L', 'ДИСТАНЦИОННО'], ['J', 'УДАР ИЛИ ЧЕХЪЛ'], ['P  ESC', 'ПАУЗА']];
+const TOUCH_CONTROLS = [['ДЖОЙСТИК', 'ХОДИ'], ['СКОК', 'СКОК, В ПОЛЕТ С ВЕНТИЛАТОР: ЗАДРЪЖ'], ['↓', 'КЛЕКНИ, В ДВИЖЕНИЕ: ПЛЪЗГАНЕ'], ['↓ + СКОК', 'СЛЕЗ ПРЕЗ ТЪНКА ПЛАТФОРМА'], ['СТУД', 'СМЕНЯ СТУД / ТОПЛО'], ['ОГЪН', 'ДИСТАНЦИОННО'], ['УДАР', 'УДАР ИЛИ ЧЕХЪЛ'], ['II', 'ПАУЗА']];
 function drawControls(g) {
   panelBox(g, 10, 8, 300, 164);
   drawText(g, 'УПРАВЛЕНИЕ', VW / 2, 14, { scale: 2, align: 'center', color: '#ffd23c', outline: INK });
@@ -7040,7 +7147,7 @@ class PlayScene {
       return;
     }
     w.update(input);
-    if (w.state === 'lost' && w.stateT === 90) {
+    if (w.state === 'lost' && w.stateT === (w.why === 'heat' ? 200 : 90)) {
       if (this.run.lives > 0) this.game.go('play', { level: this.level, run: this.run });
       else this.game.go('over', { level: this.level, run: this.def.boss ? this.bossRun(true) : undefined });
     }
@@ -7063,6 +7170,10 @@ class PlayScene {
     drawHeatVignette(g, (w.player.heat - 65) / 35 * (0.75 + Math.sin(w.t * 0.15) * 0.25));
     drawHud(g, w);
     if (w.state === 'lost') drawText(g, w.why === 'heat' ? 'ПРЕГРЯ!' : 'ОХ!', VW / 2, 66, { scale: 3, align: 'center', color: '#ff7a4a', outline: INK });
+    if (w.state === 'lost' && w.why === 'heat') {
+      drawText(g, 'СКАЛАТА „ЖЕГА“ СЕ НАПЪЛНИ: -1 ЖИВОТ', VW / 2, 100, { align: 'center', color: '#fff', outline: INK });
+      drawText(g, 'ПОЧИВАЙ НА СЯНКА И ПИЙ АЙРЯН', VW / 2, 112, { align: 'center', color: '#8ff0ff', outline: INK });
+    }
     if (w.state === 'won') drawText(g, this.def.outro, VW / 2, 56, { scale: textWidth(this.def.outro) > 150 ? 1 : 2, align: 'center', color: '#ffe36b', outline: INK });
     if (this.card > 0) this.drawCard(g);
     if (this.paused) {

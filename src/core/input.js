@@ -5,7 +5,6 @@ const KEYMAP = {
   ArrowUp: 'up', KeyW: 'up',
   ArrowDown: 'down', KeyS: 'down',
   Space: 'jump',
-  ShiftLeft: 'run', ShiftRight: 'run',
   KeyL: 'shoot', KeyX: 'shoot', KeyK: 'mode', KeyC: 'mode', KeyJ: 'hit', KeyZ: 'hit',
   KeyP: 'pause', Escape: 'pause', Enter: 'ok',
 };
@@ -14,10 +13,7 @@ const keysDown = new Set(); // физически натиснати клави�
 export const latch = new Set(); // натиснати от последната стъпка насам
 export const touchDown = new Set();
 
-export const input = { down: {}, pressed: {}, touch: false, touchRun: false, tap: null, nextTap: null, onFirst: null };
-export function setTouchRun(on) {
-  input.touchRun = on;
-}
+export const input = { down: {}, pressed: {}, touch: false, tap: null, nextTap: null, onFirst: null };
 
 export function firstGesture() {
   if (input.onFirst) input.onFirst();
@@ -28,7 +24,6 @@ export function pollInput() {
   const now = {};
   for (const c of keysDown) now[KEYMAP[c]] = true;
   for (const a of touchDown) now[a] = true;
-  if (input.touchRun) now.run = true;
   input.pressed = {};
   for (const a of latch) {
     input.pressed[a] = true;

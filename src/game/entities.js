@@ -127,7 +127,7 @@ class Sign extends Thing {
   }
   drawTop(g) {
     if (this.k <= 0) return;
-    const TOUCH = { SPACE: 'СКОК', L: 'ОГЪН', K: 'СТУД', J: 'УДАР', SHIFT: 'БЯГ' };
+    const TOUCH = { SPACE: 'СКОК', L: 'ОГЪН', K: 'СТУД', J: 'УДАР' };
     const parts = this.text.match(/\[[^\]]+\]|\{[^}]+\}|[^[{]+/g).map((s) => {
       if (s[0] === '[') {
         const t = s.slice(1, -1), label = input.touch ? TOUCH[t] || t : t;

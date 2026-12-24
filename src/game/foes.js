@@ -44,7 +44,7 @@ export class Proj extends Thing {
   }
   // Дистанционното връща атаката на Фреон
   onShot(w, hot, dir) {
-    if (this.kind === 'note') this.gone = true;
+    if (this.kind === 'note' || this.kind === 'pastry') this.gone = true;
     if (this.back || this.kind !== 'ice') return;
     this.back = true;
     this.g = 0;
@@ -56,7 +56,7 @@ export class Proj extends Thing {
     sfx('boing');
   }
   draw(g) {
-    g.drawImage(this.kind === 'egg' ? ART.egg() : this.kind === 'note' ? ART.note() : this.back ? ART.fireBall() : ART.iceBall(), Math.round(this.x - 1), Math.round(this.y - 1));
+    g.drawImage(this.kind === 'egg' ? ART.egg() : this.kind === 'note' ? ART.note() : this.kind === 'pastry' ? ART.banichka() : this.kind === 'wave' ? ART.shock((this.t >> 2) % 2) : this.back ? ART.fireBall() : ART.iceBall(), Math.round(this.x - 1), Math.round(this.y - 1));
   }
 }
 

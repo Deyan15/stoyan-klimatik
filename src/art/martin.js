@@ -9,8 +9,10 @@ const MARTIN_HEAD = [
 ];
 
 // Кадри: 0 стои, 1 крачи, 2 говори по телефона, 3 замаян, 4 крие се зад вестник, 5 хвърля
-export function martinSprite(f, dir) {
-  return once(`martin${f}${dir}`, () => {
+// Ядосан: зачервено лице
+const ANGRY_PAL = { ...MARTIN_PAL, s: '#f07a5a', S: '#c84a34', r: '#6a1a18' };
+export function martinSprite(f, dir, mad = false) {
+  return once(`martin${f}${dir}${mad}`, () => {
     const p = new Pix(44, 46), X = 13, low = f === 3 ? 3 : f === 1 ? 1 : 0, Y = 3 + low;
     const legs = f === 1 ? [[X, 0, -3], [X + 9, 3, 3]] : [[X + 1, 0, 0], [X + 9, 0, 0]];
     for (const [x, up, dx] of legs) {
@@ -41,7 +43,7 @@ export function martinSprite(f, dir) {
       // Дупка за шпиониране
       p.rect(X + 2, Y + 14, 4, 3, 'G').set(X + 3, Y + 14, 'w');
     }
-    return p.outline('o').canvas(MARTIN_PAL, dir < 0);
+    return p.outline('o').canvas(mad ? ANGRY_PAL : MARTIN_PAL, dir < 0);
   });
 }
 

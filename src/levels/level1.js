@@ -12,7 +12,7 @@ export const LEVEL1 = {
   heatSeconds: 85,
   signs: [
     '[←] [→]', '[SPACE]', '[J]',
-    '[SHIFT] + [SPACE]',
+    '[→] + [SPACE]',
     '[SPACE] ↑↑↑',
     '[K] {fire} [L]', '[→] + [↓]',
     '[K] {snow} [L]',

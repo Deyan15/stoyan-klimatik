@@ -492,11 +492,11 @@ export class World {
   updateHeat(p) {
     const cool = this.ents.reduce((m, e) => Math.max(m, e.cools ? e.cools(p) : 0), p.swimming ? 0.6 : this.shaded(p) ? 0.22 : 0);
     const before = p.heat;
-    const rate = (100 / (this.def.heatSeconds * 60)) * (Math.abs(p.vx) > 2 ? 1.25 : 1);
+    const rate = 100 / (this.def.heatSeconds * 60);
     p.heat = clamp(p.heat + (cool ? -cool : rate), 0, 100);
     p.cooling = cool > 0 && before > 1;
     if (before < 80 && p.heat >= 80) {
-      this.pop('ЖЕГА!', p.cx, p.y - 8, '#ff7a4a');
+      this.pop('ПРЕГРЯВАМ!', p.cx, p.y - 8, '#ff7a4a');
       sfx('grumble');
     }
     if (p.heat > 80 && this.t % 70 === 0) sfx('warn');

@@ -1,14 +1,13 @@
-// Сензорно управление: пикселни бутони в стила на играта, кръстата с диагонали и докосване по екрана.
+// Сензорно управление: пикселни бутони в стила на играта, джойстик и докосване по екрана.
 import { makeCanvas, cached, VW, VH } from './gfx.js';
 import { drawText } from './font.js';
-import { input, touchDown, latch, firstGesture, setTouchRun } from './input.js';
+import { input, touchDown, latch, firstGesture } from './input.js';
 import { ART, acSprite } from '../art/objects.js';
 
 const EDGE = '#1a1020', GOLD = '#ffd23c';
 const ARROW = ['...W...', '..WWW..', '.WWWWW.', 'WWWWWWW', '..WWW..', '..WWW..', '..WWW..'];
 const FIST = ['..WWWWWW...', '.WWwWwWwWW.', '.WWwWwWwWWW', '.WWWWWWWWWW', 'WWWWWWWWWWW', 'WWwwwwWWWWW', '.WWWWWWWWW.', '..WWWWWWW..', '...WWWWW...'];
 const REMOTE = ['WWWWWWWWWWW.', 'WccccWwWwWWR', 'WccccWWWWWWR', 'WccccWwWwWWR', 'WWWWWWWWWWW.'];
-const SPEED = ['.W....WW....', 'WWW..WWWW...', '......WWWWW.', 'WW....WWWWWW', '.....WWWWWWW', '.WW.WWWWWWW.'];
 const CORNERS = ['WWW...WWW', 'W.......W', 'W.......W', '.........', '.........', 'W.......W', 'W.......W', 'WWW...WWW'];
 const PAD_PAL = { W: '#ffffff', w: '#c9a07a', c: '#59d4ff', R: '#ff5a3c' };
 
@@ -43,7 +42,6 @@ const LOOKS = {
   hit: { w: 34, h: 34, fill: '#a86f38', label: 'УДАР', icon: (g) => stampRows(g, FIST, 11, 6) },
   shoot: { w: 34, h: 34, fill: '#2f6fd8', hotFill: '#d8602c', label: 'ОГЪН', icon: (g) => stampRows(g, REMOTE, 11, 8) },
   mode: { w: 36, h: 34, fill: '#1c4f86', hotFill: '#8f2c1c', icon: (g, hot) => g.drawImage(ART.modeIcon(hot), 13, 5) },
-  run: { w: 34, h: 26, fill: '#3f7a6c', onFill: '#4fae5a', label: 'БЯГ', icon: (g) => stampRows(g, SPEED, 11, 4) },
   pause: { w: 24, h: 24, fill: '#2a2140', icon: (g) => { g.fillStyle = '#fff'; g.fillRect(8, 7, 3, 8); g.fillRect(13, 7, 3, 8); } },
   full: { w: 24, h: 24, fill: '#2a2140', icon: (g) => stampRows(g, CORNERS, 8, 7) },
 };
@@ -60,21 +58,44 @@ function buttonArt(name, on, hot) {
     return c;
   });
 }
-const ARM = 24;
-function crossArt(on) {
-  return cached('cross' + on, () => {
-    const S = ARM * 3, [c, g] = makeCanvas(S, S);
-    for (const [name, x, y, turn] of [['up', 1, 0, 0], ['left', 0, 1, 3], ['right', 2, 1, 1], ['down', 1, 2, 2]]) {
-      const hit = on.includes(name);
-      plate(g, x * ARM, y * ARM, ARM, ARM, hit ? '#ff7a4a' : '#2a2140', hit);
-      stampRows(g, ARROW, x * ARM + 9, y * ARM + 7 + (hit ? 2 : 0), turn);
-    }
-    g.fillStyle = EDGE;
-    g.fillRect(ARM + 3, ARM + 3, ARM - 6, ARM - 6);
-    g.fillStyle = '#4a3c50';
-    g.fillRect(ARM + 5, ARM + 5, ARM - 10, ARM - 10);
+// Джойстик: кръгла основа с четири стрелки и топка, която следва палеца
+const BASE = 76, KNOB = 34, REACH = 19;
+const stick = { x: 0, y: 0, on: false };
+function disc(g, cx, cy, r, color) {
+  g.fillStyle = color;
+  for (let y = -r; y < r; y++) {
+    const w = Math.round(Math.sqrt(r * r - (y + 0.5) * (y + 0.5)));
+    g.fillRect(cx - w, cy + y, w * 2, 1);
+  }
+}
+function baseArt() {
+  return cached('joyBase', () => {
+    const [c, g] = makeCanvas(BASE, BASE), m = BASE / 2;
+    disc(g, m, m, m, EDGE);
+    disc(g, m, m, m - 1, '#8f5a14');
+    disc(g, m, m - 1, m - 2, GOLD);
+    disc(g, m, m - 1, m - 4, '#2a2140');
+    disc(g, m, m, m - 9, '#1c1630');
+    for (const [x, y, turn] of [[m - 4, 5, 0], [BASE - 13, m - 4, 1], [m - 4, BASE - 14, 2], [5, m - 4, 3]]) stampRows(g, ARROW, x, y, turn);
     return c;
   });
+}
+function knobArt(on) {
+  return cached('joyKnob' + on, () => {
+    const [c, g] = makeCanvas(KNOB, KNOB), m = KNOB / 2;
+    disc(g, m, m, m, EDGE);
+    disc(g, m, m, m - 1, GOLD);
+    disc(g, m, m, m - 3, on ? '#d8502c' : '#a8331f');
+    disc(g, m, m - 1, m - 4, on ? '#ff7a4a' : '#c8402c');
+    disc(g, m - 4, m - 6, 4, '#ffffff70');
+    return c;
+  });
+}
+function joyArt() {
+  const [c, g] = makeCanvas(BASE, BASE), at = (BASE - KNOB) / 2;
+  g.drawImage(baseArt(), 0, 0);
+  g.drawImage(knobArt(stick.on), Math.round(at + stick.x * REACH), Math.round(at + stick.y * REACH));
+  return c;
 }
 // Тухлена стена зад екрана
 function wallArt() {
@@ -103,18 +124,19 @@ export function drawPad(hot, playing) {
     wasPlaying = playing;
     document.body.classList.toggle('quiet', !playing);
     touchDown.clear();
+    Object.assign(stick, { x: 0, y: 0, on: false });
   }
-  const state = [...touchDown].sort().join() + '|' + input.touchRun + '|' + !!hot;
+  const state = [...touchDown].sort().join() + '|' + Math.round(stick.x * REACH) + '|' + Math.round(stick.y * REACH) + '|' + stick.on + '|' + !!hot;
   if (state === shown) return;
   shown = state;
-  for (const name in LOOKS) paint(views[name], buttonArt(name, name === 'run' ? input.touchRun : touchDown.has(name), !!hot));
-  paint(views.cross, crossArt(['up', 'left', 'right', 'down'].filter((a) => touchDown.has(a)).join()));
+  for (const name in LOOKS) paint(views[name], buttonArt(name, touchDown.has(name), !!hot));
+  paint(views.joy, joyArt());
 }
 
 export function initPad(root, screen) {
   const pad = document.createElement('div');
   pad.id = 'pad';
-  pad.innerHTML = '<div id="unit"></div><div class="grp dir"></div><div class="grp act"></div><div class="grp left"></div><div class="grp mid"></div>';
+  pad.innerHTML = '<div id="unit"></div><div class="grp dir"></div><div class="grp act"></div><div class="grp mid"></div>';
   root.appendChild(pad);
   root.style.backgroundImage = `url(${wallArt().toDataURL()})`;
   const add = (box, name, w, h) => {
@@ -125,9 +147,9 @@ export function initPad(root, screen) {
     pad.querySelector(box).appendChild(c);
     views[name] = c;
   };
-  for (const [name, box] of [['jump', '.act'], ['shoot', '.act'], ['hit', '.act'], ['mode', '.act'], ['run', '.left'], ['pause', '.mid']]) add(box, name, LOOKS[name].w, LOOKS[name].h);
+  for (const [name, box] of [['jump', '.act'], ['shoot', '.act'], ['hit', '.act'], ['mode', '.act'], ['pause', '.mid']]) add(box, name, LOOKS[name].w, LOOKS[name].h);
   add('.mid', 'full', 24, 24);
-  add('.dir', 'cross', ARM * 3, ARM * 3);
+  add('.dir', 'joy', BASE, BASE);
   if (!document.fullscreenEnabled) views.full.style.display = 'none';
 
   // Климатик и подсказка между екрана и бутоните при изправен телефон
@@ -145,16 +167,19 @@ export function initPad(root, screen) {
   if (matchMedia('(pointer: coarse)').matches) showPad();
   addEventListener('touchstart', showPad, { passive: true });
 
-  // Кръстатата следи пръста и извън нея; по диагонал дава две посоки
+  // Топката следва палеца и извън основата. Посоката е ясна: настрани върви с една скорост,
+  // а надолу иска по-ясно движение, за да не кляка Стоян по погрешка
   const dirs = (t) => {
-    const r = views.cross.getBoundingClientRect(), x = (t.clientX - r.left - r.width / 2) / r.width, y = (t.clientY - r.top - r.height / 2) / r.height, out = [];
-    if (Math.abs(x) > 0.1 && Math.abs(x) > Math.abs(y) * 0.45) out.push(x > 0 ? 'right' : 'left');
-    if (Math.abs(y) > 0.14 && Math.abs(y) > Math.abs(x) * 0.75) out.push(y > 0 ? 'down' : 'up');
+    const r = views.joy.getBoundingClientRect(), R = r.width / 2, out = [];
+    const x = (t.clientX - r.left - R) / R, y = (t.clientY - r.top - R) / R, d = Math.hypot(x, y), k = d > 1 ? 1 / d : 1;
+    Object.assign(stick, { x: x * k, y: y * k, on: true });
+    if (Math.abs(x) > 0.2 && Math.abs(x) > Math.abs(y) * 0.5) out.push(x > 0 ? 'right' : 'left');
+    if (Math.abs(y) > 0.4 && Math.abs(y) > Math.abs(x) * 0.9) out.push(y > 0 ? 'down' : 'up');
     return out;
   };
   // Приема и докосване малко встрани от бутона
   const nearest = (t) => {
-    let best = null, d0 = 16;
+    let best = null, d0 = 11;
     for (const name of ['jump', 'shoot', 'hit', 'mode']) {
       const r = views[name].getBoundingClientRect();
       const d = Math.hypot(Math.max(r.left - t.clientX, 0, t.clientX - r.right), Math.max(r.top - t.clientY, 0, t.clientY - r.bottom));
@@ -165,15 +190,19 @@ export function initPad(root, screen) {
   const track = (e) => {
     e.preventDefault();
     const now = new Set();
+    let held = false;
     for (const t of e.touches) {
       const zone = t.target.closest ? t.target.closest('.grp') : null;
       if (!zone) continue;
-      if (zone.classList.contains('dir')) dirs(t).forEach((a) => now.add(a));
+      if (zone.classList.contains('dir')) {
+        held = true;
+        dirs(t).forEach((a) => now.add(a));
+      }
       else if (zone.classList.contains('act')) { const a = nearest(t); if (a) now.add(a); }
       else if (t.target.dataset.a === 'pause') now.add('pause');
     }
-    if (e.type === 'touchstart') for (const t of e.changedTouches) if (t.target.dataset.a === 'run') setTouchRun(!input.touchRun);
     if (e.type === 'touchend') for (const t of e.changedTouches) if (t.target.dataset.a === 'full') toggleFull();
+    if (!held) Object.assign(stick, { x: 0, y: 0, on: false });
     for (const a of now) if (!touchDown.has(a)) latch.add(a);
     touchDown.clear();
     for (const a of now) touchDown.add(a);
