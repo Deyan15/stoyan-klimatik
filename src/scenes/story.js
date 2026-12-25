@@ -11,22 +11,24 @@ import { drawStoyan } from '../art/stoyan.js';
 import { ART, acSprite, grannySprite } from '../art/objects.js';
 import { freonSprite, drawScarf, chickenSprite, bearSprite, pigeonSprite, jarSprite, vacuumSprite, managerSprite, mosquitoSprite } from '../art/foes.js';
 import { martinSprite, martinPortrait } from '../art/martin.js';
+import { simonSprite, copSprite } from '../art/cast2.js';
+import { dogSprite, gullSprite } from '../art/foes2.js';
 import { speech } from '../game/entities.js';
 import { INK, panelBox } from './scenes.js';
 
 const FEET_Y = 146;
 const AC_X = 62, AC_Y = 34;
-const slab = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
-const span = (t, a, b) => ease((t - a) / (b - a));
+export const slab = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+export const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+export const span = (t, a, b) => ease((t - a) / (b - a));
 
-function caption(g, text) {
+export function caption(g, text) {
   slab(g, 0, 158, VW, 22, INK);
   slab(g, 0, 157, VW, 1, '#ffd23c');
   const lines = wrapText(text, 300);
   lines.forEach((l, i) => drawText(g, l, VW / 2, (lines.length > 1 ? 160 : 165) + i * 10, { align: 'center', color: '#ffe9d0' }));
 }
-function thermometer(g, x, y, temp) {
+export function thermometer(g, x, y, temp) {
   slab(g, x - 2, y - 2, 46, 14, INK);
   slab(g, x - 1, y - 1, 44, 12, '#ffffff');
   const k = clamp((temp - 10) / 35, 0, 1);
@@ -35,7 +37,7 @@ function thermometer(g, x, y, temp) {
   drawText(g, Math.round(temp) + '°C', x + 10, y + 1, { color: temp > 30 ? '#c8281c' : '#1c4f86' });
 }
 // Всекидневната на Стоян
-function room(g, t, { ac = true, hole = false, door = true, sofa = true, temp = 18 } = {}) {
+export function room(g, t, { ac = true, hole = false, door = true, sofa = true, temp = 18 } = {}) {
   slab(g, 0, 0, VW, 130, '#d8b88c');
   for (let x = 0; x < VW; x += 16) { slab(g, x, 0, 8, 130, '#e0c49a'); for (let y = 8; y < 126; y += 18) slab(g, x + 3, y + ((x >> 4) % 2) * 9, 3, 3, '#cfa878'); }
   slab(g, 0, 124, VW, 6, '#8a5a34');
@@ -87,11 +89,11 @@ function room(g, t, { ac = true, hole = false, door = true, sofa = true, temp = 
     for (const x of [30, 100]) { slab(g, x, 112, 12, 30, INK); slab(g, x + 1, 113, 10, 27, '#356a5e'); slab(g, x + 1, 113, 10, 3, '#62a894'); }
   }
 }
-function heart(g, x, y, c = '#ff4a7c', s = 1) {
+export function heart(g, x, y, c = '#ff4a7c', s = 1) {
   slab(g, x, y, 2 * s, 2 * s, c); slab(g, x + 3 * s, y, 2 * s, 2 * s, c); slab(g, x, y + s, 5 * s, 2 * s, c); slab(g, x + s, y + 3 * s, 3 * s, s, c); slab(g, x + 2 * s, y + 4 * s, s, s, c);
 }
 
-class Story {
+export class Story {
   constructor(game, beats, at = 0) {
     this.game = game;
     this.beats = beats;
@@ -139,7 +141,7 @@ class Story {
   }
   draw(g) {
     this.beats[this.i].draw.call(this, g, this.t);
-    if (!this.canSkip) return;
+    if (!this.canSkip || this.beats[this.i].clean) return;
     drawText(g, input.touch ? 'ДОКОСНИ: НАПРЕД' : 'SPACE: НАПРЕД', 6, 5, { color: '#ffffff', outline: INK });
     panelBox(g, 238, 4, 78, 15);
     drawText(g, input.touch ? 'ПРОПУСНИ' : 'P: ПРОПУСНИ', 277, 7, { align: 'center', color: '#ffe36b' });
@@ -147,7 +149,7 @@ class Story {
 }
 
 // --- Начало
-const shakeAt = (g, v, f) => {
+export const shakeAt = (g, v, f) => {
   g.save();
   if (save.settings.shake) g.translate(Math.round((Math.random() - 0.5) * v), Math.round((Math.random() - 0.5) * v));
   f();
@@ -257,15 +259,16 @@ const COMMENTS = [
   [760, 'кокошка_91', '10 000 ЛАЙКА И ГО ЧУПИШ!'], [810, 'баба_Пена', 'Чупи, баба!'], [850, 'мартин_инфо', 'Знам кой ще го счупи...'],
 ];
 function faceOf(name) {
-  const m = { 'баба_Пена': () => grannySprite(0, 1), 'кокошка_91': () => chickenSprite(0, 1, false), 'домоуправител': () => managerSprite(0, 1), 'желе_мече': () => bearSprite(true, 0, 1), 'мартин_инфо': () => martinSprite(0, 1), 'гълъб_паша': () => pigeonSprite(1, 1), 'Лютеница': () => jarSprite(0), 'прахосмукачка': () => vacuumSprite(1), 'комар_XXL': () => mosquitoSprite(1, 1), 'фреон_истински': () => freonSprite(5, 1) };
+  const m = { 'баба_Пена': () => grannySprite(0, 1), 'кокошка_91': () => chickenSprite(0, 1, false), 'домоуправител': () => managerSprite(0, 1), 'желе_мече': () => bearSprite(true, 0, 1), 'мартин_инфо': () => martinSprite(0, 1), 'гълъб_паша': () => pigeonSprite(1, 1), 'Лютеница': () => jarSprite(0), 'прахосмукачка': () => vacuumSprite(1), 'комар_XXL': () => mosquitoSprite(1, 1), 'фреон_истински': () => freonSprite(5, 1), 'симон_бизнес': () => simonSprite(3, 1), 'полицай_Петров': () => copSprite(0, 1), 'чихуахуа': () => dogSprite(0, 1), 'гларус_варна': () => gullSprite(0, 1) };
   return m[name]();
 }
-function live(g, t, likes, mood) {
+export function live(g, t, likes, mood, { comments = COMMENTS, guest } = {}) {
   slab(g, 0, 0, VW, VH, '#17132a');
   slab(g, 6, 6, 176, 168, '#d8b88c');
   for (let x = 6; x < 182; x += 22) slab(g, x, 6, 11, 168, '#e0c49a');
   g.drawImage(acSprite(), 62, 12);
-  drawPortrait(g, mood, 30, 46, { t, scale: 2 });
+  if (guest) guest();
+  else drawPortrait(g, mood, 30, 46, { t, scale: 2 });
   slab(g, 10, 10, 46, 12, '#e8222c');
   drawText(g, 'НА ЖИВО', 13, 12, { color: '#ffffff' });
   const n = likes >= 10000 ? 0 : 14;
@@ -276,7 +279,7 @@ function live(g, t, likes, mood) {
   drawText(g, 'КЛИПКЛОП', 252, 8, { align: 'center', color: '#8dff9a' });
   drawText(g, 'стоян_без_тениска', 252, 20, { align: 'center', color: '#b8b0d0' });
   let y = 172;
-  for (const [at, who, text] of [...COMMENTS].reverse()) {
+  for (const [at, who, text] of [...comments].reverse()) {
     if (at > t) continue;
     const lines = wrapText(text, 104), h = 12 + lines.length * 10;
     y -= h + 3;

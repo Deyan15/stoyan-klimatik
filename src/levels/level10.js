@@ -1,7 +1,7 @@
 export const LEVEL10 = {
   id: 10, name: 'ЛЕДЕНАТА КРЕПОСТ НА ФРЕОН', intro: '„Не влизай, студено ми е!“', theme: 'castle', music: 'castle', heatSeconds: 400, slick: '#',
   outro: 'ФРЕОН! ДАЙ СИ МИ ГО!',
-  signs: [],
+  signs: [], arena: true,
   extras: { M: [{ w: 40, dx: 7, sp: 0.8, style: 'ice' }, { w: 40, dy: -7, sp: 0.7, style: 'ice' }] },
   chunks: [
     { a: [

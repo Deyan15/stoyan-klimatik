@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Стоян и откраднатият климатик</title>
 <!--APP-->
-<meta name="claude:search" content="Пикселен 2D платформър на български в стил 16-битови игри. Герой с черни очила гони откраднатия си климатик през 10 нива с босове, карта и комична история. Играе се с клавиатура или с пикселни бутони на телефон. Pixel art side-scrolling platformer browser game.">
+<meta name="claude:search" content="Пикселен 2D платформър на български в стил 16-битови игри. Герой с черни очила гони откраднатия си климатик през 20 нива с босове, две гонки с кола, карта и комична история. Играе се с клавиатура или с пикселни бутони на телефон. Pixel art side-scrolling platformer browser game.">
 <style>
   :root { --t: env(safe-area-inset-top, 0px); --r: env(safe-area-inset-right, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); }
   html, body { margin: 0; height: 100%; background: #120c18; overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -15,14 +15,20 @@
   #c { box-shadow: 0 0 0 2px #1a1020; }
   #pad, #unit { display: none; }
   .touch #pad { display: block; }
+  .quiet .grp { display: none; }
   .grp { position: fixed; }
   .grp canvas { position: absolute; opacity: .88; }
   .dir { left: calc(var(--l) + 4px); bottom: calc(var(--b) + 4px); box-sizing: border-box; padding: 14px; width: 180px; height: 180px; }
-  .act { right: calc(var(--r) + 4px); bottom: calc(var(--b) + 4px); width: 192px; height: 190px; }
+  .act { right: calc(var(--r) + 4px); bottom: calc(var(--b) + 4px); width: 192px; height: 200px; }
   .act [data-a=jump] { right: 6px; bottom: 6px; }
   .act [data-a=shoot] { right: 110px; bottom: 6px; }
   .act [data-a=hit] { right: 110px; bottom: 98px; }
   .act [data-a=mode] { right: 10px; bottom: 112px; }
+  .act [data-a=gas] { right: 6px; bottom: 6px; }
+  .act [data-a=brake] { right: 104px; bottom: 6px; }
+  .act [data-a=nitro] { right: 6px; bottom: 126px; }
+  .act [data-a=toss] { right: 104px; bottom: 98px; }
+  body:not(.driving) :is([data-a=gas], [data-a=brake], [data-a=nitro], [data-a=toss]), .driving :is([data-a=jump], [data-a=shoot], [data-a=hit], [data-a=mode]), .alone [data-a=toss] { display: none !important; }
   .mid { right: calc(var(--r) + 8px); top: calc(var(--t) + 8px); width: 104px; height: 48px; }
   .mid [data-a=pause] { right: 0; }
   .mid [data-a=full] { right: 54px; }

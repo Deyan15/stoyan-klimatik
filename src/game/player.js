@@ -189,7 +189,7 @@ export class Player {
         this.sy = 1 - 0.3 * k;
         world.fx('land', this.cx, this.bottom);
       }
-      if (world.solidAt(this.x, this.bottom + 1) && world.solidAt(this.x + this.w - 1, this.bottom + 1) && !this.low) {
+      if (world.steadyAt(this.x, this.bottom + 1) && world.steadyAt(this.x + this.w - 1, this.bottom + 1) && !this.low) {
         this.safeX = this.x;
         this.safeY = this.y;
       }

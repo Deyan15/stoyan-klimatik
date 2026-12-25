@@ -312,6 +312,104 @@ const THEMES = {
     { make: iceTowers(150, '#5c88c0', '#90bce4', '#446ca4', 91), fx: 0.34, fy: 0.3, y: 72 }] },
 };
 
+function mallBack() {
+  const [c, px] = painter(256);
+  px(0, 0, LAYER_W, 256, '#d8c8dc');
+  for (let y = 0; y < 256; y += 86) {
+    px(0, y + 74, LAYER_W, 12, '#a890b4'); px(0, y + 74, LAYER_W, 2, '#f4ecf8');
+    for (let i = 0; i < 4; i++) {
+      const x = i * 128 + 8, col = [['#e07a9c', '#ffc0d4'], ['#5aa8c8', '#b8e4f4'], ['#e0a848', '#ffe0a0'], ['#7cb878', '#c8ecc0']][(i + y) % 4];
+      px(x, y + 12, 108, 62, '#8c7898'); px(x + 3, y + 26, 102, 48, '#f4eedc'); px(x + 3, y + 14, 102, 11, col[0]); px(x + 3, y + 14, 102, 3, col[1]);
+      for (let k = 0; k < 4; k++) { px(x + 12 + k * 24, y + 40, 10, 24, ['#c85a6c', '#4a7ab0', '#d8b04c', '#6c5a94'][(k + i) % 4]); px(x + 14 + k * 24, y + 33, 6, 7, '#e8c4a8'); }
+      px(x + 30, y + 17, 48, 4, '#ffffff');
+    }
+  }
+  return c;
+}
+function gymBack() {
+  const [c, px] = painter(256);
+  px(0, 0, LAYER_W, 256, '#5a4648');
+  for (let y = 0; y < 256; y += 16) for (let x = (y >> 4) % 2 ? 0 : 16; x < LAYER_W; x += 32) px(x, y, 30, 14, hash2(x, y) > 0.6 ? '#66504f' : '#604b4c');
+  for (let i = 0; i < 4; i++) {
+    const x = 16 + i * 128;
+    px(x, 30, 76, 96, '#3a3038'); px(x + 3, 33, 70, 90, '#8ca4b4'); for (let k = 0; k < 40; k++) px(x + 10 + k, 36 + k * 2, 5, 2, '#b8ccd8');
+    px(x + 84, 60, 34, 4, '#2a242c'); px(x + 84, 88, 34, 4, '#2a242c'); for (let k = 0; k < 4; k++) { px(x + 86 + k * 8, 50, 6, 10, ['#c8402c', '#3a3f52', '#d8a020', '#2f6fd8'][k]); px(x + 86 + k * 8, 78, 6, 10, '#3a3f52'); }
+    px(x + 10, 150, 90, 3, '#d8a020'); px(x + 20, 170, 60, 26, '#c8402c'); px(x + 24, 174, 52, 3, '#ffd8c0'); px(x + 24, 181, 40, 3, '#ffd8c0');
+  }
+  return c;
+}
+function siteBack() {
+  const [c, px] = painter(150);
+  for (let i = 0; i < 4; i++) {
+    const x = i * 128 + 6, h = 88 + (i % 3) * 20, y = 150 - h;
+    for (let f = 0; f * 22 < h; f++) { px(x, y + f * 22, 84, 4, '#a89c94'); for (const k of [0, 26, 52, 80]) px(x + k, y + f * 22, 4, 22, '#c0b4a8'); }
+    for (let k = 0; k < 5; k++) px(x + 10 + k * 16, y - 8, 1, 8, '#a86c50');
+    px(x + 100, 10, 4, 140, '#e0a030'); for (let k = 14; k < 150; k += 10) px(x + 98, k, 8, 1, '#a87420'); px(x + 60, 12, 66, 3, '#e0a030'); px(x + 70, 15, 1, 26, '#5a5468'); px(x + 66, 40, 9, 5, '#8a93a8');
+  }
+  return c;
+}
+function clubBack() {
+  const [c, px] = painter(256);
+  px(0, 0, LAYER_W, 256, '#24143c');
+  for (let i = 0; i < 8; i++) { const x = i * 64 + 12, col = ['#5a2470', '#24406c', '#6c2450', '#245c5c'][i % 4]; for (let k = 0; k < 200; k++) px(x + 20 - k * 0.13, k, 3 + k * 0.26, 1, k % 3 ? col : '#24143c'); }
+  for (let i = 0; i < 4; i++) { const x = 20 + i * 128; px(x, 120, 34, 70, '#0e0a18'); for (const y of [128, 156]) for (let a = 0; a < 40; a++) { const q = a * 0.157; px(x + 17 + Math.cos(q) * 11, y + 11 + Math.sin(q) * 11, 2, 2, '#6c5a8c'); } px(x + 60, 40, 44, 14, '#ff5ac8'); px(x + 62, 42, 40, 10, '#24143c'); px(x + 66, 45, 32, 4, '#ff9ae0'); }
+  px(0, 196, LAYER_W, 60, '#180e2a');
+  return c;
+}
+function beachNear() {
+  const [c, px] = painter(120);
+  for (let i = 0; i < 6; i++) {
+    const x = 20 + i * 86, y = 60 + (i % 2) * 8, col = ['#e8584a', '#4a9ac8', '#e8b040'][i % 3];
+    px(x + 19, y, 2, 40, '#a88058'); for (let k = 0; k < 11; k++) px(x + 20 - k * 2, y - 10 + k, k * 4, 1, (k >> 1) % 2 ? col : '#fff4e0'); px(x + 26, y + 32, 26, 4, '#f4f4f0'); px(x + 28, y + 36, 2, 6, '#8a93a8'); px(x + 48, y + 36, 2, 6, '#8a93a8');
+  }
+  for (let x = 0; x < LAYER_W; x++) { const h = 14 + Math.sin(x * 0.049) * 3; px(x, 120 - h, 1, h, '#ecd49c'); px(x, 120 - h, 1, 1, '#fff0c4'); }
+  return c;
+}
+function portFar() {
+  const [c, px] = painter(120);
+  px(0, 70, LAYER_W, 50, '#4c7c94');
+  for (let i = 0; i < 70; i++) px(Math.floor(hash2(i, 41) * LAYER_W), 72 + Math.floor(hash2(i, 42) * 44), 9, 1, '#7ca8bc');
+  for (let i = 0; i < 2; i++) { const x = 40 + i * 256; for (let k = 0; k < 18; k++) px(x + k * 0.7, 56 + k, 140 - k, 1, k < 5 ? '#c85a4a' : '#3a4a5c'); for (let k = 0; k < 9; k++) for (let j = 0; j < 3 - (k % 2); j++) px(x + 14 + k * 11, 46 - j * 10, 10, 9, ['#c87a4a', '#5a8aa8', '#a8a050', '#8a5a7c'][(k + j) % 4]); px(x + 116, 28, 18, 28, '#f0ece0'); }
+  return c;
+}
+function portCranes() {
+  const [c, px] = painter(170);
+  for (let i = 0; i < 4; i++) { const x = i * 128 + 14, k = ['#b85c3c', '#4a7898'][i % 2]; px(x, 30, 5, 140, k); px(x + 44, 30, 5, 140, k); px(x - 10, 26, 108, 6, k); px(x - 10, 26, 108, 2, '#e8c0a0'); px(x, 90, 49, 4, k); for (let q = 0; q < 44; q++) px(x + q, 34 + q * 1.25, 3, 2, k); px(x + 80, 32, 1, 34, '#3a3444'); px(x + 70, 66, 22, 12, ['#d8a020', '#6c8c5c'][i % 2]); }
+  return c;
+}
+function villaNear() {
+  const [c, px] = painter(130);
+  for (let i = 0; i < 2; i++) {
+    const x = 30 + i * 256;
+    px(x, 40, 150, 90, '#f0e4d0'); px(x - 6, 34, 162, 8, '#d0b48c'); px(x + 50, 14, 50, 22, '#f0e4d0'); for (let k = 0; k < 18; k++) px(x + 74 - k * 1.7, -4 + k, k * 3.4 + 2, 1, '#c86c50');
+    for (let k = 0; k < 7; k++) { px(x + 6 + k * 21, 42, 6, 88, '#fffaf0'); px(x + 10 + k * 21, 42, 2, 88, '#d0c0a8'); if (k < 6) { px(x + 15 + k * 21, 56, 9, 22, '#6c94ac'); px(x + 15 + k * 21, 92, 9, 22, '#6c94ac'); } }
+    px(x + 164, 90, 3, 40, '#f4f4f0'); for (let k = 0; k < 14; k++) { px(x + 165 - k, 92 + (k * k) / 9, 1, 3, '#a8e0f4'); px(x + 165 + k, 92 + (k * k) / 9, 1, 3, '#a8e0f4'); }
+    for (const q of [200, 218]) for (let k = 0; k < 40; k++) px(x + q - 5 + Math.abs(20 - k) * 0.1, 88 + k, 10 - Math.abs(20 - k) * 0.2, 1, '#4f8a44');
+  }
+  px(0, 122, LAYER_W, 8, '#6cac4c');
+  return c;
+}
+const THEMES2 = {
+  street: { sky: hotSky, sun: [250, 12], ground: '#b8a078', layers: [
+    { make: mountains, fx: 0.05, fy: 0.05, y: 14, shimmer: true }, { make: farBlocks, fx: 0.16, fy: 0.12, y: 12, shimmer: true }] },
+  highway: { sky: starSky('#0c0c28', '#1c1c4c', '#34306c', '#5c4a80'), moon: [212, 20], ground: '#182438', layers: [
+    { make: hills(90, 34, 14, 2, '#20224c', '#343866'), fx: 0.08, fy: 0.04, y: 12 }, { make: trainTrees, fx: 0.2, fy: 0.1, y: 6 }] },
+  jam: { sky: hotSky, sun: [40, 14], ground: '#a8a0a0', layers: [
+    { make: farBlocks, fx: 0.16, fy: 0.1, y: 44, shimmer: true }, { make: nearBlocks, fx: 0.4, fy: 0.3, y: 60 }] },
+  mall: { sky: skyOf('#d8c8dc', '#d8c8dc'), ground: '#a890b4', layers: [{ make: mallBack, fx: 0.4, fy: 0.4, y: 0, repY: true }] },
+  gym: { sky: skyOf('#5a4648', '#5a4648'), ground: '#4a3a3c', layers: [{ make: gymBack, fx: 0.4, fy: 0.4, y: 0, repY: true }] },
+  site: { sky: skyOf('#6cb0d8', '#a8d4e4', '#f8e4b8', '#ffc890'), sun: [230, 12], ground: '#c0a078', layers: [
+    { make: farBlocks, fx: 0.12, fy: 0.1, y: 46, shimmer: true }, { make: siteBack, fx: 0.36, fy: 0.3, y: 48 }] },
+  club: { sky: skyOf('#24143c', '#24143c'), ground: '#180e2a', layers: [{ make: clubBack, fx: 0.4, fy: 0.4, y: -10, repY: true }] },
+  beach: { sky: skyOf('#2c94dc', '#74c8f0', '#c8f0f4', '#fff4cc'), sun: [250, 10], ground: '#ecd49c', layers: [
+    { make: aquaFar, fx: 0.08, fy: 0.08, y: 52, shimmer: true }, { make: beachNear, fx: 0.36, fy: 0.3, y: 72 }] },
+  port: { sky: skyOf('#6c8ca8', '#a8bcc8', '#e4d8c8', '#f4c8a0'), ground: '#54646c', layers: [
+    { make: portFar, fx: 0.1, fy: 0.08, y: 50 }, { make: portCranes, fx: 0.34, fy: 0.3, y: 34 }] },
+  villa: { sky: skyOf('#3c5cac', '#8c84c4', '#f0a898', '#ffd89c'), sun: [150, 44], ground: '#6cac4c', layers: [
+    { make: hills(100, 44, 12, 1, '#6c7ca0', '#8c98b8'), fx: 0.1, fy: 0.1, y: 66 }, { make: villaNear, fx: 0.32, fy: 0.3, y: 64 }] },
+};
+Object.assign(THEMES, THEMES2);
+
 export function drawBackground(g, theme, cx, cy, t) {
   const T = THEMES[theme];
   g.drawImage(cached('sky' + theme, T.sky), 0, 0);

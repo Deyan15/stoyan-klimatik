@@ -7,13 +7,15 @@ import { chickenSprite, bearSprite, pigeonSprite, jarSprite, vacuumSprite, manag
 import { Foe, Thing, Coin, SPAWN, speech } from './entities.js';
 import { moveX } from './physics.js';
 
-const midX = (e) => e.x + e.w / 2;
-const sameHeight = (e, p, tol = 26) => Math.abs(p.y + p.h - e.y - e.h) < tol;
-function blit(g, s, e, dy = 1) {
+export const midX = (e) => e.x + e.w / 2;
+export const sameHeight = (e, p, tol = 26) => Math.abs(p.y + p.h - e.y - e.h) < tol;
+export function blit(g, s, e, dy = 1) {
   g.drawImage(s, Math.round(midX(e) - s.width / 2), Math.round(e.y + e.h - s.height + dy));
 }
-const outDir = (e) => (e.out || e.stun ? (Math.floor(e.t / 5) % 2 ? 1 : -1) : e.dir);
+export const outDir = (e) => (e.out || e.stun ? (Math.floor(e.t / 5) % 2 ? 1 : -1) : e.dir);
 
+// Рисунки на снарядите от втория свят
+export const PROJ_ART = {};
 // Летящ снаряд: яйце, ледена топка
 export class Proj extends Thing {
   constructor(x, y, vx, vy, kind, g = 0.12) {
@@ -44,8 +46,8 @@ export class Proj extends Thing {
   }
   // Дистанционното връща атаката на Фреон
   onShot(w, hot, dir) {
-    if (this.kind === 'note' || this.kind === 'pastry') this.gone = true;
-    if (this.back || this.kind !== 'ice') return;
+    if (['note', 'pastry', 'bill', 'box', 'weight'].includes(this.kind)) this.gone = true;
+    if (this.back || (this.kind !== 'ice' && this.kind !== 'acbox')) return;
     this.back = true;
     this.g = 0;
     const b = w.boss, tx = b ? midX(b) - this.x : dir * 100, ty = b ? b.y + b.h / 2 - this.y : 0, d = Math.hypot(tx, ty) || 1;
@@ -56,6 +58,11 @@ export class Proj extends Thing {
     sfx('boing');
   }
   draw(g) {
+    if (PROJ_ART[this.kind]) {
+      const s = PROJ_ART[this.kind](this.t);
+      g.drawImage(s, Math.round(this.x + 4 - s.width / 2), Math.round(this.y + 4 - s.height / 2));
+      return;
+    }
     g.drawImage(this.kind === 'egg' ? ART.egg() : this.kind === 'note' ? ART.note() : this.kind === 'pastry' ? ART.banichka() : this.kind === 'wave' ? ART.shock((this.t >> 2) % 2) : this.back ? ART.fireBall() : ART.iceBall(), Math.round(this.x - 1), Math.round(this.y - 1));
   }
 }

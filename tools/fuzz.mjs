@@ -1,17 +1,18 @@
 // Случаен вход по всички нива с рисуване: търси грешки и невалидни позиции. node tools/fuzz.mjs [ниво]
 import { canvas } from './headless.mjs';
-import { World, newRun } from '../src/game/world.js';
+import { World } from '../src/game/world.js';
+import { newRun } from '../src/game/run.js';
 import { drawHud } from '../src/game/hud.js';
 import { LEVELS } from '../src/levels/index.js';
 const g = canvas(320, 180).getContext('2d'), only = process.argv[2];
 let seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 LEVELS.forEach((def, li) => {
-  if (only && +only !== li + 1) return;
+  if ((only && +only !== def.id) || def.drive) return;
   let deaths = 0, steps = 0, wins = 0;
   for (let part = 0; part < 14; part++) {
     const run = newRun();
-    if (def.boss) run.phase = part % 3;
+    if (def.boss) run.phase = part % (def.boss === true ? 3 : 4);
     let w = new World(def, run), prev = {}, d = {};
     const spot = () => { const e = w.ents.filter((q) => q.x)[Math.floor((part / 14) * w.ents.length)]; if (e && !def.boss) { Object.assign(w.player, { x: Math.round(e.x), y: Math.round(e.y - 30) }); w.snapCamera(); } };
     spot();
@@ -28,5 +29,5 @@ LEVELS.forEach((def, li) => {
       if (w.state === 'lost' && w.stateT > 80) { deaths++; run.lives = 3; w = new World(def, run); }
     }
   }
-  console.log(`ниво ${li + 1}: ${steps} стъпки без грешка, загуби ${deaths}, финали ${wins}`);
+  console.log(`ниво ${def.id}${def.boss ? " (бос)" : ""}: ${steps} стъпки без грешка, загуби ${deaths}, финали ${wins}`);
 });

@@ -1,7 +1,7 @@
 // Плочки 16x16. Видът зависи от откритите страни и от позицията.
 import { TILE, makeCanvas, hash2, cached, mixHex } from '../core/gfx.js';
 
-const OPEN = (ch) => !'#BJNm'.includes(ch);
+const OPEN = (ch) => !'#BJNm{}45'.includes(ch);
 
 // Облик на земята и блоковете за всеки свят:
 // g = [почва, светла, тъмна, ръб, отгоре, отгоре светло, отгоре тъмно, камък], grass = трева
@@ -18,6 +18,17 @@ const SKINS = {
   store: { g: ['#4a5264', '#5c6478', '#383e50', '#20242e', '#8a94a8', '#c0c8d8', '#5e677a', '#5c6478'], hazardTop: true, brick: true, cap: ['#e0a820', '#ffdc6a', '#7a5a10'], hues: [['#5a7898', '#446080', '#7c9cba', '#2c405a'], ['#7c8494', '#626a7a', '#a0a8b6', '#424856']] },
   castle: { g: ['#5a88b8', '#74a4d0', '#446e9c', '#263e66', '#d0f0ff', '#ffffff', '#84bce4', '#8cc0e4'], brick: true, cap: ['#c4ecff', '#ffffff', '#4a80b4'], hues: [['#7ab0dc', '#5a90c0', '#a4d4f4', '#345c8c'], ['#8c9ce0', '#6c7cc4', '#b4c0f8', '#444e94']] },
 };
+
+Object.assign(SKINS, {
+  jam: { g: ['#5c5a64', '#6e6c78', '#4a4852', '#2e2c36', '#74727e', '#9c9aa8', '#56545e', '#86848e'], win: true, cap: ['#7d7280', '#b9aeb8', '#3a2c34'], hues: [['#c8a890', '#a88870', '#e4c8b0', '#785c4c'], ['#98b0b8', '#7c949c', '#bcd0d4', '#546a74']] },
+  mall: { g: ['#a88cac', '#bca0c0', '#8c7090', '#5c4464', '#f4ecf4', '#ffffff', '#c8b0cc', '#bca0c0'], poolTile: true, cap: ['#d85a88', '#ff9ac0', '#8c2c54'], hues: [['#e4d4e4', '#c8b4c8', '#fff4ff', '#947c98'], ['#c4d8e4', '#a4bccc', '#e8f4fc', '#6c8898']] },
+  gym: { g: ['#3a3640', '#4a4652', '#2c2832', '#18161e', '#c8402c', '#ff7a5a', '#8a2418', '#54505c'], brick: true, cap: ['#d8a020', '#ffd86a', '#7a5a10'], hues: [['#6c5c64', '#584a52', '#887680', '#3a3038'], ['#5c6478', '#4a5264', '#78829a', '#30364a']] },
+  site: { g: ['#a88460', '#c09c74', '#8c6c4c', '#5c4430', '#d8c0a0', '#f0dcc0', '#a88c6c', '#b0a498'], brick: true, cap: ['#e0a030', '#ffd070', '#8a5c14'], hues: [['#c86c50', '#a85440', '#e48c70', '#74382a'], ['#a8a098', '#8c847c', '#c4bcb4', '#605a54']] },
+  club: { g: ['#2c2048', '#3c2c60', '#201636', '#100a1e', '#ff5ac8', '#ffa8e8', '#9c2c80', '#4a3870'], win: true, lit: true, cap: ['#5ac8e8', '#b0f0ff', '#1c5c74'], hues: [['#4a3474', '#38265c', '#64489a', '#22163c'], ['#6c2c5c', '#541f48', '#8c3c78', '#341030']] },
+  beach: { g: ['#e0c080', '#f4d8a0', '#c8a464', '#946c3c', '#f8e4b0', '#fff8dc', '#d8b878', '#c8a878'], cap: ['#a8744c', '#d8a47c', '#6c4428'], brick: true, hues: [['#c8986c', '#a87c54', '#e4b88c', '#7c5434'], ['#58b4c8', '#4098ac', '#88d4e0', '#287084']] },
+  port: { g: ['#6c7074', '#7c8084', '#585c60', '#383c40', '#8c9094', '#b4b8bc', '#6c7074', '#7c8084'], hazardTop: true, cap: ['#3c4450', '#6c7888', '#20242c'], brick: true, hues: [['#c8643c', '#a84c2c', '#e88860', '#74301a'], ['#3c84a8', '#2c6c8c', '#60a8c8', '#1a4860'], ['#c8a03c', '#a8842c', '#e8c464', '#74581a']] },
+  villa: { grass: true, g: ['#8c6844', '#a47c54', '#745434', '#4c3420', '#5cac48', '#a0e078', '#3c7c30', '#b0a498'], brick: false, win: true, cap: ['#c86c50', '#f09c7c', '#80382a'], hues: [['#f4e8d4', '#d8c8ac', '#fffaf0', '#a8947c'], ['#e4d0c8', '#c8b0a8', '#f8e8e0', '#94807a']] },
+});
 
 function groundTile(up, left, right, below1, v, skin) {
   const [soil, hi, lo, edge, top, topHi, topLo, stone] = skin.g;
@@ -146,7 +157,7 @@ function balconyTile(left, right) {
   return c;
 }
 // Задна стена на изкопи и басейни
-const PITS = { panel: '#6b4636', village: '#6b4636', market: '#5c4c44', factory: '#5e2e50', train: '#1c1826', basement: '#36343e', aqua: '#4c9cb4', tower: '#4c3c40', store: '#30384a', castle: '#3c6494' };
+const PITS = { panel: '#6b4636', village: '#6b4636', market: '#5c4c44', factory: '#5e2e50', train: '#1c1826', basement: '#36343e', aqua: '#4c9cb4', tower: '#4c3c40', store: '#30384a', castle: '#3c6494', jam: '#4a4450', mall: '#6c5474', gym: '#4c3c44', site: '#7c5c40', club: '#3a2058', beach: '#a88050', port: '#44505c', villa: '#6c5038' };
 function pitTile(depth, v, theme) {
   const [c, g] = makeCanvas(TILE, TILE);
   const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
@@ -226,10 +237,38 @@ function backTile(v, up, theme) {
   return c;
 }
 
+Object.assign(BACKS, { jam: ['#4a4858', '#3c3a48', '#585668'], mall: ['#9c84a4', '#8c7494', '#ac94b4'], gym: ['#3a3038', '#2e262c', '#463a44'], site: ['#7c6858', '#6c5848', '#8c7868'], club: ['#201438', '#180e2a', '#2c1c4a'], beach: ['#8c6c50', '#7c5c40', '#9c7c60'], port: ['#48525c', '#3c464e', '#54606c'], villa: ['#a08c78', '#907c68', '#b09c88'] });
+// Лента: ескалатор или пътека за бягане, стрелките текат по посоката
+function beltTile(f, dir, up) {
+  const [c, g] = makeCanvas(TILE, TILE), px = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); };
+  px(0, 0, 16, 16, '#3a3f52'); px(0, 8, 16, 8, '#4a5068'); px(0, 13, 16, 1, '#2a2e3c'); px(6, 9, 4, 3, '#8a93a8');
+  if (up) {
+    px(0, 0, 16, 7, '#1e2230'); px(0, 0, 16, 1, '#8a93a8'); px(0, 7, 16, 1, '#ffd23c');
+    for (let i = 0; i < 5; i++) { const x = (((dir > 0 ? f : 15 - f) + (dir > 0 ? i : 4 - i)) % 16 + 16) % 16; px(x, 1 + (i < 3 ? i : 4 - i), 2, 1, '#ffe36b'); px((x + 8) % 16, 1 + (i < 3 ? i : 4 - i), 2, 1, '#ffe36b'); }
+    for (let x = f % 4; x < 16; x += 4) px(x, 6, 1, 1, '#5a6278');
+  }
+  return c;
+}
+// Дансинг: мига преди да изгасне, а изгасналата плочка личи като контур
+export function drawDisco(g, w, ch, tx, ty, on, beat) {
+  const X = tx * TILE, Y = ty * TILE, left = beat - (w.t % beat), cols = ch === '4' ? ['#ff5ac8', '#ffb0e8', '#9c2c80'] : ['#4bd4e8', '#b8f8ff', '#1c7c94'], put = (x, y, a, b, k) => { g.fillStyle = k; g.fillRect(X + x, Y + y, a, b); };
+  if (!on) {
+    const soon = left < 34 && left % 10 < 5;
+    if (soon) put(1, 1, 14, 14, cols[0] + '60');
+    put(0, 0, 16, 1, cols[2]); put(0, 15, 16, 1, cols[2]); put(0, 0, 1, 16, cols[2]); put(15, 0, 1, 16, cols[2]);
+    return;
+  }
+  const blink = left < 34 && left % 10 < 5;
+  put(0, 0, 16, 16, '#14121e'); put(1, 1, 14, 14, blink ? '#ffffff' : cols[0]); put(1, 1, 14, 3, cols[1]); put(1, 12, 14, 3, cols[2]); put(5, 6, 6, 4, cols[1]);
+}
+
 export function drawTile(g, w, ch, tx, ty) {
   const X = tx * TILE, Y = ty * TILE;
   const v = Math.floor(hash2(tx, ty) * 24), theme = w.def.theme, skin = SKINS[theme];
-  if (ch === '#') {
+  if (ch === '{' || ch === '}') {
+    const f = (w.t >> 1) % 16, up = OPEN(w.tile(tx, ty - 1));
+    g.drawImage(cached(`belt${ch}${f}${+up}`, () => beltTile(f, ch === '}' ? 1 : -1, up)), X, Y);
+  } else if (ch === '#') {
     const up = OPEN(w.tile(tx, ty - 1)), l = OPEN(w.tile(tx - 1, ty)), r = OPEN(w.tile(tx + 1, ty));
     const b1 = !up && OPEN(w.tile(tx, ty - 2)) && w.tile(tx, ty - 1) === '#';
     g.drawImage(cached(`g${theme}${+up}${+l}${+r}${+b1}${v}`, () => groundTile(up, l, r, b1, v, skin)), X, Y);
@@ -298,7 +337,7 @@ export function drawTile(g, w, ch, tx, ty) {
     }
   }
 }
-const SOLID_TOP = '#BFmNJ';
+const SOLID_TOP = '#BFmNJ{}45';
 
 // Наводнена зона: вода до ниво f.y върху всички празни клетки
 export function drawFlood(g, w, f, cx, cy) {

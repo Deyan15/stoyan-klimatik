@@ -45,6 +45,7 @@ export class Pix {
     x = Math.round(x);
     y = Math.round(y);
     if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = k;
+    return this;
   }
   rect(x, y, w, h, k) {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, k);

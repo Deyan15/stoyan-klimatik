@@ -19,7 +19,7 @@ ART.note = () => mats('note', ['WWWWWWWW', 'WKKKKKWW', 'WWWWWWWW', 'WKKKKKKW', '
 ART.shock = (f) => mats('shock' + f, f ? ['...WW...', '..WYYW..', '.WYYYYW.', 'WYOOOOYW', 'YOOOOOOY', 'OOOOOOOO', 'OOOOOOOO'] : ['........', '...WW...', '..WYYW..', '.WYYYYW.', 'WYOOOOYW', 'YOOOOOOY', 'OOOOOOOO'], { W: '#ffffff', Y: '#ffe36b', O: '#ff8a3c' });
 
 const RAGE = ['СТИГА ТОЛКОВА! ЯДОСАХ СЕ!', 'ЩЕ ТЕ ЗАМЕРЯМ С БАНИЧКИТЕ!'];
-class Martin {
+export class Martin {
   constructor(x, y) {
     Object.assign(this, { mini: true, x: x - 2, y: y + TILE - 40, w: 20, h: 40, t: 0, n: 0, hp: 6, maxHp: 6, mad: false, vy: 0, dashes: 0, dir: -1, flash: 0, marks: [] });
     this.x0 = x - 15 * TILE; // лявата решетка

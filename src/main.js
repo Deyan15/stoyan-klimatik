@@ -7,9 +7,12 @@ import { initAudio, sleepAudio } from './core/audio.js';
 import { loadSave } from './core/save.js';
 import { TitleScene, HeroScene, PlayScene, ResultScene, OverScene, DebugScene } from './scenes/scenes.js';
 import { IntroScene, EndingScene } from './scenes/story.js';
+import { Intro2Scene, RescueScene, Ending2Scene } from './scenes/story2.js';
+import { DriveScene } from './scenes/drive.js';
 import { MapScene, CreditsScene } from './scenes/map.js';
+import { LEVELS } from './levels/index.js';
 
-const SCENES = { title: TitleScene, hero: HeroScene, play: PlayScene, result: ResultScene, over: OverScene, debug: DebugScene, intro: IntroScene, ending: EndingScene, map: MapScene, credits: CreditsScene };
+const SCENES = { title: TitleScene, hero: HeroScene, play: PlayScene, result: ResultScene, over: OverScene, debug: DebugScene, intro: IntroScene, ending: EndingScene, map: MapScene, credits: CreditsScene, intro2: Intro2Scene, rescue: RescueScene, ending2: Ending2Scene };
 const STEP = 1000 / 60;
 const params = new URLSearchParams(location.search);
 
@@ -48,7 +51,7 @@ function step() {
     if (game.fade === 14) {
       const [name, args] = game.next;
       game.next = null;
-      game.scene = new SCENES[name](game, args);
+      game.scene = new (name === 'play' && LEVELS[args.level].drive ? DriveScene : SCENES[name])(game, args);
     }
     if (game.fade > 28) game.fade = 0;
     if (game.fade > 0 && game.fade < 14) return;
@@ -66,7 +69,9 @@ function draw() {
     for (let y = 0; y < VH; y += 18) ctx.fillRect(0, y, VW, Math.ceil(18 * k));
   }
   const sc = game.scene;
-  drawPad(sc.world && sc.world.player.hotMode, !!sc.world && !sc.paused && !(sc.card > 12));
+  // Бутоните ги има само докато се играе; менютата, картата и историите са с докосване
+  const busy = sc.world && !sc.paused && !(sc.card > 12) && !sc.world.freezeInput && sc.world.state !== 'won';
+  drawPad(sc.world && sc.world.player.hotMode, !busy ? 'off' : sc.padMode || 'play');
   if (game.debug) drawText(ctx, `${fps} FPS`, 4, VH - 10, { color: '#8dff9a', outline: '#000' });
 }
 

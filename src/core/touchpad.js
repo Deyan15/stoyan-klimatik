@@ -37,12 +37,25 @@ function plate(g, x, y, w, h, fill, on) {
   put(3, 2 + down, w - 6, 1, '#ffffff70');
   put(3, H - 3 + down, w - 6, 2, '#1a102040');
 }
+const FLAME = ['....c.....', '...cc..c..', '..cWc.cc..', '.ccWWccWc.', '.cWWWWWWc.', '.cWWWWWWc.', '..cWWWWc..', '...cccc...'];
+function pedalRows(g, x, y, w, h) {
+  g.fillStyle = EDGE;
+  g.fillRect(x - 1, y - 1, w + 2, h + 2);
+  g.fillStyle = '#c4ccda';
+  g.fillRect(x, y, w, h);
+  g.fillStyle = '#5a6278';
+  for (let i = 2; i < h - 1; i += 4) g.fillRect(x + 2, y + i, w - 4, 2);
+}
 const LOOKS = {
   jump: { w: 40, h: 40, fill: '#c8402c', label: 'СКОК', icon: (g) => stampRows(g, ARROW, 16, 8) },
   hit: { w: 34, h: 34, fill: '#a86f38', label: 'УДАР', icon: (g) => stampRows(g, FIST, 11, 6) },
   shoot: { w: 34, h: 34, fill: '#2f6fd8', hotFill: '#d8602c', label: 'ОГЪН', icon: (g) => stampRows(g, REMOTE, 11, 8) },
   mode: { w: 36, h: 34, fill: '#1c4f86', hotFill: '#8f2c1c', icon: (g, hot) => g.drawImage(ART.modeIcon(hot), 13, 5) },
   pause: { w: 24, h: 24, fill: '#2a2140', icon: (g) => { g.fillStyle = '#fff'; g.fillRect(8, 7, 3, 8); g.fillRect(13, 7, 3, 8); } },
+  gas: { w: 38, h: 54, act: 'up', drive: true, fill: '#3f9a4a', label: 'ГАЗ', icon: (g) => pedalRows(g, 9, 6, 20, 30) },
+  brake: { w: 38, h: 40, act: 'down', drive: true, fill: '#c8402c', label: 'СПРИ', icon: (g) => pedalRows(g, 8, 6, 22, 16) },
+  nitro: { w: 38, h: 34, act: 'jump', drive: true, fill: '#2f6fd8', label: 'НИТРО', icon: (g) => stampRows(g, FLAME, 14, 5) },
+  toss: { w: 38, h: 34, act: 'hit', drive: true, fill: '#c0407a', label: 'АННА', icon: (g) => g.drawImage(ART.foeSlipper(0), 9, 8) },
   full: { w: 24, h: 24, fill: '#2a2140', icon: (g) => stampRows(g, CORNERS, 8, 7) },
 };
 function buttonArt(name, on, hot) {
@@ -97,6 +110,27 @@ function joyArt() {
   g.drawImage(knobArt(stick.on), Math.round(at + stick.x * REACH), Math.round(at + stick.y * REACH));
   return c;
 }
+// Волан: върти се с палеца
+function wheelArt(turn) {
+  return cached(`wheel${turn}`, () => {
+    const [c, g] = makeCanvas(BASE, BASE), m = BASE / 2, a0 = (turn / 8) * 1.9;
+    const ring = (r0, r1, col) => { g.fillStyle = col; for (let y = -r1; y < r1; y++) for (let x = -r1; x < r1; x++) { const r = Math.hypot(x + 0.5, y + 0.5); if (r >= r0 && r < r1) g.fillRect(m + x, m + y, 1, 1); } };
+    disc(g, m, m, m - 6, '#1a102060');
+    ring(m - 10, m, EDGE);
+    ring(m - 9, m - 1, '#3a3848');
+    ring(m - 4, m - 1, '#5a586c');
+    for (const s of [0, Math.PI, Math.PI / 2]) for (let r = 0; r < m - 8; r++) { const x = Math.round(m + Math.cos(a0 + s) * r), y = Math.round(m + Math.sin(a0 + s) * r); g.fillStyle = '#2a2836'; g.fillRect(x - 3, y - 3, 6, 6); }
+    disc(g, m, m, 12, EDGE);
+    disc(g, m, m, 11, '#3a3848');
+    disc(g, m, m, 6, '#c4ccda');
+    disc(g, m, m, 4, '#1c4f86');
+    // Червена марка горе показва накъде е завъртян
+    const mx = Math.round(m + Math.sin(a0) * (m - 5)), my = Math.round(m - Math.cos(a0) * (m - 5));
+    g.fillStyle = '#e8432f';
+    g.fillRect(mx - 3, my - 3, 6, 6);
+    return c;
+  });
+}
 // Тухлена стена зад екрана
 function wallArt() {
   const [c, g] = makeCanvas(32, 16);
@@ -107,7 +141,7 @@ function wallArt() {
 }
 
 const views = {};
-let shown = '', wasPlaying = null;
+let shown = '', padMode = null;
 function paint(canvas, art) {
   if (canvas.width !== art.width || canvas.height !== art.height) {
     canvas.width = art.width;
@@ -118,19 +152,23 @@ function paint(canvas, art) {
   g.drawImage(art, 0, 0);
 }
 // Прерисува само при промяна
-export function drawPad(hot, playing) {
+// Режими: off (менюта, карта, истории), play (платформи), drive (кола), drive2 (кола с Анна)
+export function drawPad(hot, mode) {
   if (!input.touch) return;
-  if (playing !== wasPlaying) {
-    wasPlaying = playing;
-    document.body.classList.toggle('quiet', !playing);
+  if (mode !== padMode) {
+    padMode = mode;
+    document.body.classList.toggle('quiet', mode === 'off');
+    document.body.classList.toggle('driving', mode.startsWith('drive'));
+    document.body.classList.toggle('alone', mode === 'drive');
+    input.wheel = 0;
     touchDown.clear();
     Object.assign(stick, { x: 0, y: 0, on: false });
   }
-  const state = [...touchDown].sort().join() + '|' + Math.round(stick.x * REACH) + '|' + Math.round(stick.y * REACH) + '|' + stick.on + '|' + !!hot;
+  const state = [...touchDown].sort().join() + '|' + Math.round(stick.x * REACH) + '|' + Math.round(stick.y * REACH) + '|' + stick.on + '|' + !!hot + mode;
   if (state === shown) return;
   shown = state;
-  for (const name in LOOKS) paint(views[name], buttonArt(name, touchDown.has(name), !!hot));
-  paint(views.joy, joyArt());
+  for (const name in LOOKS) paint(views[name], buttonArt(name, touchDown.has(LOOKS[name].act || name), !!hot));
+  paint(views.joy, mode.startsWith('drive') ? wheelArt(Math.round(input.wheel * 8)) : joyArt());
 }
 
 export function initPad(root, screen) {
@@ -147,7 +185,7 @@ export function initPad(root, screen) {
     pad.querySelector(box).appendChild(c);
     views[name] = c;
   };
-  for (const [name, box] of [['jump', '.act'], ['shoot', '.act'], ['hit', '.act'], ['mode', '.act'], ['pause', '.mid']]) add(box, name, LOOKS[name].w, LOOKS[name].h);
+  for (const [name, box] of [['jump', '.act'], ['shoot', '.act'], ['hit', '.act'], ['mode', '.act'], ['gas', '.act'], ['brake', '.act'], ['nitro', '.act'], ['toss', '.act'], ['pause', '.mid']]) add(box, name, LOOKS[name].w, LOOKS[name].h);
   add('.mid', 'full', 24, 24);
   add('.dir', 'joy', BASE, BASE);
   if (!document.fullscreenEnabled) views.full.style.display = 'none';
@@ -173,6 +211,7 @@ export function initPad(root, screen) {
     const r = views.joy.getBoundingClientRect(), R = r.width / 2, out = [];
     const x = (t.clientX - r.left - R) / R, y = (t.clientY - r.top - R) / R, d = Math.hypot(x, y), k = d > 1 ? 1 / d : 1;
     Object.assign(stick, { x: x * k, y: y * k, on: true });
+    if (padMode.startsWith('drive')) { input.wheel = Math.abs(x) < 0.08 ? 0 : Math.max(-1, Math.min(1, x * 1.25)); return out; }
     if (Math.abs(x) > 0.2 && Math.abs(x) > Math.abs(y) * 0.5) out.push(x > 0 ? 'right' : 'left');
     if (Math.abs(y) > 0.4 && Math.abs(y) > Math.abs(x) * 0.9) out.push(y > 0 ? 'down' : 'up');
     return out;
@@ -180,7 +219,8 @@ export function initPad(root, screen) {
   // Приема и докосване малко встрани от бутона
   const nearest = (t) => {
     let best = null, d0 = 11;
-    for (const name of ['jump', 'shoot', 'hit', 'mode']) {
+    for (const name of padMode.startsWith('drive') ? ['gas', 'brake', 'nitro', 'toss'] : ['jump', 'shoot', 'hit', 'mode']) {
+      if (name === 'toss' && padMode === 'drive') continue;
       const r = views[name].getBoundingClientRect();
       const d = Math.hypot(Math.max(r.left - t.clientX, 0, t.clientX - r.right), Math.max(r.top - t.clientY, 0, t.clientY - r.bottom));
       if (d < d0) { d0 = d; best = name; }
@@ -198,11 +238,11 @@ export function initPad(root, screen) {
         held = true;
         dirs(t).forEach((a) => now.add(a));
       }
-      else if (zone.classList.contains('act')) { const a = nearest(t); if (a) now.add(a); }
+      else if (zone.classList.contains('act')) { const a = nearest(t); if (a) now.add(LOOKS[a].act || a); }
       else if (t.target.dataset.a === 'pause') now.add('pause');
     }
     if (e.type === 'touchend') for (const t of e.changedTouches) if (t.target.dataset.a === 'full') toggleFull();
-    if (!held) Object.assign(stick, { x: 0, y: 0, on: false });
+    if (!held) { Object.assign(stick, { x: 0, y: 0, on: false }); input.wheel = 0; }
     for (const a of now) if (!touchDown.has(a)) latch.add(a);
     touchDown.clear();
     for (const a of now) touchDown.add(a);
@@ -215,7 +255,8 @@ export function initPad(root, screen) {
     input.nextTap = { x: ((e.clientX - r.left) / r.width) * VW, y: ((e.clientY - r.top) / r.height) * VH };
   });
 }
-async function toggleFull() {
+export const canFull = () => input.touch && !!document.fullscreenEnabled;
+export async function toggleFull() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else {

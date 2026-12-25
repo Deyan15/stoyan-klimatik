@@ -4,19 +4,22 @@ import fs from 'node:fs';
 const [, , out, script] = process.argv;
 const { TitleScene, HeroScene, PlayScene, ResultScene, OverScene, DebugScene } = await import('../src/scenes/scenes.js');
 const { IntroScene, EndingScene } = await import('../src/scenes/story.js');
+const { Intro2Scene, RescueScene, Ending2Scene } = await import('../src/scenes/story2.js');
+const { DriveScene } = await import('../src/scenes/drive.js');
 const { MapScene, CreditsScene } = await import('../src/scenes/map.js');
 const { save } = await import('../src/core/save.js');
 const { input } = await import('../src/core/input.js');
-const { newRun } = await import('../src/game/world.js');
+const { newRun } = await import('../src/game/run.js');
 const { LEVELS } = await import('../src/levels/index.js');
 const c = canvas(320, 180), g = c.getContext('2d');
-const S = { title: TitleScene, hero: HeroScene, play: PlayScene, result: ResultScene, over: OverScene, debug: DebugScene, intro: IntroScene, ending: EndingScene, map: MapScene, credits: CreditsScene };
+const S = { title: TitleScene, hero: HeroScene, play: PlayScene, result: ResultScene, over: OverScene, debug: DebugScene, intro: IntroScene, ending: EndingScene, map: MapScene, credits: CreditsScene, intro2: Intro2Scene, rescue: RescueScene, ending2: Ending2Scene };
 const shots = [];
-const game = { scene: null, god: false, go(n, a = {}) { this.scene = new S[n](this, a); } };
+const game = { scene: null, god: false, go(n, a = {}) { this.scene = new (n === 'play' && LEVELS[a.level].drive ? DriveScene : S[n])(this, a); } };
 for (const [cmd, ...a] of JSON.parse(fs.readFileSync(script, 'utf8'))) {
-  if (cmd === 'unlock') { save.unlocked = 10; save.levels[2] = { done: true, parts: [true, true, false], time: 5000 }; save.levels[1] = { done: true, parts: [true, true, true], time: 5000 }; }
+  if (cmd === 'unlock') { save.unlocked = 20; save.seenIntro2 = true; save.levels[2] = { done: true, parts: [true, true, false], time: 5000 }; save.levels[1] = { done: true, parts: [true, true, true], time: 5000 }; }
   else if (cmd === 'go') game.go(a[0], a[1]);
   else if (cmd === 'boss') { game.go('play', { level: 10, run: { ...newRun(), phase: a[0] } }); game.scene.card = 0; game.scene.world.god = true; }
+  else if (cmd === 'simon') { game.go('play', { level: 21, run: { ...newRun(), phase: a[0] } }); game.scene.card = 0; game.scene.world.god = true; }
   else if (cmd === 'skip') game.scene.card = 0;
   else if (cmd === 'at') { Object.assign(game.scene.world.player, { x: a[0] * 16, y: a[1] * 16 - 28, vx: 0, vy: 0 }); game.scene.world.snapCamera(); }
   else if (cmd === 'set') Object.assign(game.scene.world.player, a[0]);

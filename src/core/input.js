@@ -13,7 +13,7 @@ const keysDown = new Set(); // физически натиснати клави�
 export const latch = new Set(); // натиснати от последната стъпка насам
 export const touchDown = new Set();
 
-export const input = { down: {}, pressed: {}, touch: false, tap: null, nextTap: null, onFirst: null };
+export const input = { down: {}, pressed: {}, touch: false, wheel: 0, tap: null, nextTap: null, onFirst: null };
 
 export function firstGesture() {
   if (input.onFirst) input.onFirst();

@@ -10,12 +10,16 @@ import './foes.js';
 import './things.js';
 import './boss.js';
 import './martin.js';
-import { drawTile, drawFlood, drawSauce } from '../art/tiles.js';
+import './foes2.js';
+import './martin2.js';
+import './simon.js';
+import { drawTile, drawFlood, drawSauce, drawDisco } from '../art/tiles.js';
 import { ART } from '../art/objects.js';
 import { drawBackground } from '../art/backgrounds.js';
 import { drawStoyan, HEAT_STEPS } from '../art/stoyan.js';
 
 const ROWS = 18;
+export const BEAT = 130; // кадри между смените на дансинга
 
 // Парчетата са подравнени към земята: a = редове над нея, g = земята надолу (последният се повтаря)
 export function parseLevel(def) {
@@ -37,9 +41,6 @@ export function parseLevel(def) {
   });
   return rows;
 }
-
-// Данни за едно преиграване на нивото: оцеляват след загуба на живот
-export const newRun = () => ({ coins: 0, lives: 3, parts: [false, false, false], taken: new Set(), check: null, time: 0, deaths: 0 });
 
 export class World {
   constructor(def, run) {
@@ -85,7 +86,7 @@ export class World {
         const ch = rows[y][x], i = y * this.tw + x;
         const isTile = SOLID.has(ch) || ONEWAY.has(ch) || WATER.has(ch) || ch === '.' || ch === ':' || ch === '*';
         this.tiles[i] = !isTile && x > 0 && WATER.has(this.tiles[i - 1]) ? 'w' : isTile && ch !== ':' ? ch : '.';
-        this.back[i] = ch === ':' || (ch !== '.' && !'#B=JNm*'.includes(ch) && x > 0 && this.back[i - 1]) || false;
+        this.back[i] = ch === ':' || (ch !== '.' && !'#B=JNm*{}45'.includes(ch) && x > 0 && this.back[i - 1]) || false;
         if (isTile) continue;
         if (ch === 'P') start = { x: x * TILE + 2, y: (y + 1) * TILE - 28 };
         else if (ch === 'T' || ch === 'S') {
@@ -111,13 +112,24 @@ export class World {
     this.snapCamera();
     if (def.lava) this.lava = run.check ? run.check.y + 170 : this.ph + 30;
     if (def.scroll) this.cam.x = clamp(at.x - 100, 0, this.pw - VW);
-    if (def.boss) this.boss = SPAWN.boss(this, run.phase || 0);
+    if (def.boss) this.boss = SPAWN[def.boss === true ? 'boss' : def.boss](this, run.phase || 0);
   }
 
   // --- плочки
   tile(tx, ty) {
     if (tx < 0 || tx >= this.tw) return ty < 0 ? '.' : 'B';
-    return ty < 0 || ty >= this.th ? '.' : this.tiles[ty * this.tw + tx];
+    const ch = ty < 0 || ty >= this.th ? '.' : this.tiles[ty * this.tw + tx];
+    return (ch === '4' || ch === '5') && !this.lit(ch, tx, ty) ? '.' : ch;
+  }
+  // Дансинг: плочките 4 и 5 се редуват в такт и не се появяват върху Стоян
+  lit(ch, tx, ty) {
+    if (this.allLit) return true;
+    if (Math.floor(this.t / BEAT) % 2 !== +(ch === '5')) return false;
+    const p = this.player;
+    return !p || !(p.x < tx * TILE + TILE && p.x + p.w > tx * TILE && p.y < ty * TILE + TILE && p.y + p.h > ty * TILE);
+  }
+  steadyAt(x, y) {
+    return SOLID.has(this.tile(Math.floor(x / TILE), Math.floor(y / TILE))) && !'45'.includes(this.tile(Math.floor(x / TILE), Math.floor(y / TILE)));
   }
   setTile(tx, ty, ch) {
     if (tx >= 0 && ty >= 0 && tx < this.tw && ty < this.th) this.tiles[ty * this.tw + tx] = ch;
@@ -154,6 +166,11 @@ export class World {
     if (ch === '>') out.x += 1.1;
     else if (ch === '<') out.x -= 1.1;
     else if (ch === '^') out.y -= 0.24;
+    if (p.ground) {
+      const under = this.tile(Math.floor(cx / TILE), Math.floor((p.y + p.h) / TILE));
+      if (under === '}') out.x += 0.95;
+      else if (under === '{') out.x -= 0.95;
+    }
     return out;
   }
   flipAt(x) {
@@ -171,6 +188,7 @@ export class World {
       waterAt: (x, y) => w.waterAt(x, H - 1 - y),
       solidRect: (x, y, a, b) => w.solidRect(x, H - y - b, a, b),
       solidAt: (x, y) => w.solidAt(x, H - 1 - y),
+      steadyAt: (x, y) => w.steadyAt(x, H - 1 - y),
       floorUnder: (e) => w.solidRect(e.x, H - e.y - e.h - 1, e.w, 1),
       onOneway: () => false, bouncyUnder: () => false, slickUnder: () => false, stickyWall: () => false, bonk: () => {},
       push: (p) => { const q = w.push({ x: p.x, y: H - p.y - p.h, w: p.w, h: p.h }); return { x: q.x, y: -q.y }; },
@@ -278,7 +296,7 @@ export class World {
     if (p.cd > 0 || p.low) return;
     p.shootT = 12;
     // Топка на Фреон наблизо се връща директно
-    const ball = this.ents.find((e) => e.kind === 'ice' && !e.back && Math.hypot(e.x + 4 - p.cx, e.y - p.y - 10) < 36);
+    const ball = this.ents.find((e) => (e.kind === 'ice' || e.kind === 'acbox') && !e.back && Math.hypot(e.x + 4 - p.cx, e.y - p.y - 10) < 36);
     if (ball) ball.onShot(this, p.hotMode, p.dir);
     p.cd = 20;
     if (p.ground) p.vx -= p.dir * 0.3;
@@ -375,7 +393,7 @@ export class World {
   // --- стъпка
   update(inp) {
     this.stateT++;
-    this.held = !!inp.down.jump;
+    this.held = !!inp.down.jump || !!inp.tap;
     if (this.stop > 0) {
       // Натискане по време на кратката пауза при удар не се губи
       this.stop--;
@@ -544,8 +562,9 @@ export class World {
     const seen = this.ents.filter((e) => e.x < cx + VW + 80 && e.x + e.w > cx - 80);
     for (const e of seen) if (e.layer === 0) e.draw(g, this);
     each((tx, ty) => {
-      const ch = this.tile(tx, ty);
-      if (ch !== '.' && !WATER.has(ch)) drawTile(g, this, ch, tx, ty);
+      const ch = this.tile(tx, ty), raw = this.tiles[ty * this.tw + tx];
+      if (raw === '4' || raw === '5') drawDisco(g, this, raw, tx, ty, ch === raw, BEAT);
+      else if (ch !== '.' && !WATER.has(ch)) drawTile(g, this, ch, tx, ty);
     });
     for (const s of this.slicks) {
       g.fillStyle = s.t < 60 && s.t % 10 < 5 ? '#ff8a5a' : '#d8321c';

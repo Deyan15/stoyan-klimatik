@@ -4,13 +4,15 @@ import { drawText, wrapText, textWidth } from '../core/font.js';
 import { sfx, playMusic, applyVolumes, duckMusic } from '../core/audio.js';
 import { save, storeSave } from '../core/save.js';
 import { input } from '../core/input.js';
+import { canFull, toggleFull } from '../core/touchpad.js';
 import { drawBackground } from '../art/backgrounds.js';
 import { drawPortrait, MOODS, MOOD_NAMES } from '../art/portrait.js';
 import { drawStoyan, ANIMS } from '../art/stoyan.js';
 import { ART, acSprite } from '../art/objects.js';
-import { World, newRun, drawHeatVignette } from '../game/world.js';
+import { World, drawHeatVignette } from '../game/world.js';
+import { newRun } from '../game/run.js';
 import { drawHud } from '../game/hud.js';
-import { LEVELS } from '../levels/index.js';
+import { LEVELS, levelIndex } from '../levels/index.js';
 
 export const INK = '#1a1020';
 export const fmtTime = (f) => `${Math.floor(f / 3600)}:${String(Math.floor(f / 60) % 60).padStart(2, '0')}`;
@@ -67,6 +69,7 @@ const volText = (v) => (v ? v * 10 + '%' : 'НЯМА');
 const settingItems = () => [
   { label: 'МУЗИКА', get: () => volText(save.settings.music), set: (d) => { save.settings.music = clamp(save.settings.music + d, 0, 10); applyVolumes(); storeSave(); } },
   { label: 'ЕФЕКТИ', get: () => volText(save.settings.sfx), set: (d) => { save.settings.sfx = clamp(save.settings.sfx + d, 0, 10); applyVolumes(); storeSave(); } },
+  ...(canFull() ? [{ label: 'ЦЯЛ ЕКРАН', get: () => (document.fullscreenElement ? 'ДА' : 'НЕ'), set: () => toggleFull() }] : []),
   { label: 'ТРЕСЕНЕ', get: () => (save.settings.shake ? 'ДА' : 'НЕ'), set: () => { save.settings.shake = !save.settings.shake; storeSave(); } },
 ];
 
@@ -88,7 +91,7 @@ export function recordLevel(level, run) {
   const id = LEVELS[level].id, old = save.levels[id] || { parts: [false, false, false], time: Infinity };
   save.levels[id] = { done: true, parts: old.parts.map((v, i) => v || !!run.parts[i]), time: Math.min(old.time || Infinity, run.time) };
   save.stats.time += run.time;
-  save.unlocked = Math.max(save.unlocked, Math.min(id + 1, 10));
+  save.unlocked = Math.max(save.unlocked, Math.min(id + 1, 20));
   storeSave();
 }
 
@@ -144,6 +147,13 @@ export class TitleScene {
   }
 }
 
+// Златен бутон на самия екран: връща дали е докоснат
+export const tapIn = (x, y, w, h) => !!input.tap && input.tap.x >= x && input.tap.x < x + w && input.tap.y >= y && input.tap.y < y + h;
+export function drawBack(g, label = 'НАЗАД') {
+  panelBox(g, 5, 4, 50, 14, '#c8402c');
+  drawText(g, label, 30, 8, { align: 'center', outline: INK });
+}
+export const backTapped = () => tapIn(0, 0, 62, 26);
 const ANIM_NAMES = { idle: 'СТОИ', wipe: 'БЪРШЕ ПОТ', walk: 'ХОДИ', run: 'ТИЧА', jump: 'СКАЧА', fall: 'ПАДА', wall: 'НА СТЕНА', punch: 'УДРЯ', shoot: 'ДИСТАНЦИОННО', slide: 'ПЛЪЗГА СЕ', crouch: 'КЛЯКА', crawl: 'ПЪЛЗИ', swim: 'ПЛУВА', hurt: 'ОХ', rage: 'ЯРОСТ', win: 'ПОБЕДА', sit: 'СЕДИ', hug: 'ПРЕГРЪЩА' };
 export class HeroScene {
   constructor(game) {
@@ -156,7 +166,14 @@ export class HeroScene {
   }
   update() {
     this.t++;
-    const p = input.pressed, names = Object.keys(ANIMS);
+    const p = { ...input.pressed }, names = Object.keys(ANIMS);
+    // Докосване: лявата картина сменя движението, дясната настроението, а Стоян се обръща
+    if (tapIn(0, 30, 78, 126)) p.left = true;
+    else if (tapIn(78, 30, 72, 126)) p.right = true;
+    else if (tapIn(170, 30, 150, 62)) p.up = true;
+    else if (tapIn(170, 92, 150, 60)) p.down = true;
+    else if (tapIn(0, 156, 160, 24)) p.mode = true;
+    else if (tapIn(160, 156, 160, 24)) p.shoot = true;
     if (p.right) this.a = (this.a + 1) % names.length;
     if (p.left) this.a = (this.a + names.length - 1) % names.length;
     if (p.down) this.m = (this.m + 1) % MOODS.length;
@@ -165,7 +182,7 @@ export class HeroScene {
     if (p.shoot) this.heat = (this.heat + 1) % 5;
     if (p.left || p.right) this.t = 0;
     if (p.left || p.right || p.up || p.down || p.mode || p.shoot) sfx('move');
-    if (p.pause || p.jump || p.ok || input.tap) this.game.go('title');
+    if (p.pause || p.jump || p.ok || backTapped()) this.game.go('title');
   }
   draw(g) {
     drawBackground(g, 'panel', 200, 70, this.t);
@@ -173,7 +190,8 @@ export class HeroScene {
     g.fillRect(0, 0, VW, VH);
     const a = Object.keys(ANIMS)[this.a], mood = MOODS[this.m];
     const loopT = ANIMS[a].loop ? this.t : this.t % (ANIMS[a].f.length * ANIMS[a].t + 24);
-    drawText(g, 'СТОЯН КОЛЕВ', VW / 2, 8, { scale: 2, align: 'center', color: '#ffd23c', outline: INK });
+    drawBack(g);
+    drawText(g, 'СТОЯН КОЛЕВ', VW / 2 + 16, 8, { scale: 2, align: 'center', color: '#ffd23c', outline: INK });
     panelBox(g, 14, 36, 128, 96, '#6f9fb8');
     drawStoyan(g, a, loopT, 78, 126, { dir: this.dir, heat: this.heat, sx: 2, sy: 2 });
     drawText(g, '← ' + ANIM_NAMES[a] + ' →', 78, 138, { align: 'center', outline: INK });
@@ -181,7 +199,10 @@ export class HeroScene {
     g.drawImage(acSprite(), 210, 40);
     drawPortrait(g, mood, 210, 68, { t: this.t });
     drawText(g, '↑ ' + MOOD_NAMES[mood] + ' ↓', 242, 138, { align: 'center', outline: INK });
-    drawText(g, input.touch ? 'СТУД обръща   ОГЪН загрява   СКОК назад' : 'K  обръща    L  загрява    SPACE  назад', VW / 2, 158, { align: 'center', color: '#ffe9d0', outline: INK });
+    panelBox(g, 40, 158, 76, 14, '#1c4f86');
+    drawText(g, input.touch ? 'ОБЪРНИ ГО' : 'K: ОБЪРНИ', 78, 162, { align: 'center', outline: INK });
+    panelBox(g, 204, 158, 76, 14, '#8f2c1c');
+    drawText(g, input.touch ? 'ЗАГРЕЙ ГО' : 'L: ЗАГРЕЙ', 242, 162, { align: 'center', outline: INK });
   }
 }
 
@@ -191,7 +212,7 @@ export class PlayScene {
     this.level = level;
     this.def = LEVELS[level];
     this.run = run;
-    this.world = new World(this.def, run);
+    this.world = this.makeWorld(this.def, run);
     this.world.god = game.god;
     this.world.boxes = game.boxes;
     this.t = 0;
@@ -206,8 +227,15 @@ export class PlayScene {
       { label: 'УПРАВЛЕНИЕ', act: () => (this.help = true) },
       ...settingItems(),
       { label: 'ОТНАЧАЛО', act: () => game.go('play', this.def.boss ? { level, run: this.bossRun(false) } : { level }) },
-      { label: 'КАРТА', act: () => game.go('map', { at: Math.min(level, 9) }) },
+      { label: 'КАРТА', act: () => game.go('map', { at: this.def.id - 1 }) },
     ]);
+  }
+  makeWorld(def, run) {
+    return new World(def, run);
+  }
+  hud(g, w) {
+    drawHeatVignette(g, (w.player.heat - 65) / 35 * (0.75 + Math.sin(w.t * 0.15) * 0.25));
+    drawHud(g, w);
   }
   // Битката пази частите от ниво 10 и достигнатата фаза
   bossRun(keep) {
@@ -226,7 +254,7 @@ export class PlayScene {
     if (this.card > 0) {
       this.card--;
       if (this.card < 240 && anyKey(p)) this.card = Math.min(this.card, 12);
-      if (this.card === 0) w.pop('КЛИМАТИКЪТ МИ!!!', w.player.cx + 16, w.player.y - 8, '#ff7a4a');
+      if (this.card === 0) w.pop(this.def.cry || 'КЛИМАТИКЪТ МИ!!!', w.player.cx + 16, w.player.y - 8, '#ff7a4a');
       return;
     }
     if (this.help) {
@@ -252,10 +280,11 @@ export class PlayScene {
       if (w.stateT === 130) {
         if (this.def.boss) {
           recordLevel(this.level, this.run);
-          this.game.go('ending');
-        } else if (this.level === 9) {
+          this.game.go(this.def.ending || 'ending');
+        } else if (this.def.then) this.game.go(this.def.then, { level: this.level, run: this.run });
+        else if (this.def.arena) {
           Object.assign(this.run, { check: null, taken: new Set(), phase: undefined });
-          this.game.go('play', { level: 10, run: this.run });
+          this.game.go('play', { level: this.level + 1, run: this.run });
         } else this.game.go('result', { level: this.level, run: this.run });
       }
     }
@@ -263,9 +292,8 @@ export class PlayScene {
   draw(g) {
     const w = this.world;
     w.render(g);
-    drawHeatVignette(g, (w.player.heat - 65) / 35 * (0.75 + Math.sin(w.t * 0.15) * 0.25));
-    drawHud(g, w);
-    if (w.state === 'lost') drawText(g, w.why === 'heat' ? 'ПРЕГРЯ!' : 'ОХ!', VW / 2, 66, { scale: 3, align: 'center', color: '#ff7a4a', outline: INK });
+    this.hud(g, w);
+    if (w.state === 'lost') drawText(g, { heat: 'ПРЕГРЯ!', gap: 'ИЗБЯГА ТИ!', crash: 'СТИГА ТОЛКОВА!' }[w.why] || 'ОХ!', VW / 2, 66, { scale: 3, align: 'center', color: '#ff7a4a', outline: INK });
     if (w.state === 'lost' && w.why === 'heat') {
       drawText(g, 'СКАЛАТА „ЖЕГА“ СЕ НАПЪЛНИ: -1 ЖИВОТ', VW / 2, 100, { align: 'center', color: '#fff', outline: INK });
       drawText(g, 'ПОЧИВАЙ НА СЯНКА И ПИЙ АЙРЯН', VW / 2, 112, { align: 'center', color: '#8ff0ff', outline: INK });
@@ -278,8 +306,11 @@ export class PlayScene {
       panelBox(g, 76, 26, 168, 126);
       drawText(g, 'ПАУЗА', VW / 2, 34, { scale: 2, align: 'center', color: '#ffd23c', outline: INK });
       this.menu.draw(g, VW / 2, 60, this.t);
-      if (this.help) drawControls(g);
+      if (this.help) this.controls(g);
     }
+  }
+  controls(g) {
+    drawControls(g);
   }
   drawCard(g) {
     const k = this.card > 248 ? (260 - this.card) / 12 : this.card < 12 ? this.card / 12 : 1, h = Math.round(84 * k);
@@ -289,7 +320,7 @@ export class PlayScene {
     g.fillRect(0, 90 - h / 2, VW, h);
     if (k < 1) return;
     drawPortrait(g, 'angry', 26, 68, { t: this.t });
-    drawText(g, this.def.boss ? 'ПОСЛЕДНА БИТКА' : 'НИВО ' + this.def.id, 108, 60, { color: '#ffe36b', outline: INK });
+    drawText(g, this.def.boss ? 'ПОСЛЕДНА БИТКА' : (this.def.id > 10 ? 'СВЯТ 2, НИВО ' + (this.def.id - 10) : 'НИВО ' + this.def.id), 108, 60, { color: '#ffe36b', outline: INK });
     wrapText(this.def.name, 96).forEach((l, i) => drawText(g, l, 108, 74 + i * 17, { scale: 2, outline: INK }));
     drawText(g, this.def.intro, 108, 116, { color: '#ffe9d0', outline: INK });
   }
@@ -305,7 +336,7 @@ export class ResultScene {
     this.menu = new Menu([
       { label: 'НАПРЕД', act: () => game.go('play', { level: level + 1 }) },
       { label: 'ОЩЕ ВЕДНЪЖ', act: () => game.go('play', { level }) },
-      { label: 'КАРТА', act: () => game.go('map', { at: level + 1 }) },
+      { label: 'КАРТА', act: () => game.go('map', { at: LEVELS[level].id }) },
     ]);
   }
   update() {
@@ -342,7 +373,7 @@ export class OverScene {
     playMusic('');
     this.menu = new Menu([
       { label: 'ОЩЕ ВЕДНЪЖ', act: () => game.go('play', { level, run }) },
-      { label: 'КАРТА', act: () => game.go('map', { at: Math.min(level, 9) }) },
+      { label: 'КАРТА', act: () => game.go('map', { at: LEVELS[level].id - 1 }) },
     ]);
   }
   update() {
@@ -359,16 +390,16 @@ export class OverScene {
   }
 }
 
-const DEBUG_SCENES = [['НАЧАЛО', 'intro'], ['МАРТИН ЗВЪНИ', 'intro', { part: 2 }], ['КРАЖБАТА', 'intro', { part: 3 }], ['ЯРОСТ', 'intro', { part: 5 }], ['КАРТА', 'map'], ['ПРЕГРЪДКА', 'ending'], ['У ДОМА', 'ending', { part: 2 }], ['НА ЖИВО', 'ending', { part: 3 }], ['КИРКАТА', 'ending', { part: 5 }], ['ТИШИНА', 'ending', { part: 6 }], ['НАДПИСИ', 'credits'], ['ГЕРОЙ', 'hero']];
+const DEBUG_SCENES = [['НАЧАЛО', 'intro'], ['МАРТИН ЗВЪНИ', 'intro', { part: 2 }], ['КРАЖБАТА', 'intro', { part: 3 }], ['ЯРОСТ', 'intro', { part: 5 }], ['КАРТА', 'map'], ['ПРЕГРЪДКА', 'ending'], ['У ДОМА', 'ending', { part: 2 }], ['НА ЖИВО', 'ending', { part: 3 }], ['КИРКАТА', 'ending', { part: 5 }], ['ТИШИНА', 'ending', { part: 6 }], ['НАДПИСИ', 'credits'], ['СВЯТ 2', 'intro2'], ['МАГАЗИНЪТ', 'intro2', { part: 3 }], ['СПАСЯВАНЕ', 'rescue'], ['ФИНАЛ 2', 'ending2'], ['НАДПИСИ 2', 'credits', { two: true }], ['ГЕРОЙ', 'hero']];
 export class DebugScene {
   constructor(game) {
     this.t = 0;
     this.lv = this.ph = this.sc = 0;
     this.menu = new Menu([
-      { label: 'НИВО', get: () => `← ${this.lv + 1} →`, set: (d) => (this.lv = (this.lv + d + 10) % 10), act: () => game.go('play', { level: this.lv }) },
-      { label: 'БОС ФАЗА', get: () => `← ${this.ph + 1} →`, set: (d) => (this.ph = (this.ph + d + 3) % 3), act: () => game.go('play', { level: 10, run: { ...newRun(), phase: this.ph } }) },
+      { label: 'НИВО', get: () => `← ${this.lv + 1} →`, set: (d) => (this.lv = (this.lv + d + 20) % 20), act: () => game.go('play', { level: levelIndex(this.lv + 1) }) },
+      { label: 'БОС ФАЗА', get: () => `← ${this.ph + 1} →`, set: (d) => (this.ph = (this.ph + d + 7) % 7), act: () => game.go('play', { level: this.ph < 3 ? 10 : 21, run: { ...newRun(), phase: this.ph < 3 ? this.ph : this.ph - 3 } }) },
       { label: 'СЦЕНА', get: () => `← ${DEBUG_SCENES[this.sc][0]} →`, set: (d) => (this.sc = (this.sc + d + DEBUG_SCENES.length) % DEBUG_SCENES.length), act: () => game.go(DEBUG_SCENES[this.sc][1], DEBUG_SCENES[this.sc][2]) },
-      { label: 'ОТКЛЮЧИ КАРТАТА', act: () => { save.unlocked = 10; } },
+      { label: 'ОТКЛЮЧИ КАРТАТА', act: () => { save.unlocked = 20; } },
       { label: 'НЕУЯЗВИМ', get: () => (game.god ? 'ДА' : 'НЕ'), set: () => (game.god = !game.god) },
       { label: 'КУТИИ', get: () => (game.boxes ? 'ДА' : 'НЕ'), set: () => (game.boxes = !game.boxes) },
       { label: 'НАЗАД', act: () => game.go('title') },

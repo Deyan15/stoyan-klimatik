@@ -9,91 +9,137 @@ import { drawStoyan } from '../art/stoyan.js';
 import { ART, acSprite, grannySprite } from '../art/objects.js';
 import { freonSprite, chickenSprite, bearSprite, pigeonSprite, jarSprite, vacuumSprite, managerSprite, mosquitoSprite, cartGrannySprite } from '../art/foes.js';
 import { martinSprite } from '../art/martin.js';
-import { LEVELS } from '../levels/index.js';
-import { INK, fmtTime } from './scenes.js';
+import { annaSprite, simonSprite, copSprite } from '../art/cast2.js';
+import { golfSide } from '../art/cars.js';
+import { guardSprite, droneSprite, gullSprite, dogSprite, scooterSprite, mimicSprite } from '../art/foes2.js';
+import { LEVELS, levelIndex } from '../levels/index.js';
+import { INK, fmtTime, panelBox, tapIn, drawBack, backTapped } from './scenes.js';
 
-const NODES = [[30, 112], [70, 84], [40, 50], [92, 36], [138, 60], [126, 104], [178, 116], [222, 88], [206, 46], [274, 40]];
-const LANDS = ['#c9a878', '#6cb04a', '#e0b070', '#e89cc0', '#4a4a7c', '#6c6a74', '#54bcd4', '#b08878', '#7c8aa8', '#c8e8f8'];
+// Двата свята на картата: 20 нива, по 10 на страница
+const NODES = [[30, 112], [70, 84], [40, 62], [92, 36], [138, 60], [126, 104], [178, 116], [222, 88], [206, 46], [280, 62],
+  [28, 62], [76, 34], [120, 56], [84, 82], [34, 104], [96, 116], [150, 104], [200, 110], [252, 90], [286, 62]];
+const LANDS = ['#c9a878', '#6cb04a', '#e0b070', '#e89cc0', '#4a4a7c', '#6c6a74', '#54bcd4', '#b08878', '#7c8aa8', '#c8e8f8',
+  '#8c8a94', '#a8a49c', '#d8b8d0', '#c86c50', '#c8a468', '#7c4c9c', '#f0d890', '#5c6a5c', '#6c8ca0', '#8cc070'];
 
-function mapCanvas() {
-  const [c, g] = makeCanvas(VW, 136);
+function mapCanvas(world) {
+  const [c, g] = makeCanvas(VW, 136), P = NODES.slice(world * 10, world * 10 + 10);
   for (let y = 0; y < 136; y += 2)
     for (let x = 0; x < VW; x += 2) {
-      const n = hash2(x, y), wob = Math.sin(x * 0.06) * 5 + Math.sin(y * 0.09 + x * 0.02) * 5;
+      const X = x + world * 500, n = hash2(X, y), wob = Math.sin(X * 0.06) * 5 + Math.sin(y * 0.09 + X * 0.02) * 5;
       const edge = Math.min(x - 6, VW - 6 - x, y - 18, 134 - y) + wob;
       if (edge < 0) { g.fillStyle = edge > -3 ? '#d6f6ff' : n > 0.96 ? '#7cc8e8' : '#3c94c8'; g.fillRect(x, y, 2, 2); continue; }
       let best = 0, d0 = 1e9;
-      NODES.forEach(([a, b], i) => { const d = Math.hypot(x - a, (y - b) * 1.2) + n * 9 + wob; if (d < d0) { d0 = d; best = i; } });
+      P.forEach(([a, b], i) => { const d = Math.hypot(x - a, (y - b) * 1.2) + n * 9 + wob; if (d < d0) { d0 = d; best = i + world * 10; } });
       g.fillStyle = edge < 4 ? '#f0dca4' : n > 0.9 ? mixHex(LANDS[best], '#ffffff', 0.25) : n < 0.1 ? mixHex(LANDS[best], '#1a1020', 0.18) : LANDS[best];
       g.fillRect(x, y, 2, 2);
     }
   for (let i = 0; i < 9; i++) {
-    const [a, b] = NODES[i], [p, q] = NODES[i + 1], n = Math.round(Math.hypot(p - a, q - b) / 7);
+    const [a, b] = P[i], [p, q] = P[i + 1], n = Math.round(Math.hypot(p - a, q - b) / 7);
     for (let k = 1; k < n; k++) { const x = Math.round(a + ((p - a) * k) / n), y = Math.round(b + ((q - b) * k) / n + Math.sin((k / n) * Math.PI) * 5); g.fillStyle = INK; g.fillRect(x - 2, y - 2, 5, 5); g.fillStyle = '#fff6d8'; g.fillRect(x - 1, y - 1, 3, 3); }
   }
   return c;
 }
-const ICONS = [() => grannySprite(0, 1), () => chickenSprite(0, 1, false), () => jarSprite(0), () => bearSprite(false, 0, 1), () => pigeonSprite(0, 1), () => martinSprite(2, 1), () => ART.umbrella(), () => managerSprite(0, 1), () => acSprite(), () => freonSprite(0, 1)];
+const ICONS = [() => grannySprite(0, 1), () => chickenSprite(0, 1, false), () => jarSprite(0), () => bearSprite(false, 0, 1), () => pigeonSprite(0, 1), () => martinSprite(2, 1), () => ART.umbrella(), () => managerSprite(0, 1), () => acSprite(), () => freonSprite(0, 1),
+  () => golfSide(), () => scooterSprite(0, 1), () => mimicSprite(1, 1), () => guardSprite(0, 1), () => dogSprite(0, 1), () => annaSprite(0, 1), () => gullSprite(1, 1), () => golfSide(true), () => droneSprite(0), () => simonSprite(0, 1)];
 
 export class MapScene {
-  constructor(game, { at } = {}) {
+  constructor(game, { at, expand } = {}) {
     this.game = game;
     this.t = 0;
-    this.i = Math.min(at ?? save.unlocked - 1, save.unlocked - 1);
+    this.i = expand ? 10 : Math.min(at ?? save.unlocked - 1, save.unlocked - 1);
+    // Коя страница се вижда: 0 до 1, плъзга се плавно
+    this.pan = expand ? 0 : this.page;
+    this.wait = expand ? 200 : 0;
     [this.x, this.y] = NODES[this.i];
-    playMusic('title');
+    playMusic(this.page ? 'chase' : 'title');
+  }
+  get page() { return this.i >= 10 ? 1 : 0; }
+  start() {
+    sfx('ok');
+    if (this.i === 10 && !save.seenIntro2) this.game.go('intro2');
+    else this.game.go('play', { level: levelIndex(this.i + 1) });
+  }
+  pick(to) {
+    const was = this.page;
+    this.dir = NODES[to][0] < NODES[this.i][0] ? -1 : 1;
+    this.i = to;
+    if (this.page !== was) {
+      [this.x, this.y] = NODES[to];
+      playMusic(this.page ? 'chase' : 'title');
+    }
   }
   update() {
     this.t++;
+    if (this.wait > 0) {
+      if (--this.wait === 120) sfx('power');
+      if (this.wait < 120) this.pan += (1 - this.pan) * 0.05;
+      return;
+    }
     const p = input.pressed, [nx, ny] = NODES[this.i];
+    this.pan += (this.page - this.pan) * 0.16;
     this.x += (nx - this.x) * 0.2;
     this.y += (ny - this.y) * 0.2;
     const d = p.right || p.up ? 1 : p.left || p.down ? -1 : 0;
     if (d) {
       const to = this.i + d;
-      if (to < 0 || to >= 10) return;
+      if (to < 0 || to >= 20) return;
       if (to >= save.unlocked) return sfx('whiff');
-      this.i = to;
-      this.dir = NODES[to][0] < nx ? -1 : 1;
+      this.pick(to);
       sfx('move');
     }
-    const tap = input.tap && (input.tap.y > 134 ? this.i : NODES.findIndex(([x, y]) => Math.abs(input.tap.x - x) < 14 && Math.abs(input.tap.y - y) < 13));
-    if (tap >= 0 && tap !== null && tap !== this.i) {
-      if (tap >= save.unlocked) return sfx('whiff');
-      this.dir = NODES[tap][0] < nx ? -1 : 1;
-      this.i = tap;
-      return sfx('move');
+    if (p.jump || p.ok || p.shoot) return this.start();
+    if (p.pause || backTapped()) return this.game.go('title');
+    if (!input.tap) return;
+    // Докосване: ниво се пуска направо, жълтият надпис горе сменя света
+    if (tapIn(236, 0, 84, 26)) {
+      const to = this.page ? 9 : 10;
+      if (to >= save.unlocked) return sfx('whiff');
+      sfx('move');
+      return this.pick(to);
     }
-    if (p.jump || p.ok || p.shoot || tap === this.i) {
-      sfx('ok');
-      this.game.go('play', { level: this.i });
-    } else if (p.pause) this.game.go('title');
+    if (input.tap.y > 134) return this.start();
+    let to = -1, near = 18;
+    for (let i = this.page * 10; i < this.page * 10 + 10; i++) { const r = Math.hypot(input.tap.x - NODES[i][0], input.tap.y - NODES[i][1]); if (r < near) { near = r; to = i; } }
+    if (to < 0) return;
+    if (to >= save.unlocked) return sfx('whiff');
+    this.pick(to);
+    this.start();
   }
   draw(g) {
     const t = this.t;
-    g.drawImage(cached('map', mapCanvas), 0, 0);
+    for (const w of [0, 1]) {
+      const ox = Math.round((w - this.pan) * VW);
+      if (Math.abs(ox) >= VW) continue;
+      g.drawImage(cached('map' + w, () => mapCanvas(w)), ox, 0);
+      for (let i = w * 10; i < w * 10 + 10; i++) {
+        const [nx, y] = NODES[i], x = nx + ox, open = i < save.unlocked, L = save.levels[i + 1], all = L && L.parts.every(Boolean);
+        g.fillStyle = INK;
+        g.fillRect(x - 9, y - 7, 18, 14);
+        g.fillStyle = !open ? '#6a6474' : all ? '#ffd23c' : L ? '#4fae5a' : t % 30 < 15 ? '#ff7a4a' : '#e8432f';
+        g.fillRect(x - 8, y - 6, 16, 12);
+        drawText(g, open ? (i % 10) + 1 : '?', x, y - 4, { align: 'center', color: '#fff', outline: INK });
+      }
+    }
     g.fillStyle = INK;
-    g.fillRect(0, 0, VW, 15);
-    drawText(g, 'КЪМ КЛИМАТИКА', VW / 2, 4, { align: 'center', color: '#ffd23c' });
-    NODES.forEach(([x, y], i) => {
-      const open = i < save.unlocked, L = save.levels[i + 1], all = L && L.parts.every(Boolean);
-      g.fillStyle = INK;
-      g.fillRect(x - 9, y - 7, 18, 14);
-      g.fillStyle = !open ? '#6a6474' : all ? '#ffd23c' : L ? '#4fae5a' : t % 30 < 15 ? '#ff7a4a' : '#e8432f';
-      g.fillRect(x - 8, y - 6, 16, 12);
-      drawText(g, open ? i + 1 : '?', x, y - 4, { align: 'center', color: '#fff', outline: INK });
-    });
-    drawStoyan(g, Math.abs(NODES[this.i][0] - this.x) > 3 ? 'run' : 'idle', t, Math.round(this.x), Math.round(this.y) - 8, { dir: this.dir || 1 });
-    const D = LEVELS[this.i], L = save.levels[this.i + 1];
+    g.fillRect(0, 0, VW, 21);
+    if (!this.wait) drawStoyan(g, Math.abs(NODES[this.i][0] - this.x) > 3 ? 'run' : 'idle', t, Math.round(this.x + (this.page - this.pan) * VW), Math.round(this.y) - 8, { dir: this.dir || 1 });
+    drawText(g, this.page ? 'КЪМ СИМОН' : 'КЪМ КЛИМАТИКА', VW / 2 - 8, 7, { align: 'center', color: '#ffd23c' });
+    drawBack(g);
+    if (save.unlocked > 10) {
+      panelBox(g, 240, 4, 75, 14, '#3f7a6c');
+      drawText(g, this.page ? '← СВЯТ 1' : 'СВЯТ 2 →', 277, 8, { align: 'center', outline: INK });
+    }
+    const D = LEVELS[levelIndex(this.i + 1)], L = save.levels[this.i + 1];
     g.fillStyle = INK;
     g.fillRect(0, 134, VW, 46);
     g.fillStyle = '#ffd23c';
     g.fillRect(0, 134, VW, 1);
-    const ic = ICONS[this.i](), h = Math.min(38, ic.height), w = Math.round((ic.width * h) / ic.height);
-    g.drawImage(ic, 32 - Math.round(w / 2), 176 - h, w, h);
-    drawText(g, `${this.i + 1}. ${D.name}`, 70, 139, { color: '#ffe36b' });
+    if (this.wait) return drawText(g, 'КАРТАТА СЕ РАЗШИРЯВА!', VW / 2, 148, { scale: 2, align: 'center', color: t % 20 < 10 ? '#ffe36b' : '#ff9d3c' });
+    const ic = ICONS[this.i](), k = Math.min(1, 38 / ic.height, 62 / ic.width), h = Math.round(ic.height * k), w = Math.round(ic.width * k);
+    g.drawImage(ic, 34 - Math.round(w / 2), 176 - h, w, h);
+    drawText(g, `${(this.i % 10) + 1}. ${D.name}`, 70, 139, { color: '#ffe36b' });
     drawText(g, L ? 'НАЙ-ДОБРО ВРЕМЕ ' + fmtTime(L.time) : D.intro, 70, 152, { color: '#ffe9d0' });
-    drawText(g, input.touch ? 'ДОКОСНИ ТУК ЗА ИГРА' : '←→ ИЗБОР  SPACE ИГРАЙ  P НАЗАД', 70, 166, { color: '#9a90b0' });
+    drawText(g, input.touch ? 'ДОКОСНИ НИВО, ЗА ДА ГО ПУСНЕШ' : '←→ ИЗБОР  SPACE ИГРАЙ  P НАЗАД', 70, 166, { color: '#9a90b0' });
     if (L) for (let i = 0; i < 3; i++) { g.globalAlpha = L.parts[i] ? 1 : 0.2; g.drawImage(ART.part(i), 254 + i * 21, 147); g.globalAlpha = 1; }
   }
 }
@@ -112,27 +158,40 @@ const PARADE = [
   ['ЛЕТЯЩ ЧЕХЪЛ', (t) => ART.foeSlipper((t >> 2) % 4), 2], ['ЛУДА ПРАХОСМУКАЧКА', () => vacuumSprite(-1)], ['ДОМОУПРАВИТЕЛ', (t) => managerSprite((t >> 5) % 3, -1)], ['КАБЕЛ ЗМИЯ', () => plugSprite()],
   ['КОМАР', (t) => mosquitoSprite((t >> 1) % 2, -1), 2], ['МАРТИН ИНФОРМАТОРА', (t) => martinSprite(t % 160 < 80 ? 2 : 1, -1)], ['ФРЕОН', () => freonSprite(5, -1)], ['КЛИМАТИКЪТ', () => acSprite()],
 ];
+const PARADE2 = [
+  ['БАБА С БАСТУН', (t) => grannySprite((t >> 4) % 2, -1)], ['ОХРАНИТЕЛ', (t) => guardSprite((t >> 4) % 2, -1)], ['ТРОТИНЕТКАР', (t) => scooterSprite((t >> 3) % 2, -1)],
+  ['ЧИХУАХУА', (t) => dogSprite((t >> 3) % 2, -1)], ['КАШОН С КРАЧЕТА', (t) => mimicSprite(1 + ((t >> 3) % 2), -1)], ['ДРОН', (t) => droneSprite((t >> 1) % 2), 2], ['КРАДЛИВА ЧАЙКА', (t) => gullSprite((t >> 3) % 2, -1), 2],
+  ['МАРТИН (ПАК ОТ НЕГО)', (t) => martinSprite(t % 160 < 80 ? 2 : 1, -1)], ['ГОЛФ 6', () => golfSide()], ['ПОЛИЦАЙ', () => copSprite(0, -1)], ['СИМОН', () => simonSprite(3, -1)], ['АННА', (t) => annaSprite((t >> 4) % 2, -1)], ['НОВИЯТ КЛИМАТИК', () => acSprite()],
+];
 const GAP = 124;
 
 export class CreditsScene {
-  constructor(game) {
+  constructor(game, { two = false } = {}) {
     this.game = game;
     this.t = 0;
-    playMusic('title');
-    const st = save.stats, parts = Object.values(save.levels).reduce((n, l) => n + l.parts.filter(Boolean).length, 0);
-    this.lines = [
+    this.two = two;
+    this.parade = two ? PARADE2 : PARADE;
+    playMusic(two ? 'chase' : 'title');
+    const st = save.stats, parts = Object.entries(save.levels).reduce((n, [id, l]) => n + (id > 10 === two ? l.parts.filter(Boolean).length : 0), 0);
+    this.lines = two ? [
+      ['СВЯТ 2: ЛЮБОВ И ФРЕОН', '#ffd23c'], [''], ['В ГЛАВНИТЕ РОЛИ', '#9ad8ff'], ['СТОЯН КОЛЕВ'], ['АННА ОТ КАСАТА'], [''], ['ИЗКУПИ ВСИЧКО', '#9ad8ff'], ['СИМОН'], [''],
+      ['ПАК ИЗДАДЕ ВСИЧКО', '#9ad8ff'], ['МАРТИН. ТОЗИ ПЪТ БЕЗ БАНИЧКИ.'], [''], ['КАСКАДЬОР', '#9ad8ff'], ['ЕДИН ЧЕРЕН ГОЛФ 6'], [''], ['ТВОЯТ РЕЗУЛТАТ', '#9ad8ff'],
+      ['ВРЕМЕ  ' + fmtTime(st.time)], ['ПАДАНИЯ И ПРЕГРЯВАНИЯ  ' + st.deaths], ['НАМЕРЕНИ ЧАСТИ  ' + parts + ' ОТ 30'], [parts === 30 ? 'ИМА ГИ И ЗА РЕЗЕРВЕН КЛИМАТИК!' : 'ОСТАНАЛИТЕ ЧАСТИ ТЕ ЧАКАТ...', '#8dff9a'],
+      [''], ['БАБИТЕ ПРЕСИЧАХА САМИ.'], ['НА СТОЯН МУ ОСТАВАТ ШЕСТ МЕСЕЦА'], ['ВКЪЩИ, НА ПРОХЛАДНО.'],
+    ] : [
       ['СТОЯН И ОТКРАДНАТИЯТ КЛИМАТИК', '#ffd23c'], [''], ['В ГЛАВНАТА РОЛЯ', '#9ad8ff'], ['СТОЯН КОЛЕВ'], [''], ['В РОЛЯТА НА ЗЛОДЕЯ', '#9ad8ff'], ['ФРЕОН (БЕШЕ МУ СТУДЕНО)'], [''],
       ['ИЗДАДЕ АДРЕСА', '#9ad8ff'], ['МАРТИН, ЗА ДВЕ БАНИЧКИ'], [''], ['ПОЧИНА НА СНИМКИТЕ', '#9ad8ff'], ['ЕДИН КЛИМАТИК'], [''], ['ТВОЯТ РЕЗУЛТАТ', '#9ad8ff'],
       ['ВРЕМЕ  ' + fmtTime(st.time)], ['ПАДАНИЯ И ПРЕГРЯВАНИЯ  ' + st.deaths], ['НАМЕРЕНИ ЧАСТИ  ' + parts + ' ОТ 30'], [parts === 30 ? 'ОТ ЧАСТИТЕ СТАВА НОВ КЛИМАТИК!' : 'С 30 ЧАСТИ СТАВА НОВ КЛИМАТИК...', '#8dff9a'],
       [''], ['НИТО ЕДНА БАБА НЕ Е ПОСТРАДАЛА'], ['ПРИ СЪЗДАВАНЕТО НА ТАЗИ ИГРА.'],
     ];
     this.len = Math.max(this.lines.length * 14 + 130, 0) / 0.2;
-    this.end = Math.max(this.len, (PARADE.length * GAP + 380) / 0.9);
+    this.end = Math.max(this.len, (this.parade.length * GAP + 380) / 0.9);
   }
   update() {
     const p = input.pressed;
-    this.t += input.down.jump || input.down.right ? 4 : 1;
-    if (this.t > this.end + 60 && (p.jump || p.ok || p.pause || p.shoot || input.tap)) this.game.go('title');
+    if (input.tap) this.fast = !this.fast;
+    this.t += input.down.jump || input.down.right || (input.touch && this.fast) ? 4 : 1;
+    if (this.t > this.end + 60 && (p.jump || p.ok || p.pause || p.shoot || input.tap)) this.game.go(this.two ? 'title' : 'map', this.two ? {} : { expand: true });
   }
   draw(g) {
     const t = this.t;
@@ -141,6 +200,13 @@ export class CreditsScene {
     g.fillRect(0, 0, VW, VH);
     if (t > this.end) {
       drawText(g, 'КРАЙ', VW / 2, 34, { scale: 5, align: 'center', color: '#ffd23c', outline: INK });
+      if (this.two) {
+        drawStoyan(g, 'win', t, 140, 142, {});
+        g.drawImage(annaSprite((t >> 4) % 2, -1), 160, 97);
+        g.drawImage(golfSide(), 222, 116);
+        g.drawImage(acSprite(), 34, 118);
+        return drawText(g, '„Шест месеца вкъщи? С климатик? Дайте дванайсет!“', VW / 2, 158, { align: 'center', outline: INK });
+      }
       drawStoyan(g, 'win', t, 160, 142, {});
       g.drawImage(freonSprite(5, -1), 196, 104);
       g.drawImage(martinSprite(3, 1), 88, 98);
@@ -155,7 +221,7 @@ export class CreditsScene {
     g.fillRect(0, 112, VW, 68);
     g.fillStyle = '#c9bda8';
     g.fillRect(0, 160, VW, 3);
-    PARADE.forEach(([name, make, fly], i) => {
+    this.parade.forEach(([name, make, fly], i) => {
       const x = Math.round(VW + 60 + i * GAP - t * 0.9);
       if (x < -70 || x > VW + 70) return;
       const s = make(t);

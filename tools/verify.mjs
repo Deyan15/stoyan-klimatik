@@ -3,7 +3,8 @@
 // контролните точки са достижими и че от никое място не е невъзможно да се продължи.
 // Щайгите и ледът се махат (винаги могат да се счупят или стопят), противниците също.
 import './headless.mjs';
-import { World, newRun } from '../src/game/world.js';
+import { World } from '../src/game/world.js';
+import { newRun } from '../src/game/run.js';
 import { Player, PHYS } from '../src/game/player.js';
 import { LEVELS } from '../src/levels/index.js';
 import { overlap } from '../src/core/gfx.js';
@@ -54,7 +55,7 @@ function playReal(def, nodes, next, pol) {
   const w = new World(def, newRun());
   w.god = true;
   w.tiles = w.tiles.map((c) => (c === 'I' || c === 'X' ? '.' : c === 'W' ? 'F' : c));
-  const list = [...nodes.keys()].filter((k) => next.has(k)).map((k) => k.split(',').map(Number)), valves = w.ents.filter((e) => e.spin !== undefined);
+  const list = [...nodes.keys()].filter((k) => next.has(k)).map((k) => k.split(',').map(Number)), valves = w.ents.filter((e) => e.spin !== undefined), balloons = w.ents.filter((e) => e.rise);
   let n = 0, falls = 0, prev = {}, seed = 7, far = 0;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const rescue = w.rescue.bind(w);
@@ -67,10 +68,12 @@ function playReal(def, nodes, next, pol) {
     n++;
     far = Math.max(far, w.player.x);
     if (w.boss && w.boss.open && n % 50 === 0) w.boss.hitBy(w, 'punch');
+    for (const b of balloons) if (b.state === 0 && w.player.ground && overlap({ x: b.x + 4, y: b.y - 40, w: 24, h: 60 }, w.player)) b.onShot(w, true);
     for (const v of valves) if (overlap({ x: v.x - 60, y: v.y - 8, w: 136, h: 32 }, w.player) && w.floods.some((f) => v.x >= f.x0 && v.x < f.x1 && !f.open)) v.onShot(w, true, 1);
   };
   const lim = 60 * (+process.argv[4] || 200), movers = w.ents.filter((e) => e.static && (e.dx || e.dy));
   let air0 = 0, lastAt = '', same = 0;
+  const visits = {};
   // Човек изчаква платформата да дойде; ботът прави същото
   const waitMover = () => {
     const p = w.player, on = movers.find((m) => p.bottom === m.y && p.x < m.x + m.w && p.x + p.w > m.x);
@@ -101,9 +104,10 @@ function playReal(def, nodes, next, pol) {
     for (const q of list) { const d = Math.abs(q[0] * 4 - p.x) + Math.abs(q[1] - p.bottom) * 6 + (q[3] === vm ? 0 : 900) + (q[2] !== (p.low ? 1 : 0) ? 200 : 0); if (d < d0) { d0 = d; best = q; } }
     if (d0 > 60 || rnd() < 0.12) for (let i = 0, a = Math.floor(rnd() * 60); i < a; i++) step({});
     // След няколко падания опитва и други скокове, както би направил човек
+    visits[best.join()] = (visits[best.join()] || 0) + 1;
     if (best.join() !== lastAt) { lastAt = best.join(); same = 0; }
     if (++same === 6 && process.argv[5]) console.log('  повтаря =', best.join(), 'x', p.x, 'y', p.bottom, pol[next.get(best.join(','))][0], w.ents.filter((e) => Math.abs(e.x - p.x) < 60 && Math.abs(e.y - p.y) < 60).map((e) => e.constructor.name + Math.round(e.x) + ',' + Math.round(e.y)).join(' '));
-    const f = pol[(falls > 4 || same > 5) && rnd() < 0.4 ? Math.floor((rnd() * pol.length) / 2) : next.get(best.join(','))][1], mem = {};
+    const f = pol[(falls > 4 || same > 5 || visits[best.join()] > 6) && rnd() < 0.4 ? Math.floor((rnd() * pol.length) / 2) : next.get(best.join(','))][1], mem = {};
     let air = false;
     for (let k = 0; k < 520 && w.state === 'play' && !w.freezeInput; k++) {
       const d = f(k, w.player, mem, w);
@@ -119,8 +123,9 @@ function playReal(def, nodes, next, pol) {
 }
 
 for (const def of LEVELS) {
-  if (only && def.id !== only) continue;
+  if ((only && def.id !== only) || def.drive) continue;
   const w = new World(def, newRun());
+  w.allLit = true;
   w.tiles = w.tiles.map((c) => (c === 'I' || c === 'X' ? '.' : c === 'W' ? 'F' : c));
   const goals = [];
   for (const e of w.ents) {
