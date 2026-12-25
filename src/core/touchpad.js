@@ -147,6 +147,8 @@ function paint(canvas, art) {
     canvas.width = art.width;
     canvas.height = art.height;
   }
+  if (canvas.art === art) return;
+  canvas.art = art;
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, art.width, art.height);
   g.drawImage(art, 0, 0);
@@ -163,6 +165,8 @@ export function drawPad(hot, mode) {
     input.wheel = 0;
     touchDown.clear();
     Object.assign(stick, { x: 0, y: 0, on: false });
+    // Всички положения на волана се рисуват предварително, за да не засича първият завой
+    if (mode.startsWith('drive')) for (let i = -8; i <= 8; i++) wheelArt(i);
   }
   const state = [...touchDown].sort().join() + '|' + Math.round(stick.x * REACH) + '|' + Math.round(stick.y * REACH) + '|' + stick.on + '|' + !!hot + mode;
   if (state === shown) return;

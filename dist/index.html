@@ -847,6 +847,8 @@ function paint(canvas, art) {
     canvas.width = art.width;
     canvas.height = art.height;
   }
+  if (canvas.art === art) return;
+  canvas.art = art;
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, art.width, art.height);
   g.drawImage(art, 0, 0);
@@ -863,6 +865,8 @@ function drawPad(hot, mode) {
     input.wheel = 0;
     touchDown.clear();
     Object.assign(stick, { x: 0, y: 0, on: false });
+    // Всички положения на волана се рисуват предварително, за да не засича първият завой
+    if (mode.startsWith('drive')) for (let i = -8; i <= 8; i++) wheelArt(i);
   }
   const state = [...touchDown].sort().join() + '|' + Math.round(stick.x * REACH) + '|' + Math.round(stick.y * REACH) + '|' + stick.on + '|' + !!hot + mode;
   if (state === shown) return;
@@ -10171,7 +10175,7 @@ class Race {
   render(g) {
     const sh = save.settings.shake ? this.shake : 0, mx = Math.round((Math.random() - 0.5) * sh), my = Math.round((Math.random() - 0.5) * sh);
     const c = this.car, inside = this.seg(this.carZ).kind === 'tunnel', theme = this.night ? 'highway' : 'street';
-    drawBackground(g, theme, this.heading * 8 + 4000, 66, this.t * 0.2);
+    drawBackground(g, theme, this.heading * 4 + 4000, 66, this.t * 0.2);
     g.save();
     g.translate(mx, my);
     if (inside) {
@@ -10180,17 +10184,21 @@ class Race {
     }
     // Проекция
     const z0 = this.pos, i0 = Math.floor(z0 / SEG), frac = z0 / SEG - i0, camY = this.roadY(z0) + CAM_Y, camX = c.x * HALF * 0.86;
-    let dx = -this.seg(z0).curve * frac, x = 0, maxy = VH + 8;
+    // Оста на пътя в началото на всяка отсечка. Тръгва от точното място на камерата, за да не подскача
+    // завоят при смяна на отсечката, и е завъртяна така, че пътят да минава точно под Голфа
+    const bend = (n) => this.seg((i0 + n) * SEG).curve * 0.62, xs = [(bend(0) * frac * frac) / 2];
+    for (let n = 0, dx = -bend(0) * frac; n < VIEW; n++) { xs.push(xs[n] + dx + bend(n) / 2); dx += bend(n); }
+    const u = CAR_Z / SEG, k0 = Math.floor(u + frac), lean = lerp(xs[k0], xs[k0 + 1], u + frac - k0) / u;
+    for (let n = 0; n <= VIEW; n++) xs[n] -= lean * (n - frac);
+    let maxy = VH + 8;
     const pts = [];
     const proj = (z, wx, wy) => { const s = FOCAL / Math.max(0.9, z); return [160 + (wx - camX) * s, HOR + (camY - wy) * s, s]; };
     const pal = this.night ? { grass: ['#182438', '#1c2a40'], road: ['#34343f', '#383844'], rim: ['#c8a020', '#3a3a48'], line: '#e8e8f0' } : { grass: ['#b8a078', '#c4ac84'], road: ['#5c5c68', '#62626e'], rim: ['#e8432f', '#f4f4f0'], line: '#f4f4f0' };
-    let a = proj(-frac * SEG, 0, this.roadY(i0 * SEG));
+    let a = proj(-frac * SEG, xs[0], this.roadY(i0 * SEG));
     for (let n = 0; n < VIEW; n++) {
       const s = this.seg((i0 + n) * SEG), zz = (n + 1 - frac) * SEG;
-      x += dx;
-      dx += s.curve * 0.62;
-      const b = proj(zz, x, s.y + s.dy);
-      pts.push({ x, wy: s.y, clip: maxy });
+      const b = proj(zz, xs[n + 1], s.y + s.dy);
+      pts.push({ x: xs[n], clip: maxy });
       const y1 = Math.min(maxy, Math.ceil(a[1])), y2 = Math.ceil(b[1]), band = Math.floor((i0 + n) / 2) % 2, tun = s.kind === 'tunnel', gap = s.kind === 'gap';
       for (let y = y1 - 1; y >= y2; y--) {
         const k = clamp((a[1] - y) / (a[1] - b[1] || 1), 0, 1), cx = lerp(a[0], b[0], k), sc = 1 / lerp(1 / a[2], 1 / b[2], k), w = HALF * sc;
