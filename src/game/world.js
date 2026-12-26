@@ -39,6 +39,15 @@ export function parseLevel(def) {
       rows[y] += r;
     });
   });
+  // Знаме, табела, чадър, кран или балон, увиснал на блок над земята, слиза върху нея
+  for (let y = ROWS - 3; y >= 0; y--)
+    for (let x = 0; x < rows[0].length; x++) {
+      const ch = rows[y][x], air = rows[y + 1][x], under = rows[y + 2][x];
+      if (!'CiuVOf'.includes(ch) || !'.:'.includes(air) || !(SOLID.has(under) || ONEWAY.has(under))) continue;
+      const put = (r, c) => (rows[r] = rows[r].slice(0, x) + c + rows[r].slice(x + 1));
+      put(y, air);
+      put(y + 1, ch);
+    }
   return rows;
 }
 
@@ -108,6 +117,7 @@ export class World {
     }
     const at = run.check || start;
     this.player = new Player(at.x, at.y);
+    if (run.check) this.player.inv = 120; // дъх след връщане при знамето
     this.cam = { x: 0, y: 0, look: 0 };
     this.snapCamera();
     if (def.lava) this.lava = run.check ? run.check.y + 170 : this.ph + 30;
@@ -398,7 +408,12 @@ export class World {
       // Натискане по време на кратката пауза при удар не се губи
       this.stop--;
       if (inp.pressed.jump) this.player.buffer = 10;
+      for (const k of ['shoot', 'hit', 'mode']) if (inp.pressed[k]) (this.late ??= {})[k] = true;
       return;
+    }
+    if (this.late) {
+      inp = { ...inp, pressed: { ...inp.pressed, ...this.late } };
+      this.late = null;
     }
     this.t++;
     const p = this.player;
@@ -508,6 +523,7 @@ export class World {
   }
 
   updateHeat(p) {
+    if (this.freezeInput) return; // докато си говорят, жегата чака
     const cool = this.ents.reduce((m, e) => Math.max(m, e.cools ? e.cools(p) : 0), p.swimming ? 0.6 : this.shaded(p) ? 0.22 : 0);
     const before = p.heat;
     const rate = 100 / (this.def.heatSeconds * 60);

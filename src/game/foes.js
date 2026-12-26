@@ -325,7 +325,7 @@ class FlyingSlipper extends Foe {
     this.st++;
     if (this.state === 'walk') {
       this.x = approach(this.x, this.hx, 2);
-      this.y = this.hy + Math.round(Math.sin(this.t * 0.1) * 2);
+      this.y = approach(this.y, this.hy + Math.round(Math.sin(this.t * 0.1) * 2), 2);
       if (this.st > 70 && Math.abs(p.cx - this.x) < 150 && w.state === 'play') {
         this.state = 'go';
         this.st = 0;
@@ -560,6 +560,7 @@ class Mosquito extends Foe {
     if (d > 190) return;
     if (this.t % 26 === 0) sfx('buzz');
     const s = this.rest ? -0.7 : 0.95;
+    if (Math.abs((this.fy ?? this.y) - this.y) > 1) this.fy = this.y; // паднал е замаян: излита оттам
     this.dir = Math.sign(dx) || 1;
     this.fx = (this.fx ?? this.x) + (dx / d) * s;
     this.fy = (this.fy ?? this.y) + (dy / d) * s * (this.rest && dy > 0 ? 1.4 : 0.8) + Math.sin(this.t * 0.16) * 0.8;

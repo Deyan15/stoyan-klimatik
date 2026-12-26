@@ -464,6 +464,7 @@ function clearInput() {
   keysDown.clear();
   touchDown.clear();
   latch.clear();
+  input.wheel = 0;
 }
 
 function initInput() {
@@ -2622,7 +2623,7 @@ class Player {
 
 class Thing {
   constructor(x, y, w, h) {
-    Object.assign(this, { x, y, w, h, rx: 0, ry: 0, vx: 0, vy: 0, t: Math.floor(x * 7) % 60 });
+    Object.assign(this, { x, y, w, h, rx: 0, ry: 0, vx: 0, vy: 0, t: Math.abs(Math.floor(x * 7)) % 60 });
   }
   update() {
     this.t++;
@@ -2634,7 +2635,7 @@ class Pickup extends Thing {
     this.t++;
     if (w.state === 'play' && overlap(this, w.player)) {
       this.gone = true;
-      w.run.taken.add(this.id);
+      if (!this.again) w.run.taken.add(this.id);
       this.take(w);
     }
   }
@@ -2654,6 +2655,7 @@ class Coin extends Pickup {
 class Ayran extends Pickup {
   constructor(x, y) {
     super(x + 2, y, 12, 16);
+    this.again = true; // след загуба пак е на мястото си
   }
   take(w) {
     w.player.heat = Math.max(0, w.player.heat - 45);
@@ -3061,7 +3063,9 @@ class Shot extends Thing {
     this.t++;
     for (let k = 0; k < 2 && !this.gone; k++) {
       this.x += this.vx / 2;
-      const foe = w.ents.find((e) => e.foe && !e.out && overlap(this, e)), other = w.ents.find((e) => e.onShot && overlap(this, e));
+      // Лъчът лети на височината на гърдите, затова хваща и ниските неща под себе си: балони, кранове, дребни врагове
+      const low = { x: this.x, y: this.y, w: this.w, h: this.h + 13 };
+      const foe = w.ents.find((e) => e.foe && !e.out && overlap(low, e)), other = w.ents.find((e) => e.onShot && overlap(e.kind ? this : low, e));
       if (other) {
         other.onShot(w, this.hot, this.dir);
         this.gone = true;
@@ -3134,7 +3138,12 @@ class Boomerang extends Thing {
         this.v = 0;
       }
     }
-    if (this.v > 0 && w.solidRect(Math.round(this.x), Math.round(this.y), this.w, this.h)) this.v = 0;
+    if (this.v > 0 && w.boss && overlap(this, w.boss) && w.boss.hitBy(w, 'punch')) this.v = 0;
+    if (this.v > 0 && w.solidRect(Math.round(this.x), Math.round(this.y), this.w, this.h)) {
+      this.v = 0;
+      const ty = Math.floor((this.y + this.h / 2) / TILE);
+      for (const x of [this.x, this.x + this.w]) if (w.tile(Math.floor(x / TILE), ty) === 'X') w.breakCrate(Math.floor(x / TILE), ty);
+    }
     if (this.t > 200) this.gone = true;
   }
   draw(g) {
@@ -3613,7 +3622,7 @@ class FlyingSlipper extends Foe {
     this.st++;
     if (this.state === 'walk') {
       this.x = approach(this.x, this.hx, 2);
-      this.y = this.hy + Math.round(Math.sin(this.t * 0.1) * 2);
+      this.y = approach(this.y, this.hy + Math.round(Math.sin(this.t * 0.1) * 2), 2);
       if (this.st > 70 && Math.abs(p.cx - this.x) < 150 && w.state === 'play') {
         this.state = 'go';
         this.st = 0;
@@ -3848,6 +3857,7 @@ class Mosquito extends Foe {
     if (d > 190) return;
     if (this.t % 26 === 0) sfx('buzz');
     const s = this.rest ? -0.7 : 0.95;
+    if (Math.abs((this.fy ?? this.y) - this.y) > 1) this.fy = this.y; // паднал е замаян: излита оттам
     this.dir = Math.sign(dx) || 1;
     this.fx = (this.fx ?? this.x) + (dx / d) * s;
     this.fy = (this.fy ?? this.y) + (dy / d) * s * (this.rest && dy > 0 ? 1.4 : 0.8) + Math.sin(this.t * 0.16) * 0.8;
@@ -4076,6 +4086,7 @@ class Power extends Pickup {
   constructor(x, y, kind) {
     super(x, y, 16, 16);
     this.kind = kind;
+    this.again = true;
   }
   take(w) {
     const q = POWERS[this.kind];
@@ -4218,12 +4229,16 @@ class Balloon extends Thing {
     Object.assign(this, { platform: true, noStand: true, oy: y + 10, rise: (rise || 6) * TILE, up: 0, state: 0, layer: 0 });
   }
   onShot(w, hot) {
-    if (hot && this.state === 0) {
+    if (hot && (this.state === 0 || this.state === 3)) {
       this.state = 1;
       this.noStand = false;
+      // Ако Стоян вече е върху него, балонът го качва
+      const p = w.player;
+      if (p.ground && p.x < this.x + this.w && p.x + p.w > this.x && p.bottom > this.y && p.bottom <= this.y + 8 && !w.solidRect(p.x, this.y - p.h, p.w, p.h)) p.y = this.y - p.h;
       sfx('boing');
       w.puff(this.x + 16, this.y, 10, ['#ff8ab4', '#fff'], { sp: 1.4 });
     } else if (!hot && this.state) this.state = 3;
+    else if (!hot) w.pop('ТРЯБВА ТОПЛО!', this.x + 16, this.y - 16, '#ffb35c');
   }
   update(w) {
     this.t++;
@@ -5209,7 +5224,7 @@ class Drone extends Foe {
   think(w) {
     const p = w.player, dx = p.cx - midX(this);
     this.st++;
-    this.y = Math.round(this.hy + Math.sin(this.t * 0.06) * 4);
+    this.y = approach(this.y, Math.round(this.hy + Math.sin(this.t * 0.06) * 4), 2);
     if (this.state === 'walk') {
       const to = Math.abs(p.cx - this.hx) < 120 ? clamp(p.cx - 12, this.hx - 84, this.hx + 84) : this.hx + Math.sin(this.t * 0.02) * 40;
       this.x = approach(this.x, to, 1.1);
@@ -6789,6 +6804,15 @@ function parseLevel(def) {
       rows[y] += r;
     });
   });
+  // Знаме, табела, чадър, кран или балон, увиснал на блок над земята, слиза върху нея
+  for (let y = ROWS - 3; y >= 0; y--)
+    for (let x = 0; x < rows[0].length; x++) {
+      const ch = rows[y][x], air = rows[y + 1][x], under = rows[y + 2][x];
+      if (!'CiuVOf'.includes(ch) || !'.:'.includes(air) || !(SOLID.has(under) || ONEWAY.has(under))) continue;
+      const put = (r, c) => (rows[r] = rows[r].slice(0, x) + c + rows[r].slice(x + 1));
+      put(y, air);
+      put(y + 1, ch);
+    }
   return rows;
 }
 
@@ -6858,6 +6882,7 @@ class World {
     }
     const at = run.check || start;
     this.player = new Player(at.x, at.y);
+    if (run.check) this.player.inv = 120; // дъх след връщане при знамето
     this.cam = { x: 0, y: 0, look: 0 };
     this.snapCamera();
     if (def.lava) this.lava = run.check ? run.check.y + 170 : this.ph + 30;
@@ -7148,7 +7173,12 @@ class World {
       // Натискане по време на кратката пауза при удар не се губи
       this.stop--;
       if (inp.pressed.jump) this.player.buffer = 10;
+      for (const k of ['shoot', 'hit', 'mode']) if (inp.pressed[k]) (this.late ??= {})[k] = true;
       return;
+    }
+    if (this.late) {
+      inp = { ...inp, pressed: { ...inp.pressed, ...this.late } };
+      this.late = null;
     }
     this.t++;
     const p = this.player;
@@ -7258,6 +7288,7 @@ class World {
   }
 
   updateHeat(p) {
+    if (this.freezeInput) return; // докато си говорят, жегата чака
     const cool = this.ents.reduce((m, e) => Math.max(m, e.cools ? e.cools(p) : 0), p.swimming ? 0.6 : this.shaded(p) ? 0.22 : 0);
     const before = p.heat;
     const rate = 100 / (this.def.heatSeconds * 60);
@@ -8543,7 +8574,7 @@ const LEVEL12 = {
 const LEVEL13 = {
   id: 13, name: 'МОЛЪТ', intro: 'Ескалаторите работят. Срещу теб.', cry: 'КЪДЕ Е АННА?!', theme: 'mall', music: 'mall', heatSeconds: 110,
   outro: 'СИМОН ТРЕНИРА НА ГОРНИЯ ЕТАЖ!',
-  signs: ['{fire} {snow} ?!'],
+  signs: ['[K] {fire} [L]'],
   extras: { M: [{ w: 48, dy: -7, sp: 0.8, style: 'lift' }, { w: 48, dx: 10, sp: 0.9, style: 'ac' }], O: [7] },
   chunks: [
     seg(42, [[1, 2, 'P'], [1, 11, 'x'], [1, 14, 'X'], [3, 18, '===='], [4, 19, 'oo'], [1, 25, 'H'], [1, 38, 'x']], { roof: 2, floor: [[28, '}}}}}}}}']] }),
@@ -9859,10 +9890,6 @@ class Race {
     Object.assign(this, { t: 0, state: 'play', stateT: 0, why: '', objs: [], parts: [], pops: [], shots: [], flying: [], shake: 0, heading: 0, sayT: 0, combo: 0 });
     // Това очаква рамката на нивата от всеки свят
     this.player = { cx: 160, y: 118, heat: 0, hotMode: false };
-    const c = run.check || { pos: 0 };
-    this.pos = c.pos;
-    this.car = { x: 0, sx: 0, v: c.pos ? 0.4 : 0, hp: 5, nitro: 40, spin: 0, y: 0, vy: 0, inv: 60, boost: false, drift: 0 };
-    this.foe = { z: c.pos + (D.truck ? 75 : 48), x: 0, v: 0.5, hp: c.hp ?? D.truck, hurt: 0, throwT: 150 };
     this.maxHp = D.truck;
     // Пътят: [дължина в отсечки, завой, наклон, вид]
     this.segs = [];
@@ -9874,7 +9901,12 @@ class Race {
     let y = 0;
     for (const s of this.segs) { s.y = y; y += s.dy; }
     this.lap = this.segs.length;
-    this.rise = y;
+    // Не тръгва точно пред дупка в пътя: рампата ѝ вече е подмината
+    const c = { ...(run.check || { pos: 0 }) };
+    for (let i = 0; c.pos && i < 40 && [0, 10, 20, 30, 40].some((m) => ['lip', 'gap'].includes(this.seg(c.pos + m).kind)); i++) c.pos += SEG;
+    this.pos = c.pos;
+    this.car = { x: 0, sx: 0, v: c.pos ? 0.4 : 0, hp: 5, nitro: 40, spin: 0, y: 0, vy: 0, inv: 60, boost: false, drift: 0 };
+    this.foe = { z: c.pos + (D.truck ? 75 : 48), x: 0, v: 0.5, hp: c.hp ?? D.truck, hurt: 0, throwT: 150 };
     this.nextAt = Math.max(110, c.pos + 90);
     this.seed = Math.floor(c.pos) + def.id * 7;
     this.n = Math.floor(c.pos / 50);

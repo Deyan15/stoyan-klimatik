@@ -5,7 +5,7 @@ import { newRun } from '../src/game/run.js';
 import { drawHud } from '../src/game/hud.js';
 import { LEVELS } from '../src/levels/index.js';
 const g = canvas(320, 180).getContext('2d'), only = process.argv[2];
-let seed = 11;
+let seed = +process.env.SEED || 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 LEVELS.forEach((def, li) => {
   if ((only && +only !== def.id) || def.drive) return;

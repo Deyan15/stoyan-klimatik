@@ -30,10 +30,6 @@ export class Race {
     Object.assign(this, { t: 0, state: 'play', stateT: 0, why: '', objs: [], parts: [], pops: [], shots: [], flying: [], shake: 0, heading: 0, sayT: 0, combo: 0 });
     // Това очаква рамката на нивата от всеки свят
     this.player = { cx: 160, y: 118, heat: 0, hotMode: false };
-    const c = run.check || { pos: 0 };
-    this.pos = c.pos;
-    this.car = { x: 0, sx: 0, v: c.pos ? 0.4 : 0, hp: 5, nitro: 40, spin: 0, y: 0, vy: 0, inv: 60, boost: false, drift: 0 };
-    this.foe = { z: c.pos + (D.truck ? 75 : 48), x: 0, v: 0.5, hp: c.hp ?? D.truck, hurt: 0, throwT: 150 };
     this.maxHp = D.truck;
     // Пътят: [дължина в отсечки, завой, наклон, вид]
     this.segs = [];
@@ -45,7 +41,12 @@ export class Race {
     let y = 0;
     for (const s of this.segs) { s.y = y; y += s.dy; }
     this.lap = this.segs.length;
-    this.rise = y;
+    // Не тръгва точно пред дупка в пътя: рампата ѝ вече е подмината
+    const c = { ...(run.check || { pos: 0 }) };
+    for (let i = 0; c.pos && i < 40 && [0, 10, 20, 30, 40].some((m) => ['lip', 'gap'].includes(this.seg(c.pos + m).kind)); i++) c.pos += SEG;
+    this.pos = c.pos;
+    this.car = { x: 0, sx: 0, v: c.pos ? 0.4 : 0, hp: 5, nitro: 40, spin: 0, y: 0, vy: 0, inv: 60, boost: false, drift: 0 };
+    this.foe = { z: c.pos + (D.truck ? 75 : 48), x: 0, v: 0.5, hp: c.hp ?? D.truck, hurt: 0, throwT: 150 };
     this.nextAt = Math.max(110, c.pos + 90);
     this.seed = Math.floor(c.pos) + def.id * 7;
     this.n = Math.floor(c.pos / 50);

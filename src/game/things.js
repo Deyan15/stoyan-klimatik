@@ -28,6 +28,7 @@ class Power extends Pickup {
   constructor(x, y, kind) {
     super(x, y, 16, 16);
     this.kind = kind;
+    this.again = true;
   }
   take(w) {
     const q = POWERS[this.kind];
@@ -170,12 +171,16 @@ class Balloon extends Thing {
     Object.assign(this, { platform: true, noStand: true, oy: y + 10, rise: (rise || 6) * TILE, up: 0, state: 0, layer: 0 });
   }
   onShot(w, hot) {
-    if (hot && this.state === 0) {
+    if (hot && (this.state === 0 || this.state === 3)) {
       this.state = 1;
       this.noStand = false;
+      // Ако Стоян вече е върху него, балонът го качва
+      const p = w.player;
+      if (p.ground && p.x < this.x + this.w && p.x + p.w > this.x && p.bottom > this.y && p.bottom <= this.y + 8 && !w.solidRect(p.x, this.y - p.h, p.w, p.h)) p.y = this.y - p.h;
       sfx('boing');
       w.puff(this.x + 16, this.y, 10, ['#ff8ab4', '#fff'], { sp: 1.4 });
     } else if (!hot && this.state) this.state = 3;
+    else if (!hot) w.pop('ТРЯБВА ТОПЛО!', this.x + 16, this.y - 16, '#ffb35c');
   }
   update(w) {
     this.t++;

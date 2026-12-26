@@ -10,7 +10,7 @@ import { WATER } from './physics.js';
 
 export class Thing {
   constructor(x, y, w, h) {
-    Object.assign(this, { x, y, w, h, rx: 0, ry: 0, vx: 0, vy: 0, t: Math.floor(x * 7) % 60 });
+    Object.assign(this, { x, y, w, h, rx: 0, ry: 0, vx: 0, vy: 0, t: Math.abs(Math.floor(x * 7)) % 60 });
   }
   update() {
     this.t++;
@@ -22,7 +22,7 @@ export class Pickup extends Thing {
     this.t++;
     if (w.state === 'play' && overlap(this, w.player)) {
       this.gone = true;
-      w.run.taken.add(this.id);
+      if (!this.again) w.run.taken.add(this.id);
       this.take(w);
     }
   }
@@ -42,6 +42,7 @@ export class Coin extends Pickup {
 class Ayran extends Pickup {
   constructor(x, y) {
     super(x + 2, y, 12, 16);
+    this.again = true; // след загуба пак е на мястото си
   }
   take(w) {
     w.player.heat = Math.max(0, w.player.heat - 45);
@@ -449,7 +450,9 @@ export class Shot extends Thing {
     this.t++;
     for (let k = 0; k < 2 && !this.gone; k++) {
       this.x += this.vx / 2;
-      const foe = w.ents.find((e) => e.foe && !e.out && overlap(this, e)), other = w.ents.find((e) => e.onShot && overlap(this, e));
+      // Лъчът лети на височината на гърдите, затова хваща и ниските неща под себе си: балони, кранове, дребни врагове
+      const low = { x: this.x, y: this.y, w: this.w, h: this.h + 13 };
+      const foe = w.ents.find((e) => e.foe && !e.out && overlap(low, e)), other = w.ents.find((e) => e.onShot && overlap(e.kind ? this : low, e));
       if (other) {
         other.onShot(w, this.hot, this.dir);
         this.gone = true;
@@ -522,7 +525,12 @@ export class Boomerang extends Thing {
         this.v = 0;
       }
     }
-    if (this.v > 0 && w.solidRect(Math.round(this.x), Math.round(this.y), this.w, this.h)) this.v = 0;
+    if (this.v > 0 && w.boss && overlap(this, w.boss) && w.boss.hitBy(w, 'punch')) this.v = 0;
+    if (this.v > 0 && w.solidRect(Math.round(this.x), Math.round(this.y), this.w, this.h)) {
+      this.v = 0;
+      const ty = Math.floor((this.y + this.h / 2) / TILE);
+      for (const x of [this.x, this.x + this.w]) if (w.tile(Math.floor(x / TILE), ty) === 'X') w.breakCrate(Math.floor(x / TILE), ty);
+    }
     if (this.t > 200) this.gone = true;
   }
   draw(g) {

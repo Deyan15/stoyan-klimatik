@@ -2,7 +2,7 @@ import { seg } from './build.js';
 export const LEVEL13 = {
   id: 13, name: 'МОЛЪТ', intro: 'Ескалаторите работят. Срещу теб.', cry: 'КЪДЕ Е АННА?!', theme: 'mall', music: 'mall', heatSeconds: 110,
   outro: 'СИМОН ТРЕНИРА НА ГОРНИЯ ЕТАЖ!',
-  signs: ['{fire} {snow} ?!'],
+  signs: ['[K] {fire} [L]'],
   extras: { M: [{ w: 48, dy: -7, sp: 0.8, style: 'lift' }, { w: 48, dx: 10, sp: 0.9, style: 'ac' }], O: [7] },
   chunks: [
     seg(42, [[1, 2, 'P'], [1, 11, 'x'], [1, 14, 'X'], [3, 18, '===='], [4, 19, 'oo'], [1, 25, 'H'], [1, 38, 'x']], { roof: 2, floor: [[28, '}}}}}}}}']] }),

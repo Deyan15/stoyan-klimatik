@@ -81,7 +81,7 @@ class Drone extends Foe {
   think(w) {
     const p = w.player, dx = p.cx - midX(this);
     this.st++;
-    this.y = Math.round(this.hy + Math.sin(this.t * 0.06) * 4);
+    this.y = approach(this.y, Math.round(this.hy + Math.sin(this.t * 0.06) * 4), 2);
     if (this.state === 'walk') {
       const to = Math.abs(p.cx - this.hx) < 120 ? clamp(p.cx - 12, this.hx - 84, this.hx + 84) : this.hx + Math.sin(this.t * 0.02) * 40;
       this.x = approach(this.x, to, 1.1);

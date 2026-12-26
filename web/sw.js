@@ -1,5 +1,5 @@
 // Пази играта в телефона, за да върви и без интернет.
-const CACHE = 'stoyan-63f68f1807';
+const CACHE = 'stoyan-693879a0d5';
 const FILES = ['./', 'igra.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('stoyan-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

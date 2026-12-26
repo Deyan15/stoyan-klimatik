@@ -39,6 +39,7 @@ export function clearInput() {
   keysDown.clear();
   touchDown.clear();
   latch.clear();
+  input.wheel = 0;
 }
 
 export function initInput() {
