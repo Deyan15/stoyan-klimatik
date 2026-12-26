@@ -1,13 +1,13 @@
 // Паралакс фонове. Всяка тема описва слоеве, които се повтарят хоризонтално.
 import { VW, VH, makeCanvas, hash2, cached, ditherGradient } from '../core/gfx.js';
 
-const LAYER_W = 512;
-const painter = (h) => {
+export const LAYER_W = 512;
+export const painter = (h) => {
   const [c, g] = makeCanvas(LAYER_W, h);
   return [c, (x, y, w, hh, col) => { g.fillStyle = col; g.fillRect(x, y, w, hh); }];
 };
 
-function hotSky() {
+export function hotSky() {
   const [c, g] = makeCanvas(VW, VH);
   ditherGradient(g, VW, VH, ['#2f8fd6', '#63b8e6', '#a8dcec', '#fdeebc', '#ffcf86']);
   return c;
@@ -100,12 +100,12 @@ function nearBlocks() {
   return c;
 }
 
-const skyOf = (...stops) => () => {
+export const skyOf = (...stops) => () => {
   const [c, g] = makeCanvas(VW, VH);
   ditherGradient(g, VW, VH, stops);
   return c;
 };
-function starSky(...stops) {
+export function starSky(...stops) {
   return () => {
     const [c, g] = makeCanvas(VW, VH);
     ditherGradient(g, VW, VH, stops);
@@ -127,7 +127,7 @@ function moonSprite() {
   return c;
 }
 // Хълмове от събрани синуси: seed мести фазите
-const hills = (h, base, amp, seed, col, hi, extra) => () => {
+export const hills = (h, base, amp, seed, col, hi, extra) => () => {
   const [c, px] = painter(h);
   for (let x = 0; x < LAYER_W; x++) {
     const t = (x / LAYER_W) * Math.PI * 2, y = Math.round(h - base - (Math.sin(t + seed) + Math.sin(t * 2 + seed * 2) * 0.6 + Math.sin(t * 5 + seed) * 0.25) * amp);
@@ -281,7 +281,7 @@ function auroraSky() {
   return c;
 }
 
-const THEMES = {
+export const THEMES = {
   panel: { sky: hotSky, sun: [244, 16], ground: '#c9a878', layers: [
     { make: mountains, fx: 0.08, fy: 0.05, y: 66, shimmer: true },
     { make: farBlocks, fx: 0.2, fy: 0.12, y: 56, shimmer: true },

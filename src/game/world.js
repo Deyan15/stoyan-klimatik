@@ -13,6 +13,9 @@ import './martin.js';
 import './foes2.js';
 import './martin2.js';
 import './simon.js';
+import './foes3.js';
+import './boss3.js';
+import '../art/scenery3.js';
 import { drawTile, drawFlood, drawSauce, drawDisco } from '../art/tiles.js';
 import { ART } from '../art/objects.js';
 import { drawBackground } from '../art/backgrounds.js';
@@ -306,7 +309,7 @@ export class World {
     if (p.cd > 0 || p.low) return;
     p.shootT = 12;
     // Топка на Фреон наблизо се връща директно
-    const ball = this.ents.find((e) => (e.kind === 'ice' || e.kind === 'acbox') && !e.back && Math.hypot(e.x + 4 - p.cx, e.y - p.y - 10) < 36);
+    const ball = this.ents.find((e) => (e.kind === 'ice' || e.kind === 'acbox' || e.kind === 'goldBall') && !e.back && Math.hypot(e.x + 4 - p.cx, e.y - p.y - 10) < 36);
     if (ball) ball.onShot(this, p.hotMode, p.dir);
     p.cd = 20;
     if (p.ground) p.vx -= p.dir * 0.3;

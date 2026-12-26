@@ -8,11 +8,12 @@ import { loadSave } from './core/save.js';
 import { TitleScene, HeroScene, PlayScene, ResultScene, OverScene, DebugScene } from './scenes/scenes.js';
 import { IntroScene, EndingScene } from './scenes/story.js';
 import { Intro2Scene, RescueScene, Ending2Scene } from './scenes/story2.js';
+import { Intro3Scene, GangScene, Show3Scene, Ending3Scene } from './scenes/story3.js';
 import { DriveScene } from './scenes/drive.js';
 import { MapScene, CreditsScene } from './scenes/map.js';
 import { LEVELS } from './levels/index.js';
 
-const SCENES = { title: TitleScene, hero: HeroScene, play: PlayScene, result: ResultScene, over: OverScene, debug: DebugScene, intro: IntroScene, ending: EndingScene, map: MapScene, credits: CreditsScene, intro2: Intro2Scene, rescue: RescueScene, ending2: Ending2Scene };
+const SCENES = { title: TitleScene, hero: HeroScene, play: PlayScene, result: ResultScene, over: OverScene, debug: DebugScene, intro: IntroScene, ending: EndingScene, map: MapScene, credits: CreditsScene, intro2: Intro2Scene, rescue: RescueScene, ending2: Ending2Scene, intro3: Intro3Scene, gang: GangScene, show3: Show3Scene, ending3: Ending3Scene };
 const STEP = 1000 / 60;
 const params = new URLSearchParams(location.search);
 

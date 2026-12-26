@@ -79,7 +79,7 @@ function playReal(def, nodes, next, pol) {
     const p = w.player, on = movers.find((m) => p.bottom === m.y && p.x < m.x + m.w && p.x + p.w > m.x);
     if (on) for (let i = 0; i < 900 && p.bottom === on.y; i++) {
       if (on.dx ? Math.abs(on.x - on.ox - Math.max(0, on.dx) * 16) < 5 : on.y - on.oy - Math.min(0, on.dy) * 16 < 5) break;
-      step({});
+      step(on.dx ? { right: p.cx < on.x + on.w - 22, left: p.cx > on.x + on.w - 12 } : {});
     }
     // От края на хоризонтална платформа скача напред към брега
     if (on && on.dx) {
@@ -87,7 +87,13 @@ function playReal(def, nodes, next, pol) {
       return;
     }
     const m = on ? null : movers.find((q) => p.x > Math.min(q.ox, q.ox + q.dx * 16) - 70 && p.x < q.ox + q.w && p.bottom > Math.min(q.oy, q.oy + q.dy * 16) - 20 && p.bottom < Math.max(q.oy, q.oy + q.dy * 16) + 60);
-    if (m) for (let i = 0; i < 900; i++) {
+    // Към хоризонтална платформа: изчаква я да тръгне от брега и се прицелва в средата ѝ
+    if (m && m.dx > 0 && Math.abs(m.y - p.bottom) < 24 && p.x + p.w <= m.ox + 4) {
+      for (let i = 0; i < 900 && !(m.x - m.ox < 8 && m.dir > 0); i++) step({});
+      for (let i = 0; i < 200 && (p.bottom !== m.y || !p.ground); i++) { const cx = p.cx + p.vx * 6, c = m.x + m.w / 2; step({ right: cx < c - 3, left: cx > c + 3, jump: p.vy < 0 || i < 2 || (p.ground && !w.floorUnder({ x: p.x + 6, y: p.y, w: p.w, h: p.h })) }); }
+      return;
+    }
+    if (m && !(m.dx > 0 && m.ox - p.x - p.w > 26 && p.bottom > m.y)) for (let i = 0; i < 900; i++) {
       if (m.dx ? m.x + m.w > p.x - 6 && m.x - p.x - p.w < 26 && Math.abs(m.y - p.bottom) < 60 : p.bottom - m.y < 24) break;
       step({});
     }

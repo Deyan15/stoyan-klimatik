@@ -230,6 +230,24 @@ export const ANIMS = {
   hug: { t: 20, loop: true, f: [0, 1].map((k) => ({ bob: k, face: HEAD_HAPPY, head: [2, 0], n: [6, 2, 12, -1], f: [4, 0, 9, -5] })) },
   hurt: { t: 8, loop: true, f: [{ lean: -3, head: [-1, 0], ln: [-1, 2], lf: [6, 4, 2], n: [-5, -3, -9, -7], f: [4, -4, 7, -8], face: HEAD_SHOCK }] },
   rage: { t: 4, loop: true, f: [0, 1, 2, 1].map((k) => ({ bob: 1, head: [k - 1, 0], face: k === 1 ? HEAD_ANGRY : HEAD_OPEN, ln: [-3, 0], lf: [3, 0], n: [-6, 1, -5 + (k - 1), -5], f: [6, 1, 5 + (k - 1), -5], farFront: true })) },
+  dance: {
+    t: 9, loop: true,
+    f: [
+      { bob: 0, lean: -2, face: HEAD_HAPPY, head: [-1, 0], n: [-5, -2, -9, -9], f: [5, 2, 9, 5], ln: [-4, 0, -2], lf: [4, 2, 2] },
+      { bob: 1, face: HEAD_OPEN, n: [-6, 0, -8, -5], f: [6, 0, 9, -5], ln: [-3, 0], lf: [4, 0] },
+      { bob: 0, lean: 2, face: HEAD_HAPPY, head: [1, 0], n: [-5, 2, -9, 5], f: [5, -2, 9, -9], farFront: true, ln: [-4, 2, -2], lf: [4, 0, 2] },
+      { bob: 1, face: HEAD_OPEN, n: [-6, 0, -8, -5], f: [6, 0, 9, -5], ln: [-4, 0], lf: [3, 0] },
+    ],
+  },
+  katana: {
+    t: 8, loop: true,
+    f: [
+      { lean: -2, face: HEAD_ANGRY, n: [-4, -3, 0, -9], f: [2, -4, 2, -9], farFront: true, ln: [-5, 0], lf: [5, 0] },
+      { lean: 3, head: [1, 0], face: HEAD_OPEN, n: [4, 1, 11, 1], f: [4, 2, 11, 3], farFront: true, ln: [-6, 0], lf: [6, 0] },
+      { lean: 2, face: HEAD_OPEN, n: [3, 4, 7, 9], f: [3, 4, 8, 9], farFront: true, ln: [-6, 0], lf: [6, 0] },
+      { lean: 0, face: HEAD_ANGRY, n: [-5, 0, -8, -4], f: [2, 1, -2, -3], farFront: true, ln: [-4, 0], lf: [4, 0] },
+    ],
+  },
   win: {
     t: 9, loop: true,
     f: [
@@ -243,6 +261,7 @@ export const ANIMS = {
 // Кадър за посока: татуировката винаги е на лявата му ръка.
 // Гледа надясно: лявата е далечната. Гледа наляво: лявата е близката.
 export function stoyanFrame(anim, i, dir, heat = 0, hot = false, flip = false) {
+  i = Math.max(0, i); // сцените пускат анимации с t, което още не е дошло
   const A = ANIMS[anim], n = A.loop ? i % A.f.length : Math.min(i, A.f.length - 1);
   const usesHot = A.f[n].prop && hot;
   return cached(`st|${anim}|${n}|${dir}|${heat}|${usesHot}|${flip}`, () => {

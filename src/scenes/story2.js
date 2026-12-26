@@ -15,9 +15,9 @@ import { levelIndex } from '../levels/index.js';
 import { Story, slab, span, caption, room, heart, shakeAt, live } from './story.js';
 
 const GROUND_Y = 146;
-const put = (g, s, x, foot = GROUND_Y) => g.drawImage(s, Math.round(x - s.width / 2), Math.round(foot - s.height + 1));
-const face = (g, img, x, y, c) => { panelBox(g, x, y, 64, 64, c); g.drawImage(img, x, y); };
-const hearts = (g, t, x, y, n = 6) => { for (let i = 0; i < n; i++) { const k = (t + i * 17) % 100; g.globalAlpha = 1 - k / 100; heart(g, x + (i - n / 2) * 10 + Math.sin(k * 0.06 + i) * 6, y - k * 0.6, i % 2 ? '#ff4a7c' : '#ff9ab8', i % 3 ? 1 : 2); g.globalAlpha = 1; } };
+export const put = (g, s, x, foot = GROUND_Y) => g.drawImage(s, Math.round(x - s.width / 2), Math.round(foot - s.height + 1));
+export const face = (g, img, x, y, c) => { panelBox(g, x, y, 64, 64, c); g.drawImage(img, x, y); };
+export const hearts = (g, t, x, y, n = 6) => { for (let i = 0; i < n; i++) { const k = (t + i * 17) % 100; g.globalAlpha = 1 - k / 100; heart(g, x + (i - n / 2) * 10 + Math.sin(k * 0.06 + i) * 6, y - k * 0.6, i % 2 ? '#ff4a7c' : '#ff9ab8', i % 3 ? 1 : 2); g.globalAlpha = 1; } };
 const wheelsJig = (t) => (t % 8 < 4 ? 0 : 1);
 
 // Магазинът: празни рафтове, каса, витрина към паркинга
@@ -205,10 +205,10 @@ const TALKS = [
   [610, 'полицай_Петров', 'Гривната да се зарежда!'], [690, 'баба_Пена', 'Кога е сватбата?'],
 ];
 // Гривната на глезена мига
-function anklet(g, x, y, t) {
+export function anklet(g, x, y, t) {
   slab(g, x - 4, y - 5, 9, 6, INK); slab(g, x - 3, y - 4, 7, 4, '#4a4f60'); slab(g, x - 1, y - 4, 3, 4, '#8a93a8'); slab(g, x, y - 3, 1, 2, t % 40 < 20 ? '#ff3a2c' : '#5a1c18');
 }
-const siren = (g, t) => { g.globalAlpha = 0.16; slab(g, 0, 0, VW, VH, t % 20 < 10 ? '#ff3a2c' : '#2f6fff'); g.globalAlpha = 1; };
+export const siren = (g, t) => { g.globalAlpha = 0.16; slab(g, 0, 0, VW, VH, t % 20 < 10 ? '#ff3a2c' : '#2f6fff'); g.globalAlpha = 1; };
 const ENDING2 = [
   { n: 300, rate: () => 0.5, start() { playMusic('love'); }, step(t) { if (t === 190) sfx('warn'); }, draw(g, t) {
     drawBackground(g, 'villa', 60, 50, t);

@@ -46,8 +46,8 @@ export class Proj extends Thing {
   }
   // Дистанционното връща атаката на Фреон
   onShot(w, hot, dir) {
-    if (['note', 'pastry', 'bill', 'box', 'weight'].includes(this.kind)) this.gone = true;
-    if (this.back || (this.kind !== 'ice' && this.kind !== 'acbox')) return;
+    if (['note', 'pastry', 'bill', 'box', 'weight', 'spit', 'mango'].includes(this.kind)) this.gone = true;
+    if (this.back || (this.kind !== 'ice' && this.kind !== 'acbox' && this.kind !== 'goldBall')) return;
     this.back = true;
     this.g = 0;
     const b = w.boss, tx = b ? midX(b) - this.x : dir * 100, ty = b ? b.y + b.h / 2 - this.y : 0, d = Math.hypot(tx, ty) || 1;

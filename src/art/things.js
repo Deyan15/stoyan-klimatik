@@ -29,12 +29,17 @@ export function drawMover(g, m) {
     }
     return;
   }
-  const c = { lift: ['#8a93a8', '#c4ccda', '#4a4f60'], crate: ['#c98f4e', '#ebbd7c', '#7a4c26'], ring: ['#ff6a78', '#ffffff', '#c0283c'], ice: ['#8fdcff', '#ffffff', '#4aa4d8'], ac: ['#dce2ec', '#ffffff', '#8a93a8'] }[m.style];
+  const c = { lift: ['#8a93a8', '#c4ccda', '#4a4f60'], crate: ['#c98f4e', '#ebbd7c', '#7a4c26'], ring: ['#ff6a78', '#ffffff', '#c0283c'], ice: ['#8fdcff', '#ffffff', '#4aa4d8'], ac: ['#dce2ec', '#ffffff', '#8a93a8'], bag: ['#c8402c', '#ff8a6a', '#7a2018'], gondola: ['#e8432f', '#ffffff', '#8f1f1c'], log: ['#8a5c34', '#c08c58', '#54341c'], cart: ['#6c7488', '#a8b0c0', '#3a3f52'], chiva: ['#ffd23c', '#fff0a0', '#d8302c'] }[m.style];
   box(g, x - 1, y - 1, w + 2, 12, INKY);
   box(g, x, y, w, 10, c[0]);
   box(g, x, y, w, 2, c[1]);
   box(g, x, y + 8, w, 2, c[2]);
-  if (m.style === 'ring') for (let i = 4; i < w - 4; i += 12) box(g, x + i, y, 6, 10, '#ffffff');
+  if (m.style === 'bag') { box(g, x + w / 2 - 7, y - 4, 14, 3, INKY); for (const q of [6, w - 10]) box(g, x + q, y + 1, 4, 8, '#ffd23c'); }
+  else if (m.style === 'gondola') { box(g, x + w / 2 - 1, y - 70, 2, 70, INKY); box(g, x - 6, y - 70, w + 12, 1, INKY); for (let i = 5; i < w - 6; i += 12) box(g, x + i, y + 3, 8, 4, '#a8dcf0'); }
+  else if (m.style === 'log') { for (let i = 2; i < w - 6; i += 9) box(g, x + i, y + 4 + (i % 2) * 2, 6, 1, c[2]); box(g, x + w - 5, y + 2, 3, 6, '#e0b880'); }
+  else if (m.style === 'cart') { for (let i = 3; i < w - 4; i += 7) { box(g, x + i, y - 3, 5, 3, '#1c8c5c'); box(g, x + i + 1, y - 3, 2, 1, '#8cffc8'); } for (const q of [5, w - 12]) { box(g, x + q, y + 9, 7, 6, INKY); box(g, x + q + 2, y + 11, 3, 2, '#a8b0c0'); } }
+  else if (m.style === 'chiva') { for (let i = 0; i < w; i += 8) box(g, x + i, y + 4, 4, 3, i % 16 ? '#2f8a5c' : '#2f5ad8'); box(g, x + 1, y + 10, w - 2, 17, INKY); box(g, x + 2, y + 10, w - 4, 15, '#2f5ad8'); for (let i = 5; i < w - 8; i += 11) box(g, x + i, y + 12, 8, 6, '#ffe8b0'); box(g, x + 2, y + 20, w - 4, 2, '#ffd23c'); for (const q of [6, w - 14]) { box(g, x + q, y + 23, 9, 8, INKY); box(g, x + q + 2, y + 25, 5, 4, '#a8b0c0'); } }
+  else if (m.style === 'ring') for (let i = 4; i < w - 4; i += 12) box(g, x + i, y, 6, 10, '#ffffff');
   else if (m.style === 'ac') { for (let i = 4; i < w - 4; i += 4) box(g, x + i, y + 5, 2, 3, '#4a4f60'); }
   else for (let i = 5; i < w - 4; i += 9) box(g, x + i, y + 4, 4, 2, c[2]);
   if (m.style === 'lift' || m.style === 'crate') {

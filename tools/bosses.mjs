@@ -111,6 +111,37 @@ function brain2(w, b, p, n) {
   if (!p.ground && p.vy < 0) d.jump = true;
   return d;
 }
+// Дон Мустачо
+function brain3(w, b, p, n) {
+  const dx = b.mid - p.cx, d = {}, to = (s) => { if (s > 0) d.right = true; if (s < 0) d.left = true; };
+  const mid = (e) => e.x + e.w / 2 - p.cx, tap = () => { d.hit = n % 6 < 2; };
+  const danger = w.ents.filter((e) => e.kind && !e.back && !e.hit), foe = w.ents.filter((e) => e.foe && !e.out).sort((a, c) => Math.abs(mid(a)) - Math.abs(mid(c)))[0];
+  const strike = (q, r) => { const m = q === b ? dx : mid(q); if (Math.abs(m) > r) to(m); else { to(p.dir !== Math.sign(m) ? Math.sign(m) : 0); tap(); } };
+  const away = () => to(p.x < 50 ? 1 : p.x > w.pw - 60 ? -1 : -dx);
+  const away2 = (m) => to(p.x < 60 ? 1 : p.x > w.pw - 70 ? -1 : -m);
+  const near = danger.find((e) => Math.abs(mid(e)) < 44 && Math.abs(e.y - p.y - 14) < 40);
+  const wood = danger.filter((e) => e.kind === 'barrel' && !e.steel && Math.abs(mid(e)) < 84).sort((a, c) => Math.abs(mid(a)) - Math.abs(mid(c)))[0];
+  if (b.marks.length === 1) { const m = b.marks[0]; if (Math.abs(m - p.cx) < 46) to(m > w.pw / 2 ? -1 : 1); }
+  else if (b.marks.length) { const m = b.marks.find((x) => Math.abs(x - p.cx) < 26); if (m !== undefined) to(p.x < 40 ? 1 : p.x > w.pw - 50 ? -1 : p.cx >= m ? 1 : -1); }
+  else if (wood) { if (p.dir !== Math.sign(mid(wood))) to(mid(wood)); else if (Math.abs(mid(wood)) < 34) tap(); else d.shoot = n % 4 < 2; }
+  else if (near && ['hat', 'goldBall'].includes(near.kind)) { to(p.dir !== Math.sign(mid(near)) ? Math.sign(mid(near)) : 0); if (near.kind === 'goldBall') d.shoot = n % 4 < 2; else tap(); }
+  else if (b.open) strike(b, b.w / 2 + 13);
+  // Папагалът се чака отстрани и се удря или замразява, когато се спусне
+  else if (foe && foe.fly && !foe.ice) {
+    const m = mid(foe), low = foe.y + foe.h > p.y + 2;
+    if (Math.abs(m) < 50 && !low) away2(m); else if (p.dir !== Math.sign(m)) to(m); else if (low && Math.abs(m) < 40) d.hit = n % 6 < 2; else if (low) d.shoot = n % 4 < 2;
+  }
+  else if (foe) { if (near && near.kind === 'ball') tap(); strike(foe, 22); if (Math.abs(mid(foe)) < 90 && Math.abs(mid(foe)) > 26 && !foe.ice && p.dir === Math.sign(mid(foe))) { if (p.hotMode) d.mode = n % 4 < 2; else d.shoot = n % 4 < 2; } }
+  else if (b.phase === 0 && b.state === 'bare') { const h = b.hat; to(Math.sign(h.x + 8 - p.cx) !== p.dir ? h.x + 8 - p.cx : 0); if (Math.abs(h.x + 8 - p.cx) < 80 && Math.abs(h.x + 8 - p.cx) > 20) d.shoot = n % 4 < 2; }
+  else if (b.phase === 0) { if (b.state === 'charge' && Math.abs(dx) < 76) { d.jump = true; to(dx); } else if (Math.abs(dx) < 90) away(); }
+  else if (b.phase === 3 && Math.abs(dx) < 70) away();
+  else if (p.x > 180) to(-1); else if (p.x < 60) to(1);
+  if (near && (near.kind === 'wave' || near.steel || (b.phase === 2 && near.kind === 'hat')) && Math.abs(mid(near)) < 40) d.jump = true;
+  // От платформата няма как да върне бъчва, затова слиза
+  if (p.ground && p.bottom < 200 && !near) { d.down = true; d.jump = n % 8 < 2; }
+  if (!p.ground && p.vy < 0) d.jump = true;
+  return d;
+}
 const L6 = LEVELS[5], arena = LEVELS[10], L16 = LEVELS[16], yard = LEVELS[21], at = (w) => { const c = w.boss.x0 - 50; Object.assign(w.player, { x: c + 100, y: 180 }); w.snapCamera(); }, only = process.argv[3];
 if (!only || only === '1') {
   fight('Мартин', L6, newRun(), at, (w) => !w.boss || w.boss.state === 'flee');
@@ -120,4 +151,8 @@ if (!only || only === '2') {
   brainNow = brain2;
   fight('Мартин 2', L16, newRun(), at, (w) => !w.boss || w.boss.state === 'flee');
   for (const ph of [0, 1, 2, 3]) fight('Симон, рунд ' + (ph + 1), yard, { ...newRun(), phase: ph }, null, (w, run) => run.phase > ph || w.state === 'won');
+}
+if (!only || only === '3') {
+  brainNow = brain3;
+  for (const ph of [0, 1, 2, 3]) fight('Дон Мустачо, рунд ' + (ph + 1), LEVELS[32], { ...newRun(), phase: ph }, null, (w, run) => run.phase > ph || w.state === 'won');
 }

@@ -982,6 +982,8 @@ const blankSave = () => ({
   finished: false,
   seenIntro2: false,
   finished2: false,
+  seenIntro3: false,
+  finished3: false,
   heatSeen: false, // показано ли е обяснението за жегата
   levels: {}, // id -> {done, parts:[bool x3], time}
   stats: { time: 0, deaths: 0 },
@@ -994,12 +996,15 @@ function loadSave() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
     Object.assign(save.levels, d.levels);
-    save.unlocked = Math.min(20, Math.max(d.unlocked || 1, ...Object.keys(save.levels).map((k) => +k + 1)));
+    save.unlocked = Math.min(30, Math.max(d.unlocked || 1, ...Object.keys(save.levels).map((k) => +k + 1)));
     save.seenIntro = !!d.seenIntro;
     save.finished = !!d.finished;
     save.seenIntro2 = !!d.seenIntro2;
     save.finished2 = !!d.finished2;
+    save.seenIntro3 = !!d.seenIntro3;
+    save.finished3 = !!d.finished3;
     if (save.finished) save.unlocked = Math.max(save.unlocked, 11);
+    if (save.finished2) save.unlocked = Math.max(save.unlocked, 21);
     save.heatSeen = !!d.heatSeen;
     Object.assign(save.stats, d.stats);
     Object.assign(save.settings, d.settings);
@@ -1206,6 +1211,75 @@ const SONGS = {
     lead: `1:1 1:1 5:2 1:1 1:1 6:2 5:1 4:1 3:1 2:1 3:2 1:2 | 1:1 1:1 5:2 1:1 1:1 8:2 7:1 6:1 5:1 4:1 5:4 | 4:1 4:1 8:2 4:1 4:1 9:2 8:1 7:1 6:1 5:1 6:2 4:2 | 5:1 4:1 3:1 2:1 3:1 2:1 0:1 -1:1 0:2 2:2 1:4 |
       8:4 9:2 10:2 9:2 8:2 7:4 | 6:4 7:2 8:2 7:2 6:2 5:4 | 4:2 6:2 5:2 7:2 6:2 8:2 7:2 9:2 | 8:1 7:1 6:1 5:1 4:1 3:1 2:1 0:1 1:2 1:2 1:4`,
     chords: '1 1 4 5 1 4 5 1', bass: 'r:1 r:1 r:1 r:1 r:1 r:1 r:1 8:1 r:1 r:1 r:1 r:1 r:1 8:1 5:1 7:1', arp: '1:1 5:1 3:1 5:1 8:1 5:1 3:1 5:1 1:1 5:1 3:1 5:1 8:1 5:1 3:1 5:1', drums: 'k:1 k:1 s:2 k:1 h:1 s:2 k:1 k:1 s:1 k:1 k:1 h:1 s:1 s:1',
+  }),
+  // Любимата чалга на Стоян: кючек за лайв
+  chalga: tune({
+    step: 0.1, root: 69, scale: HIJAZ, wave: 'p12', harm: -2, vol: 0.15,
+    lead: `5:2 5:1 6:1 5:1 4:1 5:2 3:2 4:2 5:4 | 6:2 6:1 7:1 6:1 5:1 6:2 4:2 5:2 6:4 | 8:3 7:1 6:2 5:2 6:1 5:1 4:2 3:4 | 2:1 3:1 4:2 3:1 2:1 0:2 1:6 -:2 |
+      8:2 8:2 9:1 8:1 7:2 8:2 6:2 5:4 | 4:1 5:1 6:2 5:1 4:1 3:2 4:2 5:2 3:4 | 1:1 2:1 3:2 1:1 3:1 5:2 4:1 3:1 2:2 3:4 | 5:1 4:1 3:1 2:1 3:2 2:2 1:4 1:2 -:2`,
+    chords: '1 4 1 1 1 4 1 1', bass: 'r:3 r:3 5:2 r:3 r:1 5:2 r:2', arp: '-:2 3:1 5:1 -:1 3:1 5:2 -:2 3:1 5:1 -:1 3:1 5:2', drums: 'k:2 h:1 s:2 h:1 s:2 k:1 k:1 h:1 s:2 h:1 s:1 s:1',
+  }),
+  // Стария град: весела разходка с акордеон
+  bogota: tune({
+    step: 0.11, root: 69, scale: MAJOR, wave: 'p25', harm: -2, vol: 0.12,
+    lead: `5:1 5:1 3:2 5:1 6:1 5:2 | 4:1 4:1 2:2 4:1 5:1 4:2 | 7:1 6:1 5:2 4:1 3:1 2:2 | 3:3 2:1 1:4 | 8:2 7:1 8:1 6:2 5:2 | 6:2 5:1 6:1 4:2 2:2 | 5:1 6:1 7:1 5:1 9:2 7:2 | 8:3 5:1 8:2 -:2`,
+    chords: '1 5 5 1 6 4 5 1', bass: 'r:2 -:1 5:1 r:2 5:2', arp: '-:2 3:1 5:1 -:2 3:1 5:1', drums: 'k:2 h:1 h:1 s:2 h:1 h:1',
+  }),
+  avenida: tune({
+    step: 0.092, root: 64, scale: DORIAN, wave: 'p25', vol: 0.13,
+    lead: `1:1 3:1 5:1 5:1 -:1 4:1 3:2 | 4:1 4:1 6:2 5:1 4:1 3:2 | 1:1 3:1 5:1 7:1 -:1 6:1 5:2 | 4:2 3:1 2:1 1:4 | 8:1 8:1 7:2 5:1 7:1 8:2 | 6:1 6:1 5:2 4:1 5:1 6:2 | 5:1 4:1 3:2 4:1 3:1 2:2 | 1:2 0:1 2:1 1:4`,
+    chords: '1 4 1 5 1 4 5 1', bass: 'r:1 r:1 -:1 r:1 5:2 8:2', arp: '1:1 -:1 3:1 -:1 5:1 -:1 3:1 5:1', drums: 'k:1 h:1 s:1 k:1 k:1 h:1 s:1 h:1',
+  }),
+  // Хотелът: басейн и сламка в чашата
+  hotel: tune({
+    step: 0.125, root: 65, scale: MAJOR, wave: 'triangle', harm: 2, vol: 0.2,
+    lead: `3:3 2:1 3:2 5:2 | 6:3 5:1 3:4 | 4:3 3:1 4:2 6:2 | 5:6 -:2 | 8:3 7:1 6:2 5:2 | 6:2 4:2 6:4 | 5:2 4:1 3:1 2:2 4:2 | 3:2 2:2 1:4`,
+    chords: '1 6 4 5 1 4 5 1', bass: 'r:3 r:1 5:2 r:2', arp: '-:1 3:1 5:1 -:1 -:1 3:1 5:1 -:1', drums: 'k:1 h:1 h:1 s:1 h:1 k:1 s:1 h:1',
+  }),
+  // Планината: флейта над облаците
+  andes: tune({
+    step: 0.115, root: 76, scale: MINOR, wave: 'triangle', harm: -2, vol: 0.19,
+    lead: `1:1 3:1 4:2 5:4 | 7:1 5:1 4:2 3:4 | 4:1 5:1 7:2 8:4 | 7:1 5:1 4:1 3:1 1:4 | 8:2 7:1 8:1 5:4 | 4:2 3:1 4:1 5:4 | 3:1 4:1 5:2 4:1 3:1 1:2 | 0:2 3:2 1:4`,
+    chords: '1 3 7 1 6 3 7 1', bass: 'r:2 8:1 8:1 r:2 5:2', arp: '1:1 3:1 5:1 3:1 1:1 3:1 5:1 3:1', drums: 'k:2 h:1 h:1 k:2 s:1 h:1',
+  }),
+  coffee: tune({
+    step: 0.105, root: 67, scale: MAJOR, wave: 'p12', harm: -2, vol: 0.14,
+    lead: `1:2 3:1 5:2 3:1 | 4:2 6:1 5:3 | 2:2 4:1 7:2 6:1 | 5:3 3:3 | 8:2 7:1 6:2 5:1 | 6:2 5:1 4:3 | 5:1 4:1 3:1 2:2 4:1 | 1:5 -:1`,
+    chords: '1 4 5 1 6 4 5 1', bass: 'r:2 5:1 r:2 5:1', arp: '-:1 3:1 5:1 -:1 3:1 5:1', drums: 'k:2 h:1 s:2 h:1',
+  }),
+  // Джунглата: барабани и съмнителни шумове
+  jungle: tune({
+    step: 0.1, root: 62, scale: DORIAN, wave: 'triangle', vol: 0.2,
+    lead: `1:2 -:1 1:1 3:2 4:2 5:3 4:1 3:4 | 1:2 -:1 1:1 3:2 5:2 7:3 6:1 5:4 | 8:2 7:2 5:2 4:2 5:1 4:1 3:2 1:4 | 4:2 3:1 4:1 2:2 3:2 1:4 -:4`,
+    chords: '1 1 4 1', bass: 'r:3 r:3 r:2 r:3 r:1 5:2 7:2', arp: '1:1 -:1 5:1 -:1 3:1 -:1 5:1 -:1 1:1 -:1 5:1 -:1 3:1 5:1 7:1 5:1', drums: 'k:1 k:1 h:1 s:1 h:1 k:1 s:1 h:1 k:1 h:1 k:1 s:1 h:1 s:1 k:1 s:1',
+  }),
+  mine: tune({
+    step: 0.12, root: 57, scale: MINOR, wave: 'p25', vol: 0.13,
+    lead: `1:2 5:2 4:1 3:1 5:2 | 6:3 5:1 3:4 | 4:2 8:2 7:1 6:1 4:2 | 5:6 -:2 | 1:2 5:2 7:1 6:1 5:2 | 8:3 7:1 5:4 | 4:1 5:1 4:1 3:1 2:2 0:2 | 1:6 -:2`,
+    chords: '1 6 4 5 1 3 5 1', bass: 'r:2 r:2 5:1 r:1 r:2', arp: '5:1 -:1 3:1 -:1 5:1 -:1 8:1 -:1', drums: 'k:2 s:1 h:1 k:1 k:1 s:2',
+  }),
+  hacienda: tune({
+    step: 0.108, root: 64, scale: HARM, wave: 'p25', harm: 2, vol: 0.12,
+    lead: `5:3 6:1 5:2 3:2 | 4:3 5:1 4:2 2:2 | 3:1 4:1 5:2 8:2 7:2 | 5:6 -:2 | 8:3 9:1 8:2 6:2 | 6:1 5:1 4:2 6:2 4:2 | 5:1 4:1 3:2 2:2 0:2 | 1:2 1:1 1:1 1:4`,
+    chords: '1 4 1 5 4 4 5 1', bass: 'r:2 5:2 r:1 r:1 5:2', arp: '-:1 3:1 -:1 5:1 -:1 3:1 -:1 5:1', drums: 'k:2 s:1 s:1 k:1 h:1 s:2',
+  }),
+  boss3: tune({
+    step: 0.08, root: 64, scale: HARM, wave: 'p25', harm: -2, vol: 0.13,
+    lead: `1:1 3:1 5:1 3:1 6:2 5:2 1:1 3:1 5:1 8:1 7:2 5:2 | 4:1 6:1 8:1 6:1 9:2 8:2 7:1 6:1 5:1 4:1 5:4 | 8:2 8:1 7:1 8:2 5:2 6:2 6:1 5:1 6:2 4:2 | 5:1 5:1 4:1 3:1 2:2 0:2 1:2 1:2 1:4 |
+      10:4 9:2 8:2 9:4 7:4 | 8:4 6:2 8:2 7:4 5:4 | 4:1 5:1 6:1 4:1 5:1 6:1 7:1 5:1 6:1 7:1 8:1 6:1 7:1 8:1 9:1 7:1 | 8:2 5:2 3:2 5:2 1:4 -:4`,
+    chords: '1 4 1 5 1 4 5 1', bass: 'r:2 r:1 5:1 r:2 8:1 5:1 r:2 r:1 5:1 r:1 r:1 5:1 7:1', arp: '1:1 5:1 3:1 5:1 8:1 5:1 3:1 5:1 1:1 5:1 3:1 5:1 8:1 5:1 3:1 5:1', drums: 'k:2 s:1 k:1 k:1 h:1 s:2 k:2 s:1 k:1 k:1 s:1 s:1 s:1',
+  }),
+  // „Говори Мартин“: студийна музичка
+  show: tune({
+    step: 0.12, root: 67, scale: DORIAN, wave: 'p12', vol: 0.12,
+    lead: `1:1 -:1 3:1 -:1 4:1 5:1 -:2 | 7:1 5:1 4:1 3:1 1:2 -:2 | 1:1 -:1 3:1 -:1 4:1 5:1 -:2 | 8:2 7:1 5:1 7:2 -:2`,
+    chords: '1 4 1 5', bass: 'r:1 -:1 5:1 r:1 -:1 7:1 5:2', arp: '-:2 5:1 -:1 3:1 -:1 5:1 -:1', drums: 'k:1 h:1 s:1 h:1 k:1 k:1 s:1 h:1',
+  }),
+  // Затворът: блус за липсващ климатик
+  prison: tune({
+    step: 0.15, root: 57, scale: MINOR, wave: 'triangle', vol: 0.22,
+    lead: `1:3 3:1 4:2 3:2 | 1:2 0:2 1:4 | 5:3 4:1 3:2 4:2 | 3:2 1:2 -2:4 | 8:3 7:1 5:4 | 4:2 5:1 4:1 3:4 | 2:2 3:1 2:1 0:4 | 1:6 -:2`,
+    chords: '1 1 4 1 6 4 5 1', bass: 'r:3 5:1 r:3 7:1', arp: '-:2 5:1 3:1 -:2 5:1 3:1', drums: 'k:3 h:1 s:3 h:1',
   }),
   win: tune({
     step: 0.09, root: 74, scale: MAJOR, loop: false, vol: 0.16,
@@ -2283,6 +2357,24 @@ const ANIMS = {
   hug: { t: 20, loop: true, f: [0, 1].map((k) => ({ bob: k, face: HEAD_HAPPY, head: [2, 0], n: [6, 2, 12, -1], f: [4, 0, 9, -5] })) },
   hurt: { t: 8, loop: true, f: [{ lean: -3, head: [-1, 0], ln: [-1, 2], lf: [6, 4, 2], n: [-5, -3, -9, -7], f: [4, -4, 7, -8], face: HEAD_SHOCK }] },
   rage: { t: 4, loop: true, f: [0, 1, 2, 1].map((k) => ({ bob: 1, head: [k - 1, 0], face: k === 1 ? HEAD_ANGRY : HEAD_OPEN, ln: [-3, 0], lf: [3, 0], n: [-6, 1, -5 + (k - 1), -5], f: [6, 1, 5 + (k - 1), -5], farFront: true })) },
+  dance: {
+    t: 9, loop: true,
+    f: [
+      { bob: 0, lean: -2, face: HEAD_HAPPY, head: [-1, 0], n: [-5, -2, -9, -9], f: [5, 2, 9, 5], ln: [-4, 0, -2], lf: [4, 2, 2] },
+      { bob: 1, face: HEAD_OPEN, n: [-6, 0, -8, -5], f: [6, 0, 9, -5], ln: [-3, 0], lf: [4, 0] },
+      { bob: 0, lean: 2, face: HEAD_HAPPY, head: [1, 0], n: [-5, 2, -9, 5], f: [5, -2, 9, -9], farFront: true, ln: [-4, 2, -2], lf: [4, 0, 2] },
+      { bob: 1, face: HEAD_OPEN, n: [-6, 0, -8, -5], f: [6, 0, 9, -5], ln: [-4, 0], lf: [3, 0] },
+    ],
+  },
+  katana: {
+    t: 8, loop: true,
+    f: [
+      { lean: -2, face: HEAD_ANGRY, n: [-4, -3, 0, -9], f: [2, -4, 2, -9], farFront: true, ln: [-5, 0], lf: [5, 0] },
+      { lean: 3, head: [1, 0], face: HEAD_OPEN, n: [4, 1, 11, 1], f: [4, 2, 11, 3], farFront: true, ln: [-6, 0], lf: [6, 0] },
+      { lean: 2, face: HEAD_OPEN, n: [3, 4, 7, 9], f: [3, 4, 8, 9], farFront: true, ln: [-6, 0], lf: [6, 0] },
+      { lean: 0, face: HEAD_ANGRY, n: [-5, 0, -8, -4], f: [2, 1, -2, -3], farFront: true, ln: [-4, 0], lf: [4, 0] },
+    ],
+  },
   win: {
     t: 9, loop: true,
     f: [
@@ -2296,6 +2388,7 @@ const ANIMS = {
 // Кадър за посока: татуировката винаги е на лявата му ръка.
 // Гледа надясно: лявата е далечната. Гледа наляво: лявата е близката.
 function stoyanFrame(anim, i, dir, heat = 0, hot = false, flip = false) {
+  i = Math.max(0, i); // сцените пускат анимации с t, което още не е дошло
   const A = ANIMS[anim], n = A.loop ? i % A.f.length : Math.min(i, A.f.length - 1);
   const usesHot = A.f[n].prop && hot;
   return cached(`st|${anim}|${n}|${dir}|${heat}|${usesHot}|${flip}`, () => {
@@ -3343,8 +3436,8 @@ class Proj extends Thing {
   }
   // Дистанционното връща атаката на Фреон
   onShot(w, hot, dir) {
-    if (['note', 'pastry', 'bill', 'box', 'weight'].includes(this.kind)) this.gone = true;
-    if (this.back || (this.kind !== 'ice' && this.kind !== 'acbox')) return;
+    if (['note', 'pastry', 'bill', 'box', 'weight', 'spit', 'mango'].includes(this.kind)) this.gone = true;
+    if (this.back || (this.kind !== 'ice' && this.kind !== 'acbox' && this.kind !== 'goldBall')) return;
     this.back = true;
     this.g = 0;
     const b = w.boss, tx = b ? midX(b) - this.x : dir * 100, ty = b ? b.y + b.h / 2 - this.y : 0, d = Math.hypot(tx, ty) || 1;
@@ -3925,12 +4018,17 @@ function drawMover(g, m) {
     }
     return;
   }
-  const c = { lift: ['#8a93a8', '#c4ccda', '#4a4f60'], crate: ['#c98f4e', '#ebbd7c', '#7a4c26'], ring: ['#ff6a78', '#ffffff', '#c0283c'], ice: ['#8fdcff', '#ffffff', '#4aa4d8'], ac: ['#dce2ec', '#ffffff', '#8a93a8'] }[m.style];
+  const c = { lift: ['#8a93a8', '#c4ccda', '#4a4f60'], crate: ['#c98f4e', '#ebbd7c', '#7a4c26'], ring: ['#ff6a78', '#ffffff', '#c0283c'], ice: ['#8fdcff', '#ffffff', '#4aa4d8'], ac: ['#dce2ec', '#ffffff', '#8a93a8'], bag: ['#c8402c', '#ff8a6a', '#7a2018'], gondola: ['#e8432f', '#ffffff', '#8f1f1c'], log: ['#8a5c34', '#c08c58', '#54341c'], cart: ['#6c7488', '#a8b0c0', '#3a3f52'], chiva: ['#ffd23c', '#fff0a0', '#d8302c'] }[m.style];
   box(g, x - 1, y - 1, w + 2, 12, INKY);
   box(g, x, y, w, 10, c[0]);
   box(g, x, y, w, 2, c[1]);
   box(g, x, y + 8, w, 2, c[2]);
-  if (m.style === 'ring') for (let i = 4; i < w - 4; i += 12) box(g, x + i, y, 6, 10, '#ffffff');
+  if (m.style === 'bag') { box(g, x + w / 2 - 7, y - 4, 14, 3, INKY); for (const q of [6, w - 10]) box(g, x + q, y + 1, 4, 8, '#ffd23c'); }
+  else if (m.style === 'gondola') { box(g, x + w / 2 - 1, y - 70, 2, 70, INKY); box(g, x - 6, y - 70, w + 12, 1, INKY); for (let i = 5; i < w - 6; i += 12) box(g, x + i, y + 3, 8, 4, '#a8dcf0'); }
+  else if (m.style === 'log') { for (let i = 2; i < w - 6; i += 9) box(g, x + i, y + 4 + (i % 2) * 2, 6, 1, c[2]); box(g, x + w - 5, y + 2, 3, 6, '#e0b880'); }
+  else if (m.style === 'cart') { for (let i = 3; i < w - 4; i += 7) { box(g, x + i, y - 3, 5, 3, '#1c8c5c'); box(g, x + i + 1, y - 3, 2, 1, '#8cffc8'); } for (const q of [5, w - 12]) { box(g, x + q, y + 9, 7, 6, INKY); box(g, x + q + 2, y + 11, 3, 2, '#a8b0c0'); } }
+  else if (m.style === 'chiva') { for (let i = 0; i < w; i += 8) box(g, x + i, y + 4, 4, 3, i % 16 ? '#2f8a5c' : '#2f5ad8'); box(g, x + 1, y + 10, w - 2, 17, INKY); box(g, x + 2, y + 10, w - 4, 15, '#2f5ad8'); for (let i = 5; i < w - 8; i += 11) box(g, x + i, y + 12, 8, 6, '#ffe8b0'); box(g, x + 2, y + 20, w - 4, 2, '#ffd23c'); for (const q of [6, w - 14]) { box(g, x + q, y + 23, 9, 8, INKY); box(g, x + q + 2, y + 25, 5, 4, '#a8b0c0'); } }
+  else if (m.style === 'ring') for (let i = 4; i < w - 4; i += 12) box(g, x + i, y, 6, 10, '#ffffff');
   else if (m.style === 'ac') { for (let i = 4; i < w - 4; i += 4) box(g, x + i, y + 5, 2, 3, '#4a4f60'); }
   else for (let i = 5; i < w - 4; i += 9) box(g, x + i, y + 4, 4, 2, c[2]);
   if (m.style === 'lift' || m.style === 'crate') {
@@ -6383,6 +6481,861 @@ class Simon {
 }
 SPAWN.simon = (w, phase) => new Simon(w, phase);
 
+// ---- src/art/cast3.js
+// Героите от третия свят: Дон Мустачо, хората му и животните на Колумбия. Всички гледат надясно.
+
+
+
+const BANDIT_HEAD = ['...sssssssss...', '..ssssssssss...', '..sKKKKKKKKK...', '..sKKKKsKKKK...', '.ssKKKssKKKs...', '.sssssssNNss...', '..sKKKKKKKKs...', '..KKsKKKKsKK...', '..ssssrrsss....', '...ssssssss....'];
+const HAT = ['.....WWWWWWW.....', '....WWWWWWWWW....', '....WKWKWKWKW....', '....KKKKKKKKK....', 'WWWWWWWWWWWWWWWWW', '.wwwwwwwwwwwwwww.'];
+const HAT_PAL = { W: '#f8ecc8', w: '#cdb88a', K: '#3a2418', o: '#1a1020' };
+const hatSprite = (f) => once('hat' + f, () => { const p = new Pix(19, 9); f ? p.mat(['....WWWWWWWWW....', '..WWWWKKKKKWWWW..', 'WWWWKKwwwwwKKWWWW', '..WWWWKKKKKWWWW..', '....WWWWWWWWW....'], 1, 2) : p.mat(HAT, 1, 1); return p.outline('o').canvas(HAT_PAL); });
+// Кадри: 0/1 крачи, 2 замахва с шапката, 3 замаян, 4 без шапка
+const SHIRTS = [['#e8583c', '#ffa07c', '#a83420'], ['#2f9a8c', '#74d4c4', '#1c6458'], ['#8a4ab0', '#c08ae0', '#5c2c7c']];
+const banditSprite = (f, dir, kind = 0) => once(`bandit${f}${dir}${kind}`, () => {
+  const p = new Pix(44, 46), X = 14, Y = f === 3 ? 10 : f === 1 ? 8 : 7;
+  for (const [x, dx] of f === 1 ? [[X + 1, -3], [X + 8, 3]] : [[X + 2, 0], [X + 8, 0]]) { p.limb(x + 2, 32, x + 2 + dx, 40, 5, 4, 'P', 'P', 'p'); p.rect(x + dx, 41, 7, 3, 'K'); }
+  p.limb(X + 7, Y + 14, X + 7, Y + 22, 14, 14, 'b', 'B', 'k');
+  for (let i = 0; i < 16; i++) { const x = X + 1 + hash2(i, 2) * 12, y = Y + 11 + hash2(i, 5) * 13; if (p.get(Math.round(x), Math.round(y))) p.set(x, y, 'F').set(x + 1, y, 'Y'); }
+  p.rect(X + 5, Y + 9, 5, 4, 's').rect(X + 6, Y + 11, 3, 1, 'Y').mat(BANDIT_HEAD, X, Y);
+  if (f < 3) p.mat(HAT, X - 1, Y - 5);
+  else for (let i = 0; i < 11; i++) p.rect(X + 2 + i, Y - 1 + (i % 3 === 0 ? 1 : 0), 1, 3, 'K');
+  const arm = (sx, x1, y1, x2, y2) => { const a = new Pix(44, 46); a.limb(X + sx, Y + 13, x1, y1, 5, 5, 'b', 'B', 'k').limb(x1, y1, x2, y2, 4, 3, 's', 's', 'S').rect(x2 - 1, y2 - 1, 4, 4, 's'); p.stamp(a, 0, 0, 'K'); };
+  if (f === 2) { arm(0, X - 6, Y + 11, X - 7, Y + 3); arm(13, X + 18, Y + 15, X + 22, Y + 11); }
+  else { arm(0, X - 3, Y + 18, X - 2, Y + 23); arm(13, X + 16, Y + 18, X + 17, Y + 23); }
+  const [B, b, k] = SHIRTS[kind % 3];
+  return p.outline('K').canvas({ ...HAT_PAL, B, b, k, F: '#fff2b0', Y: '#ffd23c', P: '#e8dcc4', p: '#b8a888', s: '#b87850', S: '#8a5434', N: '#8a5434', r: '#7a2c24', K: '#1a1020' }, dir < 0);
+});
+
+// Дон Мустачо: бял костюм, шапка колкото сателитна чиния и мустак, който влиза пръв.
+// 0 стои, 1 крачи, 2 замахва, 3 замаян, 4 хвърлил шапката, 5 вдигнал ръце, 6 смее се
+const DON_HEAD = ['...ssssssssss...', '..sssssssssssS..', '..sDDDssssDDDs..', '..ssssssssssss..', '..sWKssssWKsss..', '.SssssssNNssss..', '.SsssssNNNNsss..', 'MM.MMMMMMMMM.MMM', '.MMMMMMMMMMMMMM.', '..MMMssssssMMM..', '...sssrrrrsss...', '...ssssssssss...', '....SSSSSSSS....'];
+const DON_PAL = { s: '#c88a5c', S: '#94603c', D: '#2a1814', W: '#ffffff', K: '#1a1020', N: '#e0a070', M: '#2a1c18', r: '#7a2c24', J: '#f4f0e4', j: '#ffffff', q: '#c4bca8', G: '#ffd23c', g: '#c08a18', R: '#d8302c', H: '#f8ecc8', h: '#cdb88a', o: '#120c10' };
+function donSprite(f, dir, mad = false) {
+  return once(`don${f}${dir}${mad}`, () => {
+    const p = new Pix(64, 56), X = 23, low = f === 3 ? 3 : f === 1 ? 1 : 0, Y = 10 + low;
+    for (const [x, dx] of f === 1 ? [[X, -3], [X + 10, 3]] : [[X + 1, 0], [X + 10, 0]]) { p.limb(x + 2, 42, x + 2 + dx, 50, 7, 6, 'J', 'J', 'q'); p.rect(x + dx - 1, 51, 9, 3, 'K').rect(x + dx, 51, 4, 1, 'W'); }
+    p.limb(X + 8, Y + 19, X + 8, Y + 28, 21, 23, 'j', 'J', 'q');
+    p.rect(X + 5, Y + 12, 7, 15, 'R').rect(X + 5, Y + 27, 7, 2, 'G');
+    for (let i = 0; i < 6; i++) p.set(X + 4 + i, Y + 14 + Math.round(Math.sin((i / 5) * Math.PI) * 4), 'G').set(X + 12 - i, Y + 15 + Math.round(Math.sin((i / 5) * Math.PI) * 4), 'g');
+    p.mat(DON_HEAD, X, Y);
+    if (f === 6 || f === 5) p.rect(X + 5, Y + 9, 6, 3, 'K').rect(X + 5, Y + 9, 6, 1, 'W');
+    if (f !== 4) { p.rect(X - 7, Y - 1, 31, 2, 'H').rect(X - 5, Y + 1, 27, 1, 'h').rect(X, Y - 8, 16, 7, 'H').rect(X + 2, Y - 9, 12, 1, 'H').rect(X, Y - 3, 16, 2, 'R').rect(X + 12, Y - 8, 4, 5, 'h'); for (const s of [X - 7, X + 22]) p.rect(s, Y - 3, 2, 2, 'H'); }
+    else p.rect(X + 3, Y - 1, 10, 1, 'D').rect(X + 1, Y, 2, 5, 'D');
+    const arm = (sx, x1, y1, x2, y2) => { const a = new Pix(64, 56); a.limb(X + sx, Y + 17, x1, y1, 7, 6, 'j', 'J', 'q').limb(x1, y1, x2, y2, 6, 5, 'j', 'J', 'q').rect(x2 - 2, y2 - 2, 5, 5, 's').rect(x2 - 1, y2 - 2, 2, 1, 'G'); p.stamp(a, 0, 0, 'o'); };
+    if (f === 2) { arm(-1, X - 8, Y + 14, X - 10, Y + 5); arm(17, X + 22, Y + 22, X + 26, Y + 18); }
+    else if (f === 4) { arm(-1, X - 6, Y + 23, X - 5, Y + 28); arm(17, X + 25, Y + 16, X + 32, Y + 15); }
+    else if (f === 5) { arm(-1, X - 9, Y + 11, X - 7, Y + 2); arm(17, X + 25, Y + 11, X + 23, Y + 2); }
+    else if (f === 3) { arm(-1, X - 5, Y + 25, X - 7, Y + 31); arm(17, X + 21, Y + 25, X + 23, Y + 31); }
+    else { arm(-1, X - 5, Y + 23, X + 1, Y + 27); arm(17, X + 21, Y + 23, X + 20, Y + 29); }
+    return p.outline('o').canvas(mad ? { ...DON_PAL, s: '#e8683c', S: '#a83c20', N: '#ff9468' } : DON_PAL, dir < 0);
+  });
+}
+const D_SKIN = ['#6c3c24', '#945c38', '#bc7c50', '#d89c6c', '#f0bc8c'], D_MAD = ['#7a1c14', '#a83420', '#dc5834', '#f47c50', '#ffa47c'];
+const D_DITH = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+// 'smug', 'mad', 'beaten'
+function donPortrait(mood) {
+  return once('donP' + mood, () => {
+    const p = new Pix(64, 64), ramp = mood === 'mad' ? D_MAD : D_SKIN;
+    const tone = (v, x, y) => ramp[clamp(Math.floor(v * 4 + (D_DITH[(y & 3) * 4 + (x & 3)] + 0.5) / 16), 0, 4)];
+    for (let y = 48; y < 64; y++) for (let x = 0; x < 64; x++) { const dx = Math.abs(x - 31.5); if (y < 50 + Math.pow(dx / 31, 2) * 7) continue; p.set(x, y, dx < 7 ? '#d8302c' : dx < 10 ? '#c4bca8' : (x * 5 + y * 3) % 23 === 0 ? '#e0d8c4' : '#f8f4e8'); }
+    for (let y = 12; y < 58; y++) for (let x = 8; x < 57; x++) {
+      const dx = x - 31.5, a = Math.abs(dx);
+      if (Math.pow(a / 21, 2.6) + Math.pow(Math.abs(y - 34) / 23, 2.6) > 1) continue;
+      let v = 0.74 - dx * 0.013 - Math.pow(a / 21, 4) * 0.35;
+      if (y > 28 && y < 42) { const w = 2.5 + (y - 28) * 0.32; if (a < w) v = dx < 0 ? 0.95 : 0.7; else if (dx > 0 && a < w + 2) v = 0.35; }
+      if (y > 50) v -= 0.2;
+      p.set(x, y, tone(v, x, y));
+    }
+    for (const s of [-1, 1]) {
+      for (let i = 4; i < 16; i++) p.rect(31.5 + s * i, 23 + (mood === 'mad' ? (14 - i) * 0.35 : mood === 'beaten' ? (i - 6) * 0.3 : s > 0 ? -2 : 0), 1, 3, '#2a1814');
+      const x0 = s < 0 ? 18 : 37;
+      p.rect(x0, 29, 9, mood === 'beaten' ? 2 : 4, '#fffaf0').rect(x0 + 4, 29, 3, mood === 'beaten' ? 2 : 4, '#3a2418').rect(x0 - 1, 28, 11, 1, '#3a2418');
+      // Мустакът: дебел в средата, завит нагоре в края
+      for (let i = 0; i < 25; i++) { const k = i / 24, y = 43 + Math.sin(k * 2.6) * 4 - (k > 0.62 ? Math.pow((k - 0.62) * 5.2, 2.2) * (mood === 'beaten' ? -1.6 : 2.6) : 0), h = 7 * (1 - k * 0.72); for (let j = 0; j < h; j++) p.set(31.5 + s * i, y + j - 1, j < 1 ? '#5c4438' : hash2(i, j) > 0.75 ? '#4a342a' : '#241612'); }
+    }
+    if (mood === 'mad') p.rect(24, 51, 15, 5, '#3a0d14').rect(25, 51, 13, 2, '#fffdf4').rect(34, 51, 3, 2, '#ffd23c');
+    else if (mood === 'smug') p.rect(26, 51, 12, 2, '#fffdf4').rect(33, 51, 3, 2, '#ffd23c').rect(25, 50, 14, 1, '#7a2c24');
+    else p.rect(27, 53, 9, 1, '#7a2c24');
+    if (mood !== 'beaten') { p.rect(1, 13, 62, 4, '#f8ecc8').rect(3, 17, 58, 1, '#cdb88a').rect(14, 0, 36, 13, '#f8ecc8').rect(14, 8, 36, 5, '#d8302c').rect(44, 0, 6, 8, '#cdb88a').rect(1, 11, 4, 3, '#f8ecc8').rect(59, 11, 4, 3, '#f8ecc8'); }
+    else { for (let x = 15; x < 49; x++) p.rect(x, 12 - Math.sin(((x - 15) / 34) * Math.PI) * 3, 1, 4 + hash2(x, 3) * 3, '#2a1814'); p.rect(37, 14, 12, 4, '#f4e8d4').rect(41, 11, 4, 10, '#f4e8d4'); }
+    return p.outline('#120c10').canvas({});
+  });
+}
+
+// Лама: 0/1 крачи, 2 се цели, 3 скача
+const LLAMA = ['...................E.E....', '...................EWE....', '...................WWWWW..', '...................WKWWWK.', '...................WWWWWW.', '...................WWWWW..', '...................wWW....', '...................wWW....', '...................wWW....', '..................wwWW....', '.TWWWRRYRRYRRWWWWWWWW.....', 'TWWWWRBBRBBRBWWWWWWWW.....', 'TWWWWRRYRRYRRWWWWWWWW.....', '.WWWWYRRYRRYRWWWWWWW......', '.WWWWWWWWWWWWWWWWWWw......', '..wWWWWWWWWWWWWWWWw.......', '..wwwwwwwwwwwwwwwww.......'];
+const LLAMA_LEGS = [[[4, 0], [8, 0], [14, 0], [17, 0]], [[3, 0], [9, 1], [13, 1], [18, 0]], [[4, 0], [8, 0], [14, 0], [17, 0]], [[1, 2], [4, 3], [17, 3], [20, 2]]];
+const llamaSprite = (f, dir) => once(`llama${f}${dir}`, () => {
+  const p = new Pix(30, 28).mat(LLAMA, 2, 1);
+  for (const [x, up] of LLAMA_LEGS[f]) p.rect(x + 1, 18, 3, 8 - up, 'W').rect(x + 1, 25 - up, 3, 1, 'K').rect(x + 1, 18, 1, 7 - up, 'w');
+  if (f === 2) p.rect(24, 5, 4, 2, 'K').rect(25, 6, 2, 1, 'P');
+  return p.outline('o').canvas({ W: '#f6ead4', w: '#d0bc98', E: '#c09a78', T: '#fff8ea', K: '#1a1020', R: '#d8302c', B: '#2f6fd8', Y: '#ffd23c', P: '#ff8ab4', o: '#1a1020' }, dir < 0);
+});
+const PARROT = ['..........RRRR..', '.........RRRKRY.', '.........RRRRYYY', '........RRRRR.Y.', '...RRRRRRRRR....', '..RRRRRRRRR.....', 'BBRRRRRRRR......', 'BB..RRRR........', 'Y....K.K........'];
+const PARROT_WING = [['....BB..........', '....BYB.........', '....BYYB........', '.....BYRR.......'], ['................', '....RRYB........', '...BYYBB........', '...BBB..........']];
+const parrotSprite = (f, dir) => once(`parrot${f}${dir}`, () => new Pix(18, 17).mat(PARROT, 1, 6).mat(PARROT_WING[f], 1, f ? 9 : 3).outline('o').canvas({ R: '#e8322c', B: '#2f6fd8', Y: '#ffd23c', K: '#1a1020', o: '#1a1020' }, dir < 0));
+// Хлапе с жълта фланелка: 0/1 тича, 2 рита
+const kickerSprite = (f, dir) => once(`kicker${f}${dir}`, () => {
+  const p = new Pix(30, 32), X = 9;
+  if (f === 2) { p.limb(X + 4, 21, X + 3, 27, 4, 3, 's', 's', 'S').rect(X + 1, 28, 6, 2, 'K'); p.limb(X + 7, 21, X + 14, 22, 4, 3, 's', 's', 'S').rect(X + 14, 20, 3, 4, 'K'); }
+  else for (const [x, d] of f ? [[X + 2, -2], [X + 7, 2]] : [[X + 3, 0], [X + 7, 0]]) { p.limb(x + 1, 21, x + 1 + d, 27, 4, 3, 's', 's', 'S').rect(x - 1 + d, 28, 6, 2, 'K'); }
+  p.rect(X + 1, 18, 10, 5, 'B').rect(X + 1, 11, 10, 8, 'Y').rect(X + 1, 11, 10, 1, 'y').rect(X + 5, 13, 1, 4, 'R').rect(X + 7, 13, 2, 4, 'R');
+  p.limb(X, 13, X - 3, 17, 3, 3, 'Y', 'Y', 'Y').limb(X + 11, 13, X + 14, 16, 3, 3, 'Y', 'Y', 'Y').rect(X - 4, 17, 3, 3, 's').rect(X + 13, 16, 3, 3, 's');
+  p.rect(X + 2, 4, 9, 7, 's').rect(X + 1, 1, 10, 4, 'K').rect(X + 1, 4, 2, 3, 'K').rect(X + 8, 6, 1, 2, 'K').rect(X + 7, 9, 3, 1, 'W');
+  return p.outline('K').canvas({ s: '#a86c44', S: '#7c4c2c', Y: '#ffd23c', y: '#fff0a0', B: '#2f5ad8', R: '#d8302c', W: '#ffffff', K: '#1a1020' }, dir < 0);
+});
+// Отровна жабка: 0 клечи, 1 скача
+const frogSprite = (f, dir) => once(`frog${f}${dir}`, () => new Pix(20, 16).mat(f ? ['.........YY..YY.', '.........YKYYKY.', '........YYYYYYY.', '.....YKYYYYYYY..', '...YYYYYKYYYY...', '..YYKYYYYYY.B...', 'BB.YYYYYY...BB..', 'B..BB........B..', '....BBB.........'] : ['.........YY..YY.', '.........YKYYKY.', '.....YYYYYYYYYY.', '...YYKYYYYYYYYY.', '..YYYYYYKYYYYY..', '.YYYKYYYYYKYYB..', '.BBYYYYYYYYY.B..', 'BBBB.BB....BBBB.'], 2, f ? 2 : 6).outline('o').canvas({ Y: '#ffd820', K: '#1a1020', B: '#2f8ad8', o: '#1a1020' }, dir < 0));
+// Кайман: 0 затворена уста, 1 отворена
+const caimanSprite = (f, dir) => once(`caiman${f}${dir}`, () => {
+  const p = new Pix(62, 24);
+  p.limb(4, 15, 18, 13, 3, 8, 'g', 'G', 'D').rect(14, 9, 26, 9, 'G').rect(14, 16, 26, 3, 'L').rect(38, 9, 8, 8, 'G').rect(41, 6, 4, 4, 'g').rect(43, 7, 1, 2, 'K').rect(42, 6, 2, 1, 'Y');
+  for (let x = 8; x < 39; x += 4) p.rect(x, 7 + (x < 14 ? 4 : 0), 2, 2, 'D');
+  if (f) { p.limb(45, 10, 58, 3, 5, 3, 'g', 'G', 'D').limb(45, 17, 59, 18, 4, 3, 'G', 'G', 'D').rect(46, 12, 8, 4, 'R'); for (let i = 0; i < 4; i++) p.rect(48 + i * 3, 9 - i, 1, 3, 'W').rect(48 + i * 3, 14, 1, 3, 'W'); }
+  else { p.rect(45, 11, 15, 5, 'G').rect(45, 11, 15, 1, 'g').rect(45, 16, 14, 1, 'L'); for (let i = 0; i < 5; i++) p.rect(47 + i * 3, 14, 1, 2, 'W'); p.rect(58, 10, 2, 1, 'D'); }
+  return p.outline('o').canvas({ G: '#5c8a3c', g: '#8cbc5c', D: '#3a5c28', L: '#d0d08c', K: '#1a1020', Y: '#ffe36b', R: '#c84a4a', W: '#ffffff', o: '#14200e' }, dir < 0);
+});
+// Самолет отстрани
+const planeSide = (dir = 1) => once('planeS' + dir, () => {
+  const p = new Pix(124, 44);
+  p.limb(16, 22, 98, 22, 12, 18, 'W', 'W', 'q').limb(98, 22, 112, 24, 18, 9, 'W', 'W', 'q');
+  for (let i = 0; i < 22; i++) p.rect(6 + i * 0.55, 2 + i, 12 - i * 0.2, 1, i < 7 ? 'Y' : i < 14 ? 'B' : 'R');
+  p.rect(14, 21, 88, 3, 'Y').rect(14, 24, 88, 2, 'B').rect(14, 26, 88, 1, 'R');
+  for (let x = 28; x < 98; x += 7) p.rect(x, 16, 4, 4, 'b');
+  p.rect(102, 17, 8, 4, 'b').limb(62, 27, 42, 40, 8, 4, 'q', 'g', 'g').limb(22, 24, 12, 29, 4, 3, 'q', 'g', 'g').rect(52, 33, 13, 6, 'g').rect(63, 34, 3, 4, 'K');
+  return p.outline('o').canvas({ W: '#ffffff', q: '#c4ccda', g: '#8a93a8', Y: '#ffd23c', B: '#2f5ad8', R: '#d8302c', b: '#4a6c94', K: '#1a1020', o: '#1a1020' }, dir < 0);
+});
+
+Object.assign(ART, {
+  spit: () => mats('spit', ['.GGG.', 'GgWgG', 'GgggG', '.GGG.'], { G: '#8cb84c', g: '#c8e88c', W: '#ffffff' }),
+  football: (f) => once('football' + f, () => { const p = new Pix(13, 13); for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) if (x * x + y * y <= 28) p.set(6 + x, 6 + y, Math.cos(Math.atan2(y, x) * 3 + f * 0.8) > 0.6 && Math.hypot(x, y) > 2.4 || Math.hypot(x, y) < 1.6 ? '#1a1020' : '#ffffff'); return p.outline('#1a1020').canvas({}); }),
+  barrel: (f) => once('barrel' + f, () => { const p = new Pix(22, 22), a = f * 0.785; for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) { const r = Math.hypot(x, y); if (r > 9.4) continue; const u = Math.abs(x * Math.cos(a) + y * Math.sin(a)); p.set(11 + x, 11 + y, r > 7.6 ? '#5a6278' : r > 6.6 ? '#7a4c26' : u < 1 || Math.abs(u - 4) < 0.6 ? '#7a4c26' : '#c98f4e'); } return p.outline('#1a1020').canvas({}); }),
+  steelBarrel: (f) => once('steelBarrel' + f, () => { const p = new Pix(22, 22), a = f * 0.785; for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) { const r = Math.hypot(x, y); if (r > 9.4) continue; const q = Math.abs(x * Math.cos(a) + y * Math.sin(a)); p.set(11 + x, 11 + y, r > 7.4 ? '#4a4f60' : q < 1.2 ? '#d8302c' : x + y < -4 ? '#e8eef8' : '#a8b0c0'); } return p.outline('#1a1020').canvas({}); }),
+  mango: () => mats('mango', ['....KG..', '..YYKGG.', '.YYOORR.', 'YWYOORRR', 'YYOOORRR', 'YOOOORR.', '.OOOOR..', '..OOO...'], { K: '#4a3018', G: '#4f9a3c', Y: '#ffd23c', O: '#ff9a3c', R: '#e8502c', W: '#ffffff' }),
+  goldAc: (hot) => once('goldAc' + hot, () => new Pix(32, 16).rect(1, 1, 30, 13, hot ? '#ff6a3c' : '#ffc62e').rect(1, 1, 30, 3, hot ? '#ffc08a' : '#fff0a0').rect(3, 10, 26, 3, '#8a5c14').rect(4, 11, 24, 1, hot ? '#ffe36b' : '#59d4ff').rect(25, 5, 3, 2, hot ? '#ff2a1c' : '#4be0a0').rect(4, 6, 9, 1, '#c08a18').outline('#1a1020').canvas({})),
+  goldBall: (f) => mats('goldBall' + f, ['..CCCC..', '.CWWccC.', 'CWWcccYC', 'CWccccYC', 'CccccYYC', 'CcccYYYC', '.CYYYYC.', '..CCCC..'], { C: '#c08a18', W: '#ffffff', c: f ? '#8fdcff' : '#c8f2ff', Y: '#ffd23c' }),
+  muskal: () => mats('muskal', ['..KK..', '..RR..', '.KRRK.', '.WPPK.', '.WPPK.', '.WPPK.', '.WPPK.', '.WPPK.', '.WPPK.', '..KK..'], { K: '#1a1020', R: '#d8302c', W: '#ffffff', P: '#ff9ac0' }),
+});
+
+// ---- src/game/foes3.js
+// Хората и животните от третия свят: бандити с шапки, лами, папагали, футболисти, жабки, каймани и бъчви.
+
+
+
+
+
+
+
+
+
+Object.assign(PROJ_ART, { spit: () => ART.spit(), mango: () => ART.mango(), goldUnit: () => ART.goldAc(false), goldBall: (t) => ART.goldBall((t >> 3) % 2) });
+const bang = (e, g, y = e.y - 14) => drawText(g, '!', midX(e), y, { color: '#ff4a3c', outline: '#fff' });
+
+// Шапка бумеранг: отива, обръща се и се връща при собственика си
+class Hat extends Thing {
+  constructor(owner, x, y, dir, reach, v = 2.5) {
+    super(x - 8, y - 3, 16, 7);
+    Object.assign(this, { owner, kind: 'hat', dir, v: dir * v, top: v, reach, x0: x, t: 0 });
+  }
+  onShot(w) {
+    if (this.back || this.hit) return;
+    if (this.owner.catchBack) { this.back = true; w.pop('ДРЪЖ СИ ШАПКАТА!', this.x + 8, this.y - 10, '#ffe36b'); sfx('boing'); return; }
+    this.hit = true;
+    this.vy = -2.5;
+    if (!this.owner.out) { this.owner.stun = 120; w.pop('ШАПКАТА МИ!', midX(this.owner), this.owner.y - 10, '#ffb35c'); }
+    sfx('stomp');
+  }
+  update(w) {
+    this.t++;
+    const o = this.owner;
+    if (this.hit) {
+      this.vy += 0.2;
+      this.y += this.vy;
+      if (this.y > w.ph) this.gone = true;
+      return;
+    }
+    if (o.gone || o.out || this.t > 420) { this.hit = true; this.vy = -1; return; }
+    if (this.back) {
+      const tx = o.x + o.w / 2 - this.x - 8, ty = o.y + 12 - this.y, d = Math.hypot(tx, ty) || 1;
+      this.x += (tx / d) * 5;
+      this.y += (ty / d) * 5;
+      if (overlap(this, o)) { this.gone = true; o.catchBack(w); }
+      return;
+    }
+    if (!this.home && (Math.abs(this.x + 8 - this.x0) > this.reach || w.solidRect(Math.round(this.x), Math.round(this.y), this.w, this.h))) this.home = true;
+    this.v = approach(this.v, this.home ? Math.sign(o.x + o.w / 2 - this.x - 8) * this.top : this.v, 0.14);
+    this.x += this.v;
+    if (this.home) this.y = approach(this.y, this.t > 200 ? o.y + 6 : this.y, 1);
+    if (this.t % 12 === 0 && Math.abs(this.x - w.player.x) < 150) sfx('whiff');
+    if (this.home && overlap(this, { x: o.x - 4, y: o.y - 8, w: o.w + 8, h: o.h + 8 })) { this.gone = true; if (o.caught) o.caught(w); return; }
+    if (overlap(this, w.player) && !w.player.star) w.hurtPlayer(this.x + 8);
+  }
+  draw(g) {
+    const s = hatSprite((this.t >> 2) % 2);
+    g.drawImage(s, Math.round(this.x + 8 - s.width / 2), Math.round(this.y + 3 - s.height / 2));
+  }
+}
+
+const GRINGO = ['ЕЙ, ГРИНГО!', 'ПОРТФЕЙЛА!', 'ДОНЪТ ТЕ ТЪРСИ!', 'ТАЗИ УЛИЦА Е НАША!', 'КЪДЕ ТИ Е РИЗАТА?'];
+let banditN = 0;
+class Bandit extends Foe {
+  constructor(x, y) {
+    super(x, y - 12, 14, 28);
+    Object.assign(this, { state: 'walk', st: 0, look: banditN++ % 3, say: GRINGO[Math.floor(x / 16) % GRINGO.length], alarm: 0 });
+  }
+  caught() { if (this.state === 'wait') this.set('walk'); }
+  set(s) { this.state = s; this.st = 0; }
+  think(w) {
+    const p = w.player, dx = p.cx - midX(this);
+    this.st++;
+    if (this.alarm > 0) this.alarm--;
+    if (this.state === 'walk') {
+      if (!this.canStep(w)) this.dir *= -1;
+      else moveX(w, this, this.dir * (this.alarm ? 1 : 0.55));
+      if (this.st > (this.alarm ? 20 : 70) && Math.abs(dx) < (this.alarm ? 170 : 118) && sameHeight(this, p, 44) && w.state === 'play') { this.dir = Math.sign(dx) || 1; this.set('aim'); sfx('warn'); }
+    } else if (this.state === 'aim') {
+      if (this.st > 40) {
+        this.hat = new Hat(this, midX(this) + this.dir * 10, this.y + 16, this.dir, 104, 2.2);
+        w.ents.push(this.hat);
+        this.set('wait');
+        sfx('whiff');
+      }
+    } else if (this.hat && (this.hat.gone || this.hat.hit) || this.st > 260) this.set('walk');
+  }
+  draw(g) {
+    const f = this.out || this.stun ? 3 : this.ice ? 0 : this.state === 'aim' ? 2 : this.state === 'wait' ? 3 : Math.floor(this.t / 10) % 2;
+    const s = banditSprite(f, outDir(this), this.look);
+    g.drawImage(s, Math.round(midX(this) - s.width / 2 + (this.state === 'aim' && this.t % 4 < 2 ? 1 : 0)), Math.round(this.y + this.h - s.height + 2));
+    this.drawIce(g);
+    if (this.out || this.stun) this.drawStars(g);
+  }
+  drawTop(g) {
+    if (this.state === 'aim' && !this.out && !this.ice && !this.stun) speech(g, this.say, midX(this), this.y - 10);
+  }
+}
+
+class Llama extends Foe {
+  constructor(x, y) {
+    super(x - 4, y - 8, 24, 24);
+    Object.assign(this, { state: 'walk', st: x % 60, springy: 1.2 });
+  }
+  think(w) {
+    const p = w.player, dx = p.cx - midX(this);
+    this.st++;
+    if (this.state === 'walk') {
+      if (!this.canStep(w)) this.dir *= -1;
+      else if (this.t % 200 < 140) moveX(w, this, this.dir * 0.4);
+      if (this.st > 80 && Math.abs(dx) < 140 && Math.abs(p.y - this.y) < 70 && w.state === 'play') { this.state = 'aim'; this.st = 0; this.dir = Math.sign(dx) || 1; sfx('grumble'); }
+    } else {
+      if (this.st === 38 || this.st === 54) { w.ents.push(new Proj(midX(this) + this.dir * 14, this.y + 2, this.dir * clamp(Math.abs(dx) / 42, 1.2, 2.8), -2.2, 'spit', 0.1)); sfx('pop'); }
+      if (this.st > 74) { this.state = 'walk'; this.st = 0; }
+    }
+  }
+  draw(g) {
+    blit(g, llamaSprite(this.state === 'aim' && !this.ice ? 2 : this.t % 200 < 140 && !this.ice ? (this.t >> 3) % 2 : 0, outDir(this)), this, 2);
+    this.drawIce(g);
+    if (this.out || this.stun) this.drawStars(g);
+  }
+  drawTop(g) {
+    if (this.state === 'aim' && !this.out && !this.ice && !this.stun) speech(g, this.st < 38 ? 'ХРРР...' : 'ПФУ!', midX(this) + this.dir * 8, this.y - 8);
+  }
+}
+
+// Папагал доносник: вика бандитите наоколо и се спуска в дъга
+const SQUAWK = ['ТУК Е! ТУК Е!', 'ГОЛ! ГОЛ!', 'АЙРЯН! АЙРЯН!'];
+class Parrot extends Foe {
+  constructor(x, y) {
+    super(x, y, 16, 12);
+    Object.assign(this, { fly: true, hx: x, hy: y, state: 'walk', st: x % 50, say: SQUAWK[Math.floor(x / 16) % 3] });
+  }
+  think(w) {
+    const p = w.player, dx = p.cx - midX(this);
+    this.st++;
+    // В битка кръжи около Стоян и не напуска екрана
+    if (this.crew) this.hx += clamp(clamp(p.cx, w.cam.x + 64, w.cam.x + VW - 80) - this.hx, -1, 1);
+    if (this.state === 'walk') {
+      this.x += this.dir * 0.9;
+      if (Math.abs(this.x - this.hx) > 48) this.dir = Math.sign(this.hx - this.x);
+      this.y = approach(this.y, this.hy + Math.sin(this.t * 0.08) * 5, 1.6);
+      if (this.st > 70 && Math.abs(dx) < 100 && p.y > this.y - 10 && p.y - this.y < 130 && w.state === 'play') {
+        this.state = 'cry'; this.st = 0; this.dir = Math.sign(dx) || 1; sfx('yap');
+        for (const e of w.ents) if (e instanceof Bandit && Math.abs(e.x - this.x) < 240) e.alarm = 260;
+      }
+    } else if (this.state === 'cry') {
+      if (this.st > 44) { this.state = 'swoop'; this.st = 0; this.sx = this.x; this.sy = this.y; this.tx = clamp(dx * 2, -170, 170);
+        if (this.crew) this.tx = clamp(this.x + this.tx, w.cam.x + 18, w.cam.x + VW - 34) - this.x;
+        this.deep = clamp(p.y + 6 - this.y, 10, 130); sfx('coo'); }
+    } else if (this.state === 'swoop') {
+      const k = this.st / 78;
+      this.x = this.sx + this.tx * k;
+      this.y = this.sy + Math.sin(k * Math.PI) * this.deep;
+      if (k >= 1 || w.solidRect(Math.round(this.x), Math.round(this.y), this.w, this.h)) { this.state = 'home'; this.st = 0; }
+    } else {
+      this.x = approach(this.x, this.hx, 1.2);
+      this.y = approach(this.y, this.hy, 1.2);
+      if (this.st > 90) { this.state = 'walk'; this.st = 0; }
+    }
+    this.x = Math.round(this.x * 4) / 4;
+    this.y = Math.round(this.y);
+  }
+  draw(g) {
+    blit(g, parrotSprite(this.ice ? 1 : this.state === 'swoop' ? 0 : (this.t >> 2) % 2, outDir(this)), this, 3);
+    this.drawIce(g);
+    if (this.out || this.stun) this.drawStars(g);
+  }
+  drawTop(g) {
+    if (this.state === 'cry' && !this.ice && !this.out) speech(g, this.say, midX(this), this.y - 6);
+  }
+}
+
+// Топката отскача по земята; ударена от Стоян, събаря враговете
+class Ball extends Thing {
+  constructor(x, y, vx) {
+    super(x - 5, y - 5, 10, 10);
+    Object.assign(this, { vx, vy: -2.6, kind: 'ball', t: 0 });
+  }
+  onShot(w, hot, dir) {
+    if (this.back) return;
+    this.back = true;
+    this.vx = (dir || w.player.dir) * 4;
+    this.vy = -1.6;
+    this.t = 100;
+    w.pop('ГОООЛ!', this.x + 5, this.y - 8, '#ffe36b');
+    sfx('boing');
+  }
+  update(w) {
+    this.t++;
+    this.vy = Math.min(5, this.vy + 0.17);
+    if (moveX(w, this, this.vx)) { this.vx *= -1; this.n = (this.n || 0) + 1; }
+    if (moveY(w, this, this.vy)) this.vy = this.vy > 0 ? -Math.max(2.6, this.vy * 0.82) : 0.5;
+    if (this.t > 280 || this.n > 2 || this.y > w.ph + 20) { this.gone = true; w.puff(this.x + 5, this.y + 5, 6, ['#fff', '#1a1020'], { sp: 1.2 }); return; }
+    if (this.back) { const e = w.ents.find((q) => q.foe && !q.out && overlap(this, q)); if (e) { e.knock(w, Math.sign(this.vx)); this.gone = true; sfx('stomp'); } }
+    else if (overlap(this, w.player) && !w.player.star && w.hurtPlayer(this.x + 5)) this.vx *= -1;
+  }
+  draw(g) {
+    g.drawImage(ART.football((this.t >> 2) % 6), Math.round(this.x) - 1, Math.round(this.y) - 1);
+  }
+}
+class Kicker extends Foe {
+  constructor(x, y) {
+    super(x + 1, y - 10, 14, 26);
+    Object.assign(this, { state: 'walk', st: x % 60 });
+  }
+  think(w) {
+    const p = w.player, dx = p.cx - midX(this);
+    this.st++;
+    if (this.state === 'walk') {
+      if (!this.canStep(w)) this.dir *= -1;
+      else moveX(w, this, this.dir * 0.8);
+      if (this.st > 110 && Math.abs(dx) < 150 && sameHeight(this, p, 50) && w.state === 'play') { this.state = 'aim'; this.st = 0; this.dir = Math.sign(dx) || 1; sfx('bell'); }
+    } else {
+      if (this.st === 34) { w.ents.push(new Ball(midX(this) + this.dir * 14, this.y + 18, this.dir * 1.9)); sfx('punch'); }
+      if (this.st > 56) { this.state = 'walk'; this.st = 0; }
+    }
+  }
+  draw(g) {
+    blit(g, kickerSprite(this.ice ? 0 : this.state === 'aim' ? (this.st > 30 ? 2 : 0) : (this.t >> 3) % 2, outDir(this)), this, 2);
+    if (this.state === 'aim' && this.st < 34 && !this.ice && !this.out) g.drawImage(ART.football(0), Math.round(midX(this) + this.dir * 12 - 6), Math.round(this.y + 15));
+    this.drawIce(g);
+    if (this.out || this.stun) this.drawStars(g);
+  }
+  drawTop(g) {
+    if (this.state === 'aim' && !this.ice && !this.out && !this.stun) speech(g, 'ГОЛ?', midX(this), this.y - 6);
+  }
+}
+
+class Frog extends Foe {
+  constructor(x, y) {
+    super(x, y + 6, 14, 10);
+    Object.assign(this, { state: 'walk', st: x % 50, springy: 2.2 });
+  }
+  think(w) {
+    const p = w.player, dx = p.cx - midX(this);
+    this.st++;
+    if (this.landed && this.st > 62) {
+      if (Math.abs(dx) < 130) this.dir = Math.sign(dx) || 1;
+      const edge = { x: this.x + this.dir * 34, y: this.y, w: this.w, h: this.h };
+      this.go = w.floorUnder(edge) && !w.solidRect(edge.x, edge.y, edge.w, edge.h) ? 1.15 : 0;
+      this.vy = -4.4;
+      this.st = 0;
+      this.landed = false;
+      if (Math.abs(dx) < 180) sfx('pop');
+    } else if (!this.landed && this.go) moveX(w, this, this.dir * this.go);
+  }
+  draw(g) {
+    blit(g, frogSprite(this.landed || this.ice ? 0 : 1, outDir(this)), this, 2);
+    this.drawIce(g);
+    if (this.out || this.stun) this.drawStars(g);
+  }
+}
+
+// Кайман: гърбът му е мост, но не обича да чака
+class Caiman extends Thing {
+  constructor(x, y) {
+    super(x - 14, y + 10, 44, 10);
+    Object.assign(this, { platform: true, load: 0, down: 0, oy: y + 10, layer: 0 });
+  }
+  update(w) {
+    this.t++;
+    const p = w.player;
+    if (this.down) {
+      this.down++;
+      this.y = this.oy + Math.round(Math.min(30, this.down) * 0.9);
+      if (this.down > 150 && !overlap({ x: this.x, y: this.oy - 6, w: this.w, h: 26 }, p)) { this.down = this.load = 0; this.y = this.oy; this.platform = true; w.fx('splash', midX(this), this.y); }
+      return;
+    }
+    const on = p.ground && p.bottom === this.y && p.x < this.x + this.w && p.x + p.w > this.x;
+    if (on || this.load) this.load++;
+    if (this.load === 30) sfx('warn');
+    if (this.load > 84) {
+      this.down = 1;
+      this.platform = false;
+      sfx('crash');
+      if (on) w.hurtPlayer(midX(this));
+      w.fx('splash', midX(this), this.y);
+    }
+  }
+  draw(g) {
+    if (this.down > 34 && this.down < 130) return;
+    const s = caimanSprite(this.load > 30 && this.t % 16 < 11 ? 1 : 0, 1);
+    g.drawImage(s, Math.round(this.x - 6 + (this.load > 30 && this.t % 4 < 2 ? 1 : 0)), Math.round(this.y - 8));
+  }
+  drawTop(g) {
+    if (this.load > 30 && !this.down) bang(this, g, this.y - 24);
+  }
+}
+
+// Търкаляща се бъчва. Ударена, се чупи, а при Дона се връща горе при него
+class Barrel extends Thing {
+  constructor(x, y, v, steel = false) {
+    super(x - 8, y - 16, 16, 16);
+    Object.assign(this, { v, steel, kind: 'barrel', t: 0 });
+  }
+  crack(w) {
+    this.gone = true;
+    w.puff(this.x + 8, this.y + 8, 14, ['#c98f4e', '#7a4c26', '#ffd23c'], { sp: 2, up: 1, g: 0.16, life: 30 });
+    if (Math.abs(this.x - w.player.x) < 190) sfx('crate');
+  }
+  onShot(w) {
+    if (this.back) return;
+    if (this.steel) { w.pop('ЖЕЛЯЗНА Е! ПРЕСКОЧИ Я!', this.x + 8, this.y - 10, '#bff1ff'); return; }
+    if (w.boss && w.boss.barrels) { this.back = true; sfx('boing'); w.pop('ОБРАТНО!', this.x + 8, this.y - 8, '#ffe36b'); } else this.crack(w);
+  }
+  update(w) {
+    this.t++;
+    if (this.back) {
+      const b = w.boss, tx = b.x + b.w / 2 - this.x - 8, ty = b.y + b.h / 2 - this.y - 8, d = Math.hypot(tx, ty) || 1;
+      this.x += (tx / d) * 5;
+      this.y += (ty / d) * 5;
+      if (overlap(this, b)) { this.crack(w); b.hitBy(w, 'back'); } else if (this.t > 600) this.gone = true;
+      return;
+    }
+    this.vy = Math.min(5, this.vy + 0.25);
+    if (moveY(w, this, this.vy) && this.vy > 0) { if (this.vy > 2.5) sfx('land'); this.vy = 0; }
+    if (moveX(w, this, this.v) || this.t > 620) return this.crack(w);
+    if (this.y > w.ph + 20) this.gone = true;
+    else if (overlap(this, w.player) && !w.player.star && w.hurtPlayer(this.x + 8)) this.crack(w);
+  }
+  draw(g) {
+    const s = this.steel ? ART.steelBarrel((this.t >> 2) % 4) : ART.barrel((((this.t >> 2) * Math.sign(this.v)) % 8 + 8) % 8);
+    g.drawImage(s, Math.round(this.x + 8 - s.width / 2), Math.round(this.y + 8 - s.height / 2));
+  }
+}
+class BarrelStack extends Thing {
+  constructor(x, y) {
+    super(x - 4, y - 4, 24, 20);
+    this.layer = 0;
+    this.t = (x / TILE) * 13;
+  }
+  update(w) {
+    this.t++;
+    const dx = this.x - w.player.x;
+    if (this.t % 190 === 150 && dx > -20 && dx < 330) sfx('grumble');
+    if (this.t % 190 === 0 && dx > -20 && dx < 330) w.ents.push(new Barrel(this.x - 2, this.y + 18, -1.55));
+  }
+  draw(g) {
+    const j = this.t % 190 > 150 && this.t % 4 < 2 ? 1 : 0;
+    for (const [a, b] of [[-3, 1], [13, 1], [5, -14]]) g.drawImage(ART.barrel(0), Math.round(this.x + a + j), Math.round(this.y + b));
+  }
+}
+
+// Манго на клон: пада, щом Стоян мине отдолу
+class MangoBranch extends Thing {
+  constructor(x, y) {
+    super(x, y, 16, 16);
+    Object.assign(this, { layer: 0, st: 999 });
+  }
+  update(w) {
+    this.t++;
+    this.st++;
+    const p = w.player;
+    if (this.st > 170 && Math.abs(p.cx - this.x - 8) < 40 && p.y > this.y && w.state === 'play') { this.st = 0; sfx('warn'); }
+    if (this.st === 28) { w.ents.push(new Proj(this.x + 8, this.y + 16, 0, 0.4, 'mango', 0.13)); sfx('pop'); }
+  }
+  draw(g, w) {
+    const j = this.st < 28 ? (this.t % 4 < 2 ? 1 : -1) : 0, x = this.x + j, y = this.y;
+    g.fillStyle = '#4a7c34';
+    for (let k = Math.max(0, Math.floor(w.cam.y) - 8); k < y; k += 4) g.fillRect(Math.round(this.x + 7 + Math.sin(k * 0.06) * 2), k, 2, 4);
+    for (const [a, b, c, k] of [[-9, -2, 18, '#2c7c3c'], [8, -4, 17, '#2c7c3c'], [-3, -7, 22, '#4cac4c'], [-6, 1, 12, '#3c943c'], [9, 2, 12, '#3c943c']]) { g.fillStyle = k; g.fillRect(x + a, y + b, c, 5); }
+    if (this.st < 28 || this.st > 130) g.drawImage(ART.mango(), x + 3, y + 5);
+  }
+}
+
+// Реплика на Стоян, когато мине оттук: веднъж на преиграване
+class Remark extends Thing {
+  constructor(x, y, text) {
+    super(x, y, 16, 16);
+    this.text = text;
+    this.k = 0;
+  }
+  update(w) {
+    if (this.k > 0) { if (--this.k === 0) this.gone = true; return; }
+    if (w.state === 'play' && Math.abs(w.player.cx - this.x - 8) < 12) { this.k = 190; w.run.taken.add(this.id); }
+  }
+  draw() {}
+  drawTop(g, w) {
+    if (!this.k || w.state !== 'play') return;
+    const half = textWidth(this.text) / 2 + 8;
+    speech(g, this.text, clamp(w.player.cx, w.cam.x + half, w.cam.x + VW - half), w.player.y - 8);
+  }
+}
+
+// Засада: екранът се затваря и хората на Дона идват на вълни. extras['@'] = {waves, title}
+class Ambush extends Thing {
+  constructor(x, y, o) {
+    super(-999, -999, 0, 0);
+    Object.assign(this, { mini: true, x0: x - TILE, x1: x - TILE + VW, state: 'sleep', st: 0, marks: [], open: true, waves: o.waves, title: o.title || 'ХОРАТА НА ДОНА', wave: 0, rest: 0 });
+    this.maxHp = o.waves.join('').length;
+    this.hp = this.maxHp;
+  }
+  get hud() { return this.state === 'fight'; }
+  get lockCam() { return this.state === 'fight'; }
+  crew(w) { return w.ents.filter((e) => e.crew && !e.out && !e.gone); }
+  hitBy(w) { const e = this.crew(w)[0]; if (e) e.knock(w, 1); return false; }
+  gate(w, ch) { for (let r = 2; r < 13; r++) { w.setTile(this.x0 / TILE, r, ch); w.setTile(this.x1 / TILE - 1, r, ch); } }
+  send(w) {
+    const list = this.waves[this.wave++];
+    [...list].forEach((ch, i) => {
+      const far = w.player.cx < this.x0 + 160 ? 1 : 0, side = i % 2 ? 1 - far : far, x = side ? this.x1 - 48 - i * 14 : this.x0 + 32 + i * 14, e = SPAWN[ch](w, Math.round(x), '6D'.includes(ch) ? 104 : 144);
+      e.id = `crew${this.wave}${i}`;
+      e.crew = e.awake = true;
+      e.alarm = 400;
+      e.st = -40 * i;
+      w.ents.push(e);
+      w.puff(e.x + 8, e.y + 10, 14, ['#fff', '#ffe36b'], { sp: 2 });
+    });
+    sfx('whiff');
+  }
+  update(w) {
+    this.st++;
+    if (w.state !== 'play') return;
+    if (this.state === 'sleep') {
+      if (w.player.x > this.x0 + 60 && w.player.x < this.x1 && w.player.ground) { this.state = 'fight'; this.st = 0; this.gate(w, 'm'); playMusic('boss3'); w.rumble(3); sfx('roar'); w.pop('ЗАСАДА!', w.player.cx, w.player.y - 16, '#ff7a4a'); }
+    } else if (this.state === 'fight') {
+      const n = this.crew(w).length;
+      this.hp = n + this.waves.slice(this.wave).join('').length;
+      if (n) this.rest = 0;
+      else if (++this.rest > 40) {
+        if (this.wave < this.waves.length) this.send(w);
+        else {
+          this.state = 'flee';
+          this.gate(w, '.');
+          w.run.taken.add(this.id);
+          w.pop('ПЪТЯТ Е ЧИСТ!', w.player.cx, w.player.y - 16, '#8dff9a');
+          sfx('life');
+          playMusic(w.def.music);
+        }
+      }
+    }
+  }
+  draw() {}
+  drawOver() {}
+}
+
+Object.assign(SPAWN, {
+  A: (w, x, y) => new Bandit(x, y),
+  Y: (w, x, y) => new Llama(x, y),
+  6: (w, x, y) => new Parrot(x, y),
+  7: (w, x, y) => new Kicker(x, y),
+  8: (w, x, y) => new Frog(x, y),
+  9: (w, x, y) => new Caiman(x, y),
+  0: (w, x, y) => new BarrelStack(x, y),
+  $: (w, x, y) => new MangoBranch(x, y),
+  '!': (w, x, y, text) => new Remark(x, y, text),
+  '@': (w, x, y, o) => new Ambush(x, y, o),
+});
+
+// ---- src/game/boss3.js
+// Дон Мустачо в хасиендата: шапка, бъчви, банда и златен климатик. Четири рунда с контролни точки.
+
+
+
+
+
+
+
+
+
+const PATIO = 13 * TILE, BALCONY = 9 * TILE, DON_HP = [4, 4, 3, 5];
+const DON_NAMES = ['С ШАПКАТА', 'С БЪЧВИТЕ', 'С БАНДАТА', 'СЪС ЗЛАТНИЯ КЛИМАТИК'];
+const DON_SAYS = ['ТИ СИ ОНЗИ БЕЗ РИЗАТА!', 'КАФЕ ЗА ГОСТЕНИНА! С БЪЧВАТА!', 'МОМЧЕТА! ИЗПРАТЕТЕ ГОСПОДИНА!', 'НИКОЙ НЕ ПИПА ЗЛАТНИЯ КЛИМАТИК!'];
+const GANG = ['AA', 'A7', '6A'];
+const DON_SORE = ['МУСТАКЪТ МИ!', 'КОСТЮМЪТ Е НОВ!', 'АЙ, АЙ, АЙ!'];
+
+class Don {
+  constructor(w, phase) {
+    Object.assign(this, { t: 0, dir: -1, flash: 0, n: 0, marks: [], sayT: 0, w: 24, h: 44 });
+    this.begin(w, phase, true);
+  }
+  get title() { return `ДОН МУСТАЧО ${this.phase + 1}/4: ${DON_NAMES[this.phase]}`; }
+  get hud() { return this.state !== 'end'; }
+  get maxHp() { return DON_HP[this.phase]; }
+  get mid() { return this.x + this.w / 2; }
+  get open() { return this.state === 'tired'; }
+  get barrels() { return this.phase === 1; }
+  get floor() { return PATIO - this.h; }
+  set(s) { this.state = s; this.st = 0; }
+  begin(w, phase) {
+    this.phase = phase;
+    this.hp = DON_HP[phase];
+    this.set('intro');
+    this.say = DON_SAYS[phase];
+    this.n = this.t = 0;
+    this.dir = -1;
+    this.hat = null;
+    this.h = phase === 3 ? 56 : 44;
+    this.x = w.pw - (phase === 0 ? 70 : 44);
+    this.y = phase === 0 ? this.floor : phase === 3 ? PATIO - 108 : BALCONY - 44;
+  }
+  tell(w, text) {
+    if (this.t - (this.tip || -99) < 80) return;
+    this.tip = this.t;
+    w.pop(text, clamp(this.mid, 90, w.pw - 90), Math.max(w.cam.y + 60, this.y - 12), '#bff1ff');
+  }
+  daze(w, wait, text) {
+    this.set('tired');
+    this.wait = wait;
+    this.marks = [];
+    w.pop(text, clamp(this.mid, 80, w.pw - 80), this.y - 12, '#ffe36b');
+    w.rumble(5);
+    sfx('crash');
+  }
+  // Ударената шапка се връща право в мустака
+  catchBack(w) { if (this.phase === 0 && this.state === 'bare') this.daze(w, 160, 'ШАПКА В МУСТАКА! УДРЯЙ!'); }
+  caught() { if (this.state === 'bare') this.set('idle'); }
+  // Връща true, ако ударът е погълнат
+  hitBy(w, how) {
+    const s = this.state, beam = how === 'cold' || how === 'hot';
+    if (['intro', 'trans', 'end'].includes(s) || this.flash > 0) return beam;
+    if (how === 'back' && this.phase === 3) {
+      if (s !== 'tired') this.daze(w, 170, 'ПАДНА! УДРЯЙ ГО!');
+      return true;
+    }
+    const ok = this.phase === 1 ? how === 'back' : this.open && !beam;
+    if (!ok) { this.tell(w, beam && this.open ? 'СЕГА С ЮМРУЦИ!' : ['УДАРИ ШАПКАТА, КОГАТО ЛЕТИ!', 'ВЪРНИ МУ ДЪРВЕНИТЕ БЪЧВИ!', 'ПЪРВО БАНДАТА!', 'ВЪРНИ МУ ЗЛАТНИТЕ ТОПКИ!'][this.phase]); return true; }
+    this.hp--;
+    this.flash = 36;
+    w.stop = 6;
+    w.rumble(6);
+    sfx('punch');
+    w.puff(this.mid, this.y + 14, 20, ['#fff', '#ffd23c', '#f8ecc8'], { sp: 3, life: 28 });
+    this.say = DON_SORE[this.hp % 3];
+    this.sayT = 70;
+    if (this.hp <= 0) {
+      this.marks = [];
+      for (const e of w.ents) { if (e instanceof Proj || e instanceof Hat || e instanceof Barrel) e.gone = true; if (e.foe && !e.out) e.knock(w, 1); }
+      this.set('trans');
+      sfx('roar');
+    } else if (this.phase === 0) this.hop(this.mid > w.pw / 2 ? 46 : w.pw - 70, this.floor);
+    else if (this.phase === 1) { if (this.hp === 2) this.call(w, 'A'); }
+    else if (this.phase === 2) this.hop(w.pw - 44, BALCONY - 44);
+    else this.set('rise');
+    return true;
+  }
+  hop(x, y) {
+    this.set('hop');
+    Object.assign(this, { fx: this.x, fy: this.y, tx: x, ty: y });
+    sfx('jump');
+  }
+  fly() {
+    const k = Math.min(1, this.st / 48);
+    this.x = this.fx + (this.tx - this.fx) * k;
+    this.y = this.fy + (this.ty - this.fy) * k - Math.sin(k * Math.PI) * 64;
+    return k >= 1;
+  }
+  slam(w) {
+    w.rumble(7);
+    sfx('crash');
+    for (const q of [-1, 1]) w.ents.push(new Proj(this.mid + q * 18, PATIO - 4, q * 2.1, 0, 'wave', 0));
+  }
+  call(w, list) {
+    [...list].forEach((ch, i) => {
+      const left = (w.player.cx > w.pw / 2) !== (i % 2 === 1), x = left ? 14 + i * 12 : w.pw - 34 - i * 12, e = SPAWN[ch](w, x, ch === '6' ? 88 : PATIO - TILE);
+      Object.assign(e, { id: `gang${this.t}${i}`, crew: true, awake: true, alarm: 300, st: -40 * i });
+      w.ents.push(e);
+      w.puff(e.x + 8, e.y + 10, 14, ['#fff', '#ffe36b'], { sp: 2 });
+    });
+    sfx('whiff');
+  }
+
+  update(w) {
+    this.t++;
+    this.st++;
+    if (this.flash > 0) this.flash--;
+    if (this.sayT > 0) this.sayT--;
+    const p = w.player, dx = p.cx - this.mid;
+    if (w.state !== 'play') {
+      if (this.state === 'end') { this.vy = (this.vy || 0) + 0.2; this.y = Math.min(PATIO - 44, this.y + this.vy); }
+      return;
+    }
+    if (this.state === 'intro') { if (this.st > 110) this.set('idle'); return; }
+    if (this.state === 'trans') {
+      if (this.st % 9 === 0) w.puff(this.x + Math.random() * this.w, this.y + Math.random() * this.h, 9, ['#fff', '#ffd23c', '#d8302c'], { sp: 2 }), sfx('crate');
+      if (this.st > 100) {
+        if (this.phase < 3) {
+          w.run.phase = this.phase + 1;
+          w.run.check = { id: 'boss', x: 40, y: PATIO - 28 };
+          p.hp = Math.max(3, p.hp);
+          w.pop('КОНТРОЛНА ТОЧКА', p.cx, p.y - 14, '#bff1ff');
+          sfx('check');
+          this.begin(w, this.phase + 1);
+        } else {
+          this.set('end');
+          w.win();
+        }
+      }
+      return;
+    }
+    [this.hatter, this.brewer, this.boss, this.golden][this.phase].call(this, w, p, dx);
+    if (this.open && !this.flash && p.vy > 0 && overlap(this, p) && p.prevB <= this.y + 14) {
+      this.hitBy(w, 'stomp');
+      p.y = this.y - p.h;
+      p.spring(5.2);
+    }
+  }
+
+  // Рунд 1: шапка бумеранг и засилка с корема
+  hatter(w, p, dx) {
+    const s = this.state, fast = (4 - this.hp) * 6;
+    if (s === 'idle') {
+      this.dir = Math.sign(dx) || 1;
+      if (this.st > 40 - fast) { this.set(this.n++ % 3 === 2 ? 'aimCharge' : 'aimHat'); sfx('warn'); }
+    } else if (s === 'aimHat') {
+      this.dir = Math.sign(dx) || 1;
+      if (this.st > 44 - fast) {
+        this.hat = new Hat(this, this.mid + this.dir * 20, PATIO - 18, this.dir, 170, 2.9 + fast * 0.02);
+        w.ents.push(this.hat);
+        this.set('bare');
+        sfx('whiff');
+      }
+    } else if (s === 'bare') {
+      if (!this.hat || this.hat.gone || this.hat.hit) this.set('idle');
+    } else if (s === 'aimCharge') {
+      if (this.st < 20) this.dir = Math.sign(dx) || 1;
+      if (this.st > 56) { this.set('charge'); sfx('roar'); }
+    } else if (s === 'charge') {
+      this.x += this.dir * (3.1 + fast * 0.03);
+      if (this.st % 4 === 0) w.fx('dust', this.mid - this.dir * 12, PATIO);
+      if (overlap({ x: this.x + 4, y: this.y + 8, w: 16, h: 36 }, p)) w.hurtPlayer(this.mid);
+      if (this.x < 6 || this.x > w.pw - 30) { this.x = clamp(this.x, 6, w.pw - 30); this.daze(w, 110, 'БАМ! В СТЕНАТА!'); }
+    } else if (s === 'hop') { if (this.fly()) { w.fx('land', this.mid, PATIO); this.set('idle'); } }
+    else if (s === 'tired' && this.st > this.wait) this.set('idle');
+  }
+
+  // Рунд 2: от балкона търкаля бъчви. Дървените се връщат, железните се прескачат
+  brewer(w) {
+    const s = this.state, fast = (4 - this.hp) * 6;
+    if (s === 'idle') {
+      this.dir = -1;
+      if (this.st > 62 - fast) { this.steel = this.n++ % 3 === 1; this.set('aimRoll'); sfx('grumble'); }
+    } else if (s === 'aimRoll') {
+      if (this.st > 34) {
+        w.ents.push(new Barrel(this.mid - 22, BALCONY, -1.7 - fast * 0.02, this.steel));
+        sfx('whiff');
+        this.set('idle');
+      }
+    }
+  }
+
+  // Рунд 3: бандата първо, после Донът скача лично
+  boss(w, p, dx) {
+    const s = this.state, crew = w.ents.some((e) => e.crew && !e.out && !e.gone);
+    if (s === 'idle') { if (this.st > 40) { this.call(w, GANG[3 - this.hp]); this.set('watch'); } }
+    else if (s === 'watch') {
+      this.dir = -1;
+      if (!crew && this.st > 60) { this.set('aimLeap'); this.say = 'ВСИЧКО САМ ЛИ ДА ПРАВЯ?!'; this.sayT = 80; sfx('warn'); }
+    } else if (s === 'aimLeap') {
+      this.dir = Math.sign(dx) || 1;
+      if (this.st < 30) this.marks = [clamp(p.cx, 24, w.pw - 24)];
+      if (this.st > 52) this.hop(this.marks[0] - 12, this.floor);
+    } else if (s === 'hop') {
+      if (this.marks.length && this.st > 26 && overlap({ x: this.x + 2, y: this.y + 8, w: 20, h: 36 }, p)) w.hurtPlayer(this.mid);
+      if (this.fly()) {
+        if (this.marks.length) { this.slam(w); this.daze(w, 130, 'ЗАДЪХА СЕ! УДРЯЙ!'); } else this.set('idle');
+      }
+    } else if (s === 'tired' && this.st > this.wait) this.set('aimLeap');
+  }
+
+  // Рунд 4: лети върху златния климатик, мята топки и се забива отгоре
+  golden(w, p, dx) {
+    const s = this.state, fast = (5 - this.hp) * 4;
+    if (s === 'idle' || s === 'aimBalls' || s === 'aimBills') {
+      this.x = approach(this.x, clamp(w.pw / 2 - 12 + Math.sin(this.t * 0.016) * 112, 8, w.pw - 32), 1.8);
+      this.y = approach(this.y, PATIO - 108 + Math.sin(this.t * 0.05) * 8, 2);
+      this.dir = Math.sign(dx) || 1;
+    }
+    if (s === 'idle') { if (this.st > 56 - fast) { this.set(['aimBalls', 'aimBills', 'aimBalls', 'aimDrop'][this.n++ % 4]); sfx('warn'); if (this.state === 'aimBills') this.marks = [p.cx - 64, p.cx, p.cx + 64].filter((x) => x > 10 && x < w.pw - 10); } }
+    else if (s === 'aimBalls') {
+      if (this.st === 34 || this.st === 62 - fast) {
+        const sy = this.y + 52, tx = p.cx - this.mid, ty = p.y + 14 - sy, d = Math.hypot(tx, ty) || 1, v = 2 + fast * 0.02;
+        w.ents.push(new Proj(this.mid, sy, (tx / d) * v, (ty / d) * v, 'goldBall', 0));
+        sfx('cold');
+      }
+      if (this.st > 84) this.set('idle');
+    } else if (s === 'aimBills') {
+      if (this.st === 50) { for (const x of this.marks) w.ents.push(new Proj(x, w.cam.y - 4, 0, 2, 'goldUnit', 0.12)); this.marks = []; sfx('whiff'); }
+      if (this.st > 90) this.set('idle');
+    } else if (s === 'aimDrop') {
+      if (this.st < 40) this.marks = [clamp(p.cx, 24, w.pw - 24)];
+      this.x = approach(this.x, this.marks[0] - 12, 4.5);
+      if (this.st > 64) { this.vy = 1; this.set('drop'); }
+    } else if (s === 'drop') {
+      this.vy += 0.35;
+      this.y += this.vy;
+      if (overlap({ x: this.x - 2, y: this.y + 10, w: 28, h: 46 }, p)) w.hurtPlayer(this.mid);
+      if (this.y >= this.floor) { this.y = this.floor; this.slam(w); this.daze(w, 80, 'ЗАСЕДНА! УДРЯЙ!'); }
+    } else if (s === 'tired') {
+      this.vy = Math.min(5, (this.vy || 0) + 0.3);
+      this.y = Math.min(this.floor, this.y + this.vy);
+      if (this.st > this.wait) this.set('rise');
+    } else if (s === 'rise') { this.vy = 0; this.y -= 2.4; if (this.y < PATIO - 104) this.set('idle'); }
+  }
+
+  draw(g, w) {
+    const s = this.state, x = Math.round(this.x), y = Math.round(this.y), mid = Math.round(this.mid), foot = y + this.h;
+    const warn = (a, b) => { if (this.t % 10 < 6) { g.fillStyle = '#ff4a5c'; g.fillRect(Math.round(a), PATIO - 3, Math.round(b - a), 3); } };
+    for (const m of this.marks) if (s !== 'hop' || this.st < 40) { warn(m - 14, m + 14); drawText(g, '!', m - 2, PATIO - 17, { color: '#ff4a3c', outline: '#fff' }); }
+    if (s === 'aimCharge') warn(this.dir > 0 ? mid : 0, this.dir > 0 ? w.pw : mid);
+    if (this.phase === 1 && s !== 'end') for (const [a, b] of [[16, 0], [6, -17]]) g.drawImage(ART.barrel(0), w.pw - 32 + a, BALCONY - 21 + b);
+    if (this.flash % 6 < 3) {
+      const gold = this.phase === 3, on = gold && s !== 'end', over = s === 'trans' || s === 'tired';
+      if (on) {
+        g.drawImage(ART.goldAc(this.t % 60 > 40), mid - 16, foot - 15);
+        if (!over) for (let i = 0; i < 4; i++) { g.fillStyle = '#fff0a0'; g.fillRect(mid - 12 + i * 8, foot + ((this.t * 2 + i * 5) % 12), 2, 3); }
+      }
+      const f = s === 'end' ? 5 : over ? 3 : s === 'bare' ? 4 : s === 'watch' || s === 'intro' ? 6 : s === 'aimHat' || s === 'aimRoll' || s === 'aimBalls' || s === 'aimBills' ? 2 : s === 'charge' ? (this.t >> 2) % 2 : s === 'aimLeap' || s === 'hop' ? 1 : 0;
+      g.drawImage(donSprite(f, this.dir, gold && !over && s !== 'end'), mid - 32 + (s.startsWith('aim') && this.t % 4 < 2 ? 1 : 0), foot - 54 - (on ? 12 : 0));
+      if (s === 'aimRoll') g.drawImage(this.steel ? ART.steelBarrel(0) : ART.barrel(0), mid - 34, foot - 21);
+      if (over) for (let i = 0; i < 3; i++) g.drawImage(ART.star(), Math.round(mid - 4 + Math.cos(this.t * 0.2 + i * 2.1) * 18), Math.round(foot - 60 - (on ? 12 : 0) + Math.sin(this.t * 0.2 + i * 2.1) * 3));
+    }
+    if (s.startsWith('aim')) drawText(g, '!', mid + 20, Math.max(w.cam.y + 34, y - 6), { color: '#ff4a3c', outline: '#fff', scale: 2 });
+    if (s === 'intro' || this.sayT > 0) speech(g, this.say, clamp(mid, 108, VW - 108), Math.max(w.cam.y + 46, y - 16));
+  }
+  drawOver() {}
+}
+SPAWN.don = (w, phase) => new Don(w, phase);
+
 // ---- src/art/tiles.js
 // Плочки 16x16. Видът зависи от откритите страни и от позицията.
 
@@ -6762,8 +7715,156 @@ function drawSauce(g, w, cx, cy) {
   }
 }
 
+// ---- src/art/scenery3.js
+// Фонове и плочки за третия свят: Колумбия от летището до хасиендата.
+
+
+
+
+Object.assign(SKINS, {
+  aero: { g: ['#7c8898', '#909cac', '#687484', '#3c4454', '#d8e0ea', '#ffffff', '#a8b4c4', '#909cac'], poolTile: true, cap: ['#ffd23c', '#fff0a0', '#a87c18'], hues: [['#c4d0dc', '#a4b4c4', '#e4ecf4', '#6c7c90'], ['#88a8c8', '#6c8cac', '#acc8e0', '#446080']] },
+  bogota: { g: ['#8a7468', '#a08a7c', '#705c52', '#463830', '#bca898', '#dccaba', '#948072', '#a89488'], win: true, cap: ['#b8502c', '#f0885a', '#78301a'], hues: [['#3c9cc0', '#2c80a4', '#74c4dc', '#1c5874'], ['#e8b030', '#cc9420', '#ffd870', '#8c6410'], ['#d85c74', '#b8445c', '#f48ca0', '#7c2838'], ['#5cac70', '#449058', '#8cd09c', '#2c6440']] },
+  plaza: { g: ['#9c6c4c', '#b48460', '#80543a', '#503222', '#e0b888', '#fadcb0', '#b48c60', '#c09c7c'], win: true, cap: ['#2f8a5c', '#6cc894', '#1c5838'], hues: [['#f0c878', '#d8ac5c', '#ffe4a8', '#94703c'], ['#e88858', '#cc6c40', '#ffb08c', '#8c4424']] },
+  avenida: { g: ['#50505c', '#62626e', '#404049', '#26262e', '#686874', '#92929e', '#4c4c58', '#7c7c88'], hazardTop: true, brick: true, cap: ['#c8302c', '#ff7a6a', '#7a1814'], hues: [['#b86c50', '#9c543c', '#d48c70', '#6c3424'], ['#8c5444', '#744234', '#a87060', '#482418']] },
+  hotel: { g: ['#c89c7c', '#dcb494', '#ac8064', '#6c4c38', '#fff0dc', '#ffffff', '#e0c0a0', '#dcb494'], poolTile: true, win: true, cap: ['#e86a8c', '#ffaac0', '#983450'], hues: [['#ffd0b0', '#f0b490', '#fff0dc', '#b07c5c'], ['#a8dcd0', '#88c0b4', '#d0f4ec', '#548c80']] },
+  andes: { grass: true, g: ['#6c6058', '#80746c', '#564c46', '#362e2a', '#6c9c58', '#a4cc84', '#487440', '#94908c'], win: true, cap: ['#f0ece4', '#ffffff', '#a8a49c'], hues: [['#e8e0d4', '#ccc4b8', '#fffaf0', '#8c8478'], ['#98a4a8', '#7c888c', '#bcc4c8', '#545c60']] },
+  coffee: { grass: true, g: ['#7c3c24', '#985034', '#602c18', '#3c180c', '#4c9c3c', '#8cd468', '#306c28', '#a87058'], brick: true, cap: ['#d8a048', '#f8d080', '#8c6020'], hues: [['#c88c54', '#a87040', '#e4b080', '#704420'], ['#f0e0c0', '#d4c0a0', '#fff8e4', '#988060']] },
+  jungle: { grass: true, g: ['#54402c', '#6c543a', '#40301f', '#241a10', '#2c8444', '#64c06c', '#18542c', '#6c7c5c'], brick: true, cap: ['#5c8c4c', '#94c47c', '#30542c'], hues: [['#8c8c74', '#707058', '#acac94', '#484834'], ['#74886c', '#5c7054', '#98ac8c', '#38482f']] },
+  mine: { g: ['#4c4450', '#605864', '#3a343e', '#201c24', '#7c6c5c', '#a89480', '#564a40', '#34a070'], brick: true, cap: ['#8c6440', '#bc9068', '#4c3420'], hues: [['#6c5c54', '#584a44', '#887870', '#302824'], ['#4c6860', '#3c544e', '#688880', '#20342e']] },
+  hacienda: { grass: true, g: ['#a4643c', '#bc7c50', '#884e2c', '#542c18', '#7cac3c', '#bce074', '#548028', '#c0a080'], win: true, cap: ['#c0482c', '#f48460', '#742414'], hues: [['#fff4e0', '#e4d4bc', '#ffffff', '#b09c80'], ['#f8d490', '#e0b870', '#fff0c4', '#a0804c']] },
+});
+Object.assign(PITS, { aero: '#5c6878', bogota: '#5c4a40', plaza: '#6c4830', avenida: '#3a3a44', hotel: '#a07858', andes: '#544a44', coffee: '#582a18', jungle: '#382a1c', mine: '#2c2630', hacienda: '#744428' });
+Object.assign(BACKS, { aero: ['#64748c', '#54647c', '#788ca4'], bogota: ['#6c5044', '#5c4238', '#806054'], plaza: ['#8c5c40', '#7c4c34', '#a07050'], avenida: ['#403c48', '#34303c', '#504c5a'], hotel: ['#c49078', '#b48068', '#d8a88c'], andes: ['#6c6864', '#5c5854', '#807c78'], coffee: ['#6c4028', '#5a321e', '#805038'], jungle: ['#2c4430', '#223626', '#3a563e'], mine: ['#2c2630', '#221c26', '#3a323e'], hacienda: ['#b08464', '#9c7254', '#c49a78'] });
+Object.assign(BOUNCE, { coffee: ['#8c3c24', '#d8785c', '#5a2010'], jungle: ['#e8484c', '#ffc8b8', '#94242c'], hotel: ['#4bb4e8', '#c8f2ff', '#1c6c9c'] });
+
+function aeroBack() {
+  const [c, px] = painter(256);
+  px(0, 0, LAYER_W, 256, '#b8ccdc');
+  for (let i = 0; i < 4; i++) {
+    const x = i * 128;
+    px(x + 6, 24, 116, 96, '#6c8098'); px(x + 9, 27, 110, 90, '#8cc4e8'); px(x + 9, 84, 110, 33, '#8c98a4'); px(x + 9, 74, 110, 10, '#7ca880');
+    for (let k = 1; k < 4; k++) px(x + 9 + k * 27, 27, 2, 90, '#6c8098');
+    if (i % 2) { px(x + 24, 78, 70, 11, '#f4f8fc'); px(x + 24, 84, 70, 2, '#ffd23c'); px(x + 24, 86, 70, 1, '#2f5ad8'); for (let k = 0; k < 12; k++) px(x + 22 + k, 62 + k * 1.4, 10 - k * 0.5, 2, '#d8302c'); for (let k = 0; k < 8; k++) px(x + 38 + k * 6, 80, 3, 3, '#4a6c94'); }
+    px(x + 24, 138, 80, 40, '#1c2430'); for (let r = 0; r < 4; r++) { px(x + 28, 143 + r * 9, 34, 4, '#ffc62e'); px(x + 70, 143 + r * 9, 12, 4, '#ffc62e'); px(x + 88, 143 + r * 9, 12, 4, r === i ? '#ff5a4a' : '#5adc8c'); }
+    px(x, 196, 128, 4, '#8ca4b8'); px(x + 60, 200, 6, 56, '#a0b4c8');
+  }
+  return c;
+}
+// Планината над града, с бялата църква на върха
+function cityMountains() {
+  const [c, px] = painter(110);
+  for (let x = 0; x < LAYER_W; x++) { const t = (x / LAYER_W) * Math.PI * 2, h = 62 + Math.sin(t + 1) * 20 + Math.sin(t * 3) * 9 + Math.sin(t * 7) * 3; px(x, 110 - h, 1, h, '#5c8c6c'); px(x, 110 - h, 1, 2, '#88b48c'); for (let k = 0; k < 6; k++) if (hash2(x, k) > 0.7) px(x, 110 - h + 6 + k * 8, 2, 2, '#4c785c'); }
+  px(18, 14, 16, 14, '#f8f4ec'); px(22, 4, 7, 10, '#f8f4ec'); px(24, 0, 3, 5, '#d8d0c4'); px(24, 18, 4, 10, '#8c7c74');
+  return c;
+}
+function andeanTown(seed, tall) {
+  return () => {
+    const [c, px] = painter(120);
+    const cols = [['#d8887c', '#b86c64'], ['#e0bc6c', '#c09c50'], ['#7cb0c4', '#6090a4'], ['#98bc88', '#7c9c70'], ['#e0d4c4', '#c0b4a4']];
+    let x = 0, n = 0;
+    while (x < LAYER_W) {
+      const w = Math.min(LAYER_W - x, 40 + Math.floor(hash2(n, seed) * 26)), h = (tall ? 58 : 44) + Math.floor(hash2(n, seed + 1) * 24), y = 120 - h, [a, b] = cols[Math.floor(hash2(n, seed + 2) * 5)];
+      px(x, y, w, h, a); px(x + w - 3, y, 3, h, b);
+      px(x - 2, y - 5, w + 3, 6, '#b8603c'); for (let k = x - 2; k < x + w; k += 4) px(k, y - 5, 2, 5, '#d8845c');
+      for (let k = x + 6; k < x + w - 9; k += 15) { px(k, y + 10, 8, 13, '#6c4030'); px(k + 1, y + 11, 6, 11, '#4a6478'); px(k - 2, y + 20, 12, 1, '#4a3024'); px(k - 2, y + 24, 12, 2, '#7c5038'); for (let s = 0; s < 12; s += 2) px(k - 2 + s, y + 20, 1, 5, '#4a3024'); if (hash2(k, n) > 0.5) { px(k - 1, y + 18, 3, 3, '#e84a5c'); px(k + 4, y + 18, 3, 3, '#ffd23c'); } }
+      px(x + w / 2 - 5, 96, 10, 24, '#5c3c2c');
+      x += w; n++;
+    }
+    return c;
+  };
+}
+function fruitStalls() {
+  const [c, px] = painter(110);
+  for (let i = 0; i < 8; i++) {
+    const x = i * 64, q = [['#2f9a5c', '#f8f0d8'], ['#e8a020', '#fff4d0'], ['#d8405c', '#ffe4dc'], ['#2f7ac0', '#e8f4fc']][i % 4], y = 32 + (i % 2) * 5;
+    px(x + 4, y, 3, 78, '#8a5c3c'); px(x + 54, y, 3, 78, '#8a5c3c');
+    for (let s = 0; s < 8; s++) { px(x + s * 7.5, y - 8, 7, 12, q[s % 2]); px(x + 1 + s * 7.5, y + 4, 5, 2, q[s % 2]); }
+    px(x + 2, y + 36, 58, 30, '#a87044'); px(x + 2, y + 36, 58, 3, '#c89060');
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 9 - r; k++) px(x + 5 + r * 3 + k * 6, y + 31 - r * 5, 5, 5, [['#ff9a3c', '#ffc86c'], ['#ffe04a', '#fff4a0'], ['#e8402c', '#ff8a7a'], ['#8cc84a', '#c8f08c']][(i + r) % 4][k % 2]);
+    for (let k = 0; k < 4; k++) px(x + 12 + k * 11, y + 6, 4, 8, '#ffe04a');
+  }
+  return c;
+}
+function avenidaNear() {
+  const [c, px] = painter(130);
+  for (let i = 0; i < 5; i++) { const x = i * 102 + 4, h = 80 + (i * 37) % 40, y = 130 - h; px(x, y, 74, h, i % 2 ? '#b8705c' : '#a05c4c'); px(x, y, 74, 3, '#d89480'); for (let j = y + 10; j < 124; j += 13) for (let k = 0; k < 5; k++) px(x + 6 + k * 13, j, 9, 7, hash2(j, k + i) > 0.7 ? '#ffe4a0' : '#6c8498'); px(x + 86, 40, 3, 90, '#5c5c68'); px(x + 78, 38, 16, 3, '#5c5c68'); }
+  // Автобусна спирка
+  for (const x of [190, 440]) { px(x, 88, 60, 5, '#c8302c'); px(x + 4, 93, 3, 37, '#8a93a8'); px(x + 52, 93, 3, 37, '#8a93a8'); px(x + 9, 98, 41, 24, '#a8c8d8'); }
+  return c;
+}
+const palmTree = (px, x, y, h, leaf, hi) => {
+  for (let i = 0; i < h; i++) px(x + Math.sin(i * 0.05) * 3, y + i, 3, 1, i % 5 ? '#a07c54' : '#7c5c3c');
+  for (let k = 0; k < 7; k++) { const a = Math.PI + (k / 6) * Math.PI; for (let r = 0; r < 19; r++) px(x + 1 + Math.cos(a) * r, y + Math.sin(a) * r * 0.55 + r * r * 0.035, 3, 2, r % 4 ? leaf : hi); }
+};
+function hotelNear() {
+  const [c, px] = painter(130);
+  for (let i = 0; i < 2; i++) {
+    const x = 20 + i * 256;
+    px(x, 14, 130, 116, '#f8c8a8'); px(x - 4, 10, 138, 6, '#e86a8c');
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { px(x + 8 + k * 31, 24 + r * 27, 20, 18, '#7cb4c8'); px(x + 8 + k * 31, 24 + r * 27, 20, 3, '#fff4e4'); px(x + 5 + k * 31, 38 + r * 27, 26, 7, '#ffffff'); for (let s = 0; s < 26; s += 3) px(x + 5 + k * 31 + s, 39 + r * 27, 1, 5, '#d0a088'); }
+    palmTree(px, x + 168, 46, 84, '#3c9450', '#6cc474'); palmTree(px, x + 214, 60, 70, '#348848', '#60b868');
+  }
+  return c;
+}
+function cablePeaks() {
+  const [c, px] = painter(130);
+  for (let x = 0; x < LAYER_W; x++) { const t = (x / LAYER_W) * Math.PI * 2, h = 70 + Math.abs(Math.sin(t * 2)) * 44 + Math.sin(t * 9) * 4, y = 130 - h; px(x, y, 1, h, '#5c7480'); px(x, y, 1, 10 + hash2(x, 1) * 7 * (h > 98 ? 1 : 0), h > 98 ? '#f4f8fc' : '#7c949c'); }
+  for (let x = 0; x < LAYER_W; x += 128) px(x + 60, 70, 3, 60, '#3c4850');
+  for (let x = 0; x < LAYER_W; x++) px(x, 72 + Math.sin(((x % 128) / 128) * Math.PI + Math.PI) * -7, 1, 1, '#2c343c');
+  return c;
+}
+const cloudBand = () => { const [c, px] = painter(70); for (let i = 0; i < 16; i++) { const x = hash2(i, 61) * LAYER_W, y = 16 + hash2(i, 62) * 34, r = 14 + hash2(i, 63) * 18; for (let k = 0; k < 9; k++) { const w = r * (1.6 - Math.abs(k - 5) * 0.2); px(Math.max(0, x - w), y + k, Math.min(LAYER_W - Math.max(0, x - w), w * 2), 1, k < 3 ? '#ffffff' : '#dce8f0'); } } return c; };
+function coffeeRows(px, h) {
+  for (let r = 0; r < 5; r++) for (let x = (r % 2) * 9; x < LAYER_W; x += 18) { const y = h - 42 + r * 9; px(x, y, 12, 6, '#2c6c34'); px(x + 2, y - 2, 8, 3, '#4c9448'); if (hash2(x, r) > 0.4) px(x + 3 + (r % 3) * 2, y + 1, 2, 2, '#e8302c'); }
+  for (const x of [70, 330]) { px(x, h - 84, 46, 28, '#fff4dc'); px(x - 4, h - 92, 54, 9, '#c0502c'); px(x + 8, h - 74, 9, 18, '#2f8a5c'); px(x + 26, h - 74, 10, 9, '#2f8a5c'); }
+}
+function jungleWall(seed, a, b, d) {
+  return () => {
+    const [c, px] = painter(190);
+    for (let i = 0; i < 13; i++) { const x = i * 40 + hash2(i, seed) * 16, w = 7 + hash2(i, seed + 1) * 8; px(x, 0, w, 190, d); px(x + 1, 0, 2, 190, a); }
+    for (let i = 0; i < 90; i++) { const x = hash2(i, seed + 3) * (LAYER_W - 30), y = i < 48 ? hash2(i, seed + 4) * 44 : 140 + hash2(i, seed + 4) * 34, r = 9 + hash2(i, seed + 5) * 12; for (let k = -5; k < 6; k++) { const w = r * (1 - Math.abs(k) / 7); px(Math.max(0, x + 14 - w), y + k, w * 2, 1, k < -1 ? b : a); } }
+    for (let i = 0; i < 14; i++) { const x = 10 + i * 36, n = 40 + hash2(i, seed + 7) * 60; for (let k = 0; k < n; k++) px(x + Math.sin(k * 0.12 + i) * 3, 30 + k, 1, 1, b); }
+    return c;
+  };
+}
+function mineBack() {
+  const [c, px] = painter(256);
+  px(0, 0, LAYER_W, 256, '#28222c');
+  for (let i = 0; i < 260; i++) px(hash2(i, 71) * (LAYER_W - 12), hash2(i, 72) * 252, 4 + hash2(i, 73) * 9, 3, i % 2 ? '#322a36' : '#201a24');
+  for (let i = 0; i < 4; i++) { const x = i * 128 + 8; px(x, 0, 9, 256, '#5c4028'); px(x + 2, 0, 2, 256, '#7c5838'); px(x, 40, 128, 9, '#5c4028'); px(x, 40, 128, 2, '#7c5838'); px(x, 168, 128, 9, '#5c4028'); px(x + 60, 49, 1, 12, '#8a93a8'); px(x + 56, 61, 9, 9, '#ffe08a'); px(x + 58, 63, 5, 5, '#ffffff'); }
+  for (let i = 0; i < 26; i++) { const x = hash2(i, 81) * 500, y = hash2(i, 82) * 240; px(x, y, 5, 8, '#1c8c5c'); px(x + 1, y - 2, 3, 3, '#5ce0a0'); px(x + 1, y + 1, 1, 4, '#a8ffd4'); }
+  return c;
+}
+function haciendaNear() {
+  const [c, px] = painter(130);
+  for (let i = 0; i < 2; i++) {
+    const x = 26 + i * 256;
+    px(x, 46, 170, 84, '#fff4e0'); px(x - 6, 36, 182, 12, '#c0482c'); for (let k = x - 6; k < x + 176; k += 5) px(k, 36, 3, 11, '#e4704c');
+    for (let k = 0; k < 5; k++) { const a = x + 8 + k * 33; px(a, 66, 24, 64, '#8c5c40'); for (let q = 0; q < 12; q++) px(a + 12 - q, 54 + q, q * 2, 1, '#8c5c40'); px(a + 5, 82, 14, 48, '#5c3424'); }
+    px(x + 62, 8, 40, 30, '#fff4e0'); px(x + 58, 4, 48, 6, '#c0482c'); px(x + 74, 14, 16, 18, '#ffd23c'); px(x + 77, 17, 10, 4, '#c08a18');
+    palmTree(px, x + 200, 40, 90, '#4c9c3c', '#84cc60');
+  }
+  return c;
+}
+Object.assign(THEMES, {
+  aero: { sky: skyOf('#b8ccdc', '#b8ccdc'), ground: '#8ca4b8', layers: [{ make: aeroBack, fx: 0.4, fy: 0.4, y: 0, repY: true }] },
+  bogota: { sky: skyOf('#5c94c4', '#98c0d8', '#d8e0dc', '#f4e4c8'), sun: [260, 10], ground: '#94786c', layers: [{ make: cityMountains, fx: 0.06, fy: 0.05, y: 24 }, { make: andeanTown(11, true), fx: 0.34, fy: 0.3, y: 66 }] },
+  plaza: { sky: hotSky, sun: [60, 10], ground: '#c09468', layers: [{ make: cityMountains, fx: 0.06, fy: 0.05, y: 20 }, { make: andeanTown(23, false), fx: 0.18, fy: 0.15, y: 30 }, { make: fruitStalls, fx: 0.38, fy: 0.3, y: 84 }] },
+  avenida: { sky: skyOf('#4c6ca8', '#a88cb0', '#f0a888', '#ffd498'), sun: [150, 34], ground: '#605c68', layers: [{ make: cityMountains, fx: 0.06, fy: 0.05, y: 22 }, { make: avenidaNear, fx: 0.36, fy: 0.3, y: 60 }] },
+  hotel: { sky: skyOf('#2c94d4', '#7cccec', '#d0f0f0', '#fff0c8'), sun: [240, 12], ground: '#f0d0ac', layers: [{ make: hills(100, 44, 12, 4, '#6ca88c', '#98ccaa'), fx: 0.08, fy: 0.08, y: 50, shimmer: true }, { make: hotelNear, fx: 0.32, fy: 0.3, y: 62 }] },
+  andes: { sky: skyOf('#3c78b4', '#7cb0d4', '#c0dce8', '#f0f4f4'), sun: [40, 12], ground: '#c8d8e0', layers: [{ make: cablePeaks, fx: 0.1, fy: 0.1, y: 40 }, { make: cloudBand, fx: 0.3, fy: 0.3, y: 104, auto: 0.35 }] },
+  coffee: { sky: skyOf('#48a0dc', '#90d0ec', '#e0f0dc', '#fff0b8'), sun: [220, 12], ground: '#3c8c3c', layers: [{ make: hills(110, 60, 16, 1, '#78b080', '#a0d0a0'), fx: 0.08, fy: 0.08, y: 40, shimmer: true }, { make: hills(130, 74, 10, 5, '#54984c', '#84c06c', coffeeRows), fx: 0.32, fy: 0.3, y: 66 }] },
+  jungle: { sky: skyOf('#2c6c54', '#4c9468', '#8cc484', '#d0e8a4'), ground: '#1c4c30', layers: [{ make: jungleWall(31, '#3c8058', '#5ca470', '#346c4c'), fx: 0.14, fy: 0.12, y: 0 }, { make: jungleWall(47, '#24603c', '#3c8450', '#1c4830'), fx: 0.38, fy: 0.3, y: 4 }] },
+  mine: { sky: skyOf('#28222c', '#28222c'), ground: '#28222c', layers: [{ make: mineBack, fx: 0.4, fy: 0.4, y: 0, repY: true }] },
+  hacienda: { sky: skyOf('#38387c', '#a05c8c', '#f08c6c', '#ffd080'), sun: [130, 40], ground: '#7cac3c', layers: [{ make: hills(100, 46, 14, 3, '#7c5c80', '#a47c94'), fx: 0.08, fy: 0.08, y: 60 }, { make: haciendaNear, fx: 0.32, fy: 0.3, y: 62 }] },
+  night: { sky: starSky('#080818', '#14183c', '#28305c', '#48507c'), moon: [246, 14], ground: '#20243c', layers: [{ make: cloudBand, fx: 0.4, fy: 0.3, y: 120, auto: 2.4 }] },
+});
+
 // ---- src/game/world.js
 // Свят: плочки, обекти, камера и частици. Не знае за конкретни нива.
+
+
+
 
 
 
@@ -7071,7 +8172,7 @@ class World {
     if (p.cd > 0 || p.low) return;
     p.shootT = 12;
     // Топка на Фреон наблизо се връща директно
-    const ball = this.ents.find((e) => (e.kind === 'ice' || e.kind === 'acbox') && !e.back && Math.hypot(e.x + 4 - p.cx, e.y - p.y - 10) < 36);
+    const ball = this.ents.find((e) => (e.kind === 'ice' || e.kind === 'acbox' || e.kind === 'goldBall') && !e.back && Math.hypot(e.x + 4 - p.cx, e.y - p.y - 10) < 36);
     if (ball) ball.onShot(this, p.hotMode, p.dir);
     p.cd = 20;
     if (p.ground) p.vx -= p.dir * 0.3;
@@ -8741,11 +9842,238 @@ const ARENA2 = {
   chunks: [seg(20, [[3, 2, '===='], [3, 14, '===='], [1, 2, 'P']])],
 };
 
+// ---- src/levels/level21.js
+const LEVEL21 = {
+  id: 21, name: 'ЕЛ ДОРАДО', intro: 'Митница: „Нещо за деклариране?“ Стоян: „Жега!“', cry: 'ДОБЪР ДЕН, БОГОТА!', theme: 'aero', music: 'bogota', heatSeconds: 110,
+  outro: 'НАВЪН Е ОЩЕ ПО-ТОПЛО!',
+  signs: ['ЧУЖДА ЛЕНТА, ЧУЖД КУФАР. ЕДНА СЪДБА.'],
+  extras: {
+    M: [{ w: 56, dx: 9.5, sp: 0.9, style: 'bag' }, { w: 48, dy: -7, sp: 0.8, style: 'bag' }, { w: 56, dx: 11, sp: 1, style: 'bag' }],
+    '!': ['ВОДА ЗА 9 ЛЕВА? ДАЖЕ НА МОРЕТО Е ПО-ЕВТИНО!', 'ТАЗИ ЛЕНТА Я ИМАМЕ И В СОФИЯ. НО ТАМ НЕ РАБОТИ.'],
+  },
+  chunks: [
+    seg(44, [[1, 2, 'P'], [1, 10, 'i'], [1, 15, 'BB'], [3, 19, '===='], [4, 20, 'oo'], [1, 27, 'K'], [1, 34, 'H'], [1, 40, 'X']], { floor: [[22, '}}}}}}}}']] }),
+    // Багажните ленти
+    seg(46, [[1, 3, '!'], [4, 9, 'oo'], [2, 15, 'BB', 2], [4, 22, 'oo'], [2, 29, 'BB', 2], [5, 34, '===='], [6, 35, '1'], [3, 39, '==='], [1, 38, 'x']], { pits: [[11, 4], [25, 4]], floor: [[4, '{{{{{{{'], [18, '}}}}}}}']] }),
+    seg(46, [[1, 1, 'C'], [1, 4, 'a'], [2, 7, 'BBB', 2], [2, 11, 'M'], [5, 16, 'oo'], [2, 24, 'BBB', 2], [6, 30, 'D'], [1, 34, 'H'], [1, 41, 'b']], { pits: [[10, 14]] }),
+    // Проверката за сигурност
+    seg(46, [[9, 9, 'L'], [9, 16, 'L'], [9, 23, 'L'], [3, 12, 'o'], [3, 19, 'o'], [1, 5, '!'], [1, 32, 'H'], [1, 38, 'K'], [1, 42, 'X']], { roof: 3, floor: [[7, '}}}}}}}}}}}}}}}}}}']] }),
+    seg(46, [[1, 1, 'C'], [1, 6, 'M'], [9, 10, 'BBBBBB', 9], [10, 12, 'oo'], [6, 18, '{{{{'], [9, 23, '==='], [10, 24, '2'], [3, 24, '}}}}'], [1, 32, 'c'], [1, 39, 'x']]),
+    seg(48, [[1, 3, 'f'], [2, 7, 'BBB', 2], [2, 11, 'M'], [5, 17, 'oo'], [2, 26, 'BBB', 2], [6, 33, 'D'], [1, 36, 'K'], [1, 44, 'a']], { pits: [[10, 16]] }),
+    seg(46, [[1, 1, 'C'], [3, 8, '==='], [6, 12, '==='], [7, 13, '3'], [1, 16, 'H'], [1, 24, 'x'], [1, 30, '7'], [1, 41, 'E']]),
+  ],
+};
+
+// ---- src/levels/level22.js
+const LEVEL22 = {
+  id: 22, name: 'СТАРИЯТ ГРАД', intro: 'Екскурзия с водач. Водачът избяга.', cry: 'КЪДЕ ТУК ИМА СКАРА?!', theme: 'bogota', music: 'bogota', heatSeconds: 90,
+  outro: 'НЯКОЙ ТЕ БЪРКА С ДРУГ!', then: 'gang',
+  signs: ['[K] ВРЪЩА ТОПКАТА'],
+  extras: {
+    M: [{ w: 56, dx: 8.5, sp: 0.9, style: 'crate' }, { w: 48, dy: -7, sp: 0.8, style: 'lift' }],
+    '!': ['ХУБАВ ГРАД. НО НИЕ СИ ИМАМЕ КОПРИВЩИЦА!', 'ТАЗИ ОВЦА ЗАЩО Е ТОЛКОВА ВИСОКА?'], O: [7],
+  },
+  chunks: [
+    seg(44, [[1, 2, 'P'], [1, 7, '!'], [3, 12, 'BBBBB', 3], [4, 14, 'o'], [5, 20, 'BBBBBB', 5], [6, 22, 'oo'], [1, 28, 'i'], [1, 32, '7'], [1, 40, 'u']]),
+    // Първата лама
+    seg(46, [[1, 3, '!'], [1, 13, 'Y'], [2, 20, 'BBB', 2], [4, 26, '==='], [6, 30, '==='], [7, 31, '1'], [6, 23, '6'], [1, 36, 'Y'], [1, 43, 'a']]),
+    // Покривите
+    seg(48, [[1, 1, 'C'], [3, 6, 'BBB', 3], [6, 10, 'BBBBBB', 6], [7, 13, 'o'], [6, 19, 'BBBBB', 6], [4, 27, 'BBBBB', 4], [5, 29, 'x'], [8, 23, '6'], [2, 34, 'BBB', 2], [1, 43, '7']], { pits: [[16, 3], [24, 3]] }),
+    seg(44, [[2, 4, 'BBB', 2], [2, 8, 'M'], [4, 13, 'oo'], [2, 21, 'BBB', 2], [1, 28, 'K'], [1, 33, 'Y'], [1, 40, 'f']], { pits: [[7, 14]] }),
+    // Балон над площада
+    seg(44, [[1, 1, 'C'], [1, 4, 'O'], [9, 8, 'BBBBB', 2], [10, 9, 'o2o'], [6, 16, '===='], [3, 21, '===='], [7, 25, '6'], [1, 27, '7'], [1, 36, 'c']]),
+    seg(48, [[1, 5, 'M'], [9, 9, 'BBBBB', 9], [10, 11, 'x'], [7, 17, 'SSS'], [5, 22, 'SSS'], [3, 27, 'BBB', 3], [1, 35, 'Y'], [1, 44, 'a']], { pits: [[14, 12]] }),
+    seg(48, [[1, 1, 'C'], [3, 9, '==='], [6, 13, '==='], [7, 14, '3'], [1, 15, '7'], [1, 24, 'Y'], [7, 30, '6'], [2, 33, 'BB', 2], [1, 43, 'E']]),
+  ],
+};
+
+// ---- src/levels/level23.js
+const LEVEL23 = {
+  id: 23, name: 'ПАЗАРЪТ НА ДОНА', intro: 'Манго без пари. Боят също.', cry: 'НЕ СЪМ КОГОТО ТЪРСИТЕ!', theme: 'plaza', music: 'bogota', heatSeconds: 90,
+  outro: 'БЯГАЙ КЪМ ГОЛЕМИЯ БУЛЕВАРД!',
+  signs: ['УДАРИ ШАПКАТА ВЪВ ВЪЗДУХА!'],
+  extras: {
+    M: [{ w: 56, dx: 11, sp: 1, style: 'crate' }], Q: [[[2, 1], [9, 4], [16, 8], [23, 9]]],
+    '!': ['ТРИ ЛЕВА КИЛОТО? А ВКЪЩИ СЕ БЕРЕ ОТ ДВОРА!'], '@': [{ waves: ['A', 'AA', 'A7A'] }],
+  },
+  chunks: [
+    seg(44, [[1, 2, 'P'], [1, 7, 'i'], [1, 16, 'A'], [3, 20, 'SSS'], [6, 25, 'SSS'], [7, 26, 'o'], [6, 32, '$'], [1, 37, 'c']]),
+    seg(46, [[1, 3, '!'], [6, 8, '$'], [6, 13, '$'], [6, 18, '$'], [1, 11, 'o'], [1, 16, 'o'], [1, 23, 'A'], [3, 27, '===='], [6, 31, '===='], [7, 32, '1'], [1, 33, 'Y'], [1, 42, 'a']]),
+    // Засадата
+    seg(46, [[1, 1, 'C'], [1, 5, 'n'], [1, 11, '@'], [3, 14, '===='], [3, 24, '===='], [1, 38, 'u'], [1, 42, 'x']]),
+    seg(46, [[2, 4, 'BBB', 2], [2, 8, 'M'], [5, 14, 'oo'], [2, 23, 'BBB', 2], [7, 15, '6'], [1, 32, '7'], [1, 38, 'A']], { pits: [[7, 16]] }),
+    // Пързалка от покрива
+    seg(48, [[1, 1, 'C'], [3, 5, '==='], [6, 9, '==='], [9, 13, 'BBBBB', 2], [10, 14, 'o2'], [10, 17, 'Q'], [1, 24, 'A'], [1, 38, 'Y'], [1, 44, 'a']]),
+    seg(46, [[3, 8, 'SSS'], [5, 13, 'SSS'], [3, 18, 'SSS'], [7, 14, 'o'], [8, 20, '6'], [2, 23, 'BBB', 2], [1, 32, 'A'], [6, 36, '$'], [1, 41, 'x']], { pits: [[7, 16]] }),
+    seg(48, [[1, 1, 'C'], [6, 9, '$'], [1, 14, 'A'], [3, 18, '==='], [6, 22, '==='], [7, 23, '3'], [7, 28, '6'], [1, 28, 'A'], [1, 35, 'c'], [1, 43, 'E']]),
+  ],
+};
+
+// ---- src/levels/level24.js
+const LEVEL24 = {
+  id: 24, name: 'АВЕНИДАТА', intro: 'Автобусът няма спирка. Няма и спирачки.', cry: 'ШОФЬОР! ЗАДНА ВРАТА!', theme: 'avenida', music: 'avenida', heatSeconds: 90,
+  outro: 'НАЙ-СЕТНЕ ХОТЕЛ! С БАСЕЙН!',
+  signs: ['КАЧВАНЕ САМО ОТ ПОКРИВА'],
+  extras: {
+    M: [{ w: 72, dx: 12, sp: 1.2, style: 'chiva' }, { w: 72, dx: 13, sp: 1.3, style: 'chiva' }, { w: 72, dx: 12, sp: 1.2, style: 'chiva', ph: 0.5 }, { w: 48, dy: -8, sp: 0.9, style: 'lift' }],
+    '!': ['ЕДИН БИЛЕТ ДО ДУПНИЦА, МОЛЯ!'], Z: [{ len: 6, amp: 0.8 }],
+  },
+  chunks: [
+    seg(44, [[1, 2, 'P'], [1, 11, 'U'], [2, 16, 'BBB', 2], [4, 21, '===='], [5, 22, 'oo'], [1, 28, 'A'], [1, 37, 'K']]),
+    // Първият автобус
+    seg(48, [[1, 3, 'i'], [1, 5, '!'], [2, 7, 'BBB', 2], [2, 11, 'M'], [5, 16, 'oo'], [5, 21, 'oo'], [2, 28, 'BBB', 2], [1, 36, '7'], [1, 44, 'a']], { pits: [[10, 18]] }),
+    seg(46, [[1, 1, 'C'], [1, 10, 'U'], [1, 18, 'x'], [3, 21, '==='], [6, 25, '===='], [7, 26, '1'], [8, 32, 'D'], [1, 31, 'A'], [1, 38, 'BB'], [1, 42, 'f']]),
+    // Два автобуса подред
+    seg(68, [[2, 4, 'BBB', 2], [2, 8, 'M'], [5, 14, 'oo'], [2, 26, 'BBBBBB', 2], [2, 33, 'M'], [5, 39, 'oo'], [7, 22, '6'], [2, 50, 'BBB', 2], [1, 58, 'H'], [1, 64, 'a']], { pits: [[7, 19], [32, 18]] }),
+    // Строежът на метрото
+    seg(46, [[1, 1, 'C'], [1, 6, 'M'], [10, 10, 'BBBBBB', 10], [11, 12, 'oo'], [8, 19, '==='], [9, 20, '2'], [5, 23, '==='], [1, 22, 'A'], [10, 31, 'Z'], [1, 37, 'U']]),
+    seg(46, [[3, 8, 'SSS'], [4, 13, 'SSS'], [5, 18, 'SSS'], [8, 14, 'D'], [6, 19, 'x'], [3, 24, 'BBB', 3], [1, 31, '7'], [1, 37, 'A'], [1, 42, 'X']], { pits: [[7, 17]] }),
+    seg(48, [[1, 1, 'C'], [1, 9, 'A'], [3, 13, '==='], [6, 17, '==='], [7, 18, '3'], [7, 24, '6'], [1, 23, 'A'], [1, 32, 'U'], [1, 43, 'E']]),
+  ],
+};
+
+// ---- src/levels/level25.js
+const LEVEL25 = {
+  id: 25, name: 'ХОТЕЛ „ПАРАИСО“', intro: 'Ол инклузив: влизаш с всичко, което имаш.', cry: 'КЪДЕ Е ШВЕДСКАТА МАСА?!', theme: 'hotel', music: 'hotel', heatSeconds: 90,
+  outro: 'СТАЯ 305. ТЕЛЕФОНЪТ ЗВЪНИ...', then: 'show3',
+  signs: [],
+  extras: {
+    M: [{ w: 56, dx: 9.5, sp: 0.8, style: 'ring' }, { w: 48, dy: -8, sp: 0.9, style: 'lift' }], O: [7], Q: [[[2, 1], [9, 4], [16, 8], [23, 9]]],
+    '!': ['ВЗЕХ СИ ХАВЛИЯТА ОТ 6 СУТРИНТА!', 'ЧЕТИРИ ФИЛИИ ЗА СЕГА, ОСЕМ ЗА ИЗПЪТ.'],
+  },
+  chunks: [
+    seg(44, [[1, 2, 'P'], [1, 8, '!'], [1, 12, 'u'], [1, 19, 'NN'], [6, 19, 'oo'], [5, 24, 'BBBB', 1], [6, 26, 'x'], [1, 31, 'H'], [1, 39, 'Y']]),
+    // Басейнът
+    seg(48, [[2, 11, '====='], [2, 17, 'M'], [3, 12, 'o'], [5, 20, 'oo'], [2, 32, '==='], [7, 24, '6'], [1, 41, 'u'], [1, 44, 'a']], { pits: [[8, 28, 'w']] }),
+    seg(46, [[1, 1, 'C'], [1, 6, 'NN'], [6, 10, 'BBBB'], [7, 11, 'o'], [7, 12, 'n'], [9, 16, '==='], [10, 17, '1'], [6, 21, '==='], [1, 18, 'A'], [1, 27, '7'], [1, 35, 'c'], [1, 42, 'u']]),
+    // Бюфетът
+    seg(46, [[1, 4, '!'], [1, 8, 'BBBB'], [2, 10, 'n'], [3, 15, '==='], [1, 20, 'r'], [1, 27, 'H'], [1, 33, 'x'], [9, 12, 'R'], [9, 25, 'R'], [1, 41, 'f']], { roof: 3 }),
+    // Асансьорът и пързалката
+    seg(48, [[1, 1, 'C'], [1, 5, 'M'], [10, 9, 'BBBBBB', 2], [11, 11, '2'], [11, 14, 'Q'], [1, 23, 'A'], [1, 37, 'Y']]),
+    seg(48, [[1, 6, 'NN'], [4, 11, 'SSS'], [6, 16, 'SSS'], [8, 17, 'oo'], [4, 21, 'SSS'], [8, 24, '6'], [2, 26, 'BBB', 2], [1, 34, 'A'], [1, 44, 'a']], { pits: [[10, 16]] }),
+    seg(48, [[1, 1, 'C'], [1, 7, 'O'], [9, 11, 'BBBB'], [10, 12, '3'], [6, 17, '==='], [3, 21, '==='], [1, 24, 'H'], [1, 31, '7'], [1, 37, 'A'], [1, 43, 'E']]),
+  ],
+};
+
+// ---- src/levels/level26.js
+const LEVEL26 = {
+  id: 26, name: 'ЛИФТЪТ ДО ОБЛАЦИТЕ', intro: 'Три хиляди метра. Стоян не носи пуловер.', cry: 'ТУК ПОНЕ Е ХЛАДНО!', theme: 'andes', music: 'andes', heatSeconds: 120,
+  outro: 'ОТ ДРУГАТА СТРАНА МИРИШЕ НА КАФЕ!',
+  signs: [],
+  extras: {
+    M: [{ w: 56, dx: 11.5, dy: -3, sp: 1, style: 'gondola' }, { w: 48, dy: -8, sp: 0.8, style: 'gondola' }, { w: 56, dx: 12.5, sp: 1.1, style: 'gondola' }, { w: 56, dx: 10.5, sp: 1, style: 'gondola' }],
+    '!': ['ВИТОША Е ПО-НИСКА, НО ИМА ЧАЙ!'],
+  },
+  chunks: [
+    seg(44, [[1, 2, 'P'], [2, 9, 'BBB', 2], [4, 14, 'BBBB', 4], [5, 16, 'o'], [1, 23, 'Y'], [3, 29, 'BBB', 3], [4, 30, 'o'], [1, 37, 'Y']]),
+    // Първата кабинка
+    seg(48, [[1, 3, '!'], [2, 6, 'BBB', 2], [2, 10, 'M'], [7, 15, 'oo'], [5, 25, 'BBBB', 5], [6, 27, 'x'], [8, 21, '6'], [2, 32, 'BB', 2], [1, 40, 'Y']], { pits: [[9, 16]] }),
+    seg(46, [[1, 1, 'C'], [1, 5, 'M'], [10, 9, 'BBBBBB', 10], [11, 11, 'Y'], [11, 17, '==='], [12, 18, '1'], [7, 21, '===='], [4, 26, '===='], [1, 24, 'K'], [1, 34, 'A'], [1, 42, 'a']]),
+    // Насрещен вятър
+    seg(48, [[2, 6, 'BBB', 2], [2, 13, 'BBB', 2], [2, 20, 'BBB', 2], [4, 14, 'o'], [4, 21, 'o'], [6, 18, 'G'], [3, 27, 'BBBB', 3], [4, 28, 'x'], [1, 38, 'Y']], { wind: [-0.7, 0], pits: [[9, 4], [16, 4], [23, 4]] }),
+    seg(48, [[1, 1, 'C'], [2, 5, 'BBB', 2], [2, 9, 'M'], [5, 15, 'oo'], [2, 26, 'BBB', 2], [8, 22, '6'], [4, 34, 'SSS'], [6, 39, 'SSS'], [7, 40, '2']], { pits: [[8, 18], [33, 11]] }),
+    seg(48, [[1, 4, 'a'], [2, 7, 'BBB', 2], [2, 11, 'M'], [5, 17, 'oo'], [2, 25, 'BBB', 2], [1, 32, 'A'], [6, 35, 'G'], [1, 41, 'Y']], { pits: [[10, 15]] }),
+    seg(48, [[1, 1, 'C'], [3, 7, 'BBB', 3], [6, 11, 'BBBB', 6], [9, 16, '==='], [10, 17, '3'], [1, 20, 'A'], [1, 27, 'Y'], [2, 33, 'BB', 2], [1, 43, 'E']]),
+  ],
+};
+
+// ---- src/levels/level27.js
+const LEVEL27 = {
+  id: 27, name: 'КАФЕЕНАТА ПЛАНТАЦИЯ', intro: 'Дълго, късо или по главата?', cry: 'ЕДНО КАФЕ С ЛЕД!!!', theme: 'coffee', music: 'coffee', heatSeconds: 90,
+  outro: 'ПЪТЯТ СВЪРШИ. ЗАПОЧНА ДЖУНГЛА.',
+  signs: ['УДАРИ ИЛИ ПРЕСКОЧИ БЪЧВАТА'],
+  extras: {
+    M: [{ w: 56, dx: 9.5, sp: 0.9, style: 'crate' }, { w: 48, dy: -8, sp: 0.8, style: 'lift' }],
+    '!': ['КАФЕ БЕЗ ЗАХАР? ВАРВАРИ!'], '@': [{ waves: ['A', '6A', 'AA'], title: 'БЕРАЧИТЕ НА ДОНА' }], O: [7],
+  },
+  chunks: [
+    seg(48, [[1, 2, 'P'], [1, 8, 'i'], [3, 15, '==='], [4, 16, 'o'], [3, 24, '==='], [4, 25, 'o'], [4, 38, 'BBBBBB', 4], [5, 40, '0'], [2, 36, 'BB', 2]]),
+    seg(46, [[1, 3, '!'], [1, 9, 'NN'], [5, 13, 'BBBB'], [6, 14, 'oo'], [8, 18, '==='], [9, 19, '1'], [1, 17, 'A'], [6, 25, '$'], [6, 30, '$'], [1, 36, 'Y'], [1, 42, 'a']]),
+    // Хълмът с бъчвите
+    seg(50, [[1, 1, 'C'], [3, 9, 'BBB', 3], [6, 13, 'BBBBBBBBBBBB', 6], [8, 17, 'o'], [8, 21, 'o'], [9, 28, 'BBBBB', 9], [10, 30, '0'], [7, 26, 'BB', 7], [5, 34, '==='], [1, 41, 'A']]),
+    seg(46, [[2, 5, 'BBB', 2], [2, 9, 'M'], [5, 15, 'oo'], [2, 22, 'BBB', 2], [8, 17, '6'], [1, 31, '7'], [1, 38, 'x'], [1, 42, 'f']], { pits: [[8, 14]] }),
+    seg(46, [[1, 1, 'C'], [1, 5, 'n'], [1, 11, '@'], [3, 19, '===='], [1, 36, 'O'], [9, 40, 'BBBB'], [10, 41, '2']]),
+    seg(50, [[1, 6, 'M'], [10, 10, 'BBBBB', 10], [11, 12, 'x'], [7, 16, 'SSS'], [5, 21, 'SSS'], [3, 26, 'BBB', 3], [1, 34, 'A'], [3, 43, 'BBBB', 3], [4, 44, '0'], [2, 41, 'BB', 2]], { pits: [[15, 10]] }),
+    seg(48, [[1, 1, 'C'], [1, 7, 'NN'], [5, 11, '===='], [8, 16, '==='], [9, 17, '3'], [6, 22, '$'], [1, 25, 'A'], [1, 32, 'c'], [1, 43, 'E']]),
+  ],
+};
+
+// ---- src/levels/level28.js
+const LEVEL28 = {
+  id: 28, name: 'ДЖУНГЛАТА', intro: 'Крокодилът е мост. За около секунда.', cry: 'КОМАРИ КАТО ОТ СИЛИСТРА!', theme: 'jungle', music: 'jungle', heatSeconds: 90,
+  outro: 'СВЕТИ ЗЕЛЕНО! ТОВА Е МИНАТА!',
+  signs: ['НЕ СЕ ЗАСТОЯВАЙ НА КРОКОДИЛА'],
+  extras: {
+    M: [{ w: 56, dx: 13, sp: 0.9, style: 'log' }, { w: 48, dy: -8, sp: 0.8, style: 'log' }, { w: 56, dx: 11, sp: 1, style: 'log' }],
+    '!': ['ТОЗИ ГУЩЕР ДЕТО ВИ Е ИЗБЯГАЛ...'],
+  },
+  chunks: [
+    seg(44, [[1, 2, 'P'], [1, 12, '8'], [2, 17, 'BB', 2], [4, 21, '==='], [5, 22, 'o'], [1, 26, 'z'], [6, 30, '$'], [1, 36, '8']]),
+    // Кайманите
+    seg(48, [[1, 3, 'i'], [1, 6, '!'], [1, 12, '9'], [1, 18, '9'], [1, 24, '9'], [4, 18, 'o'], [4, 24, 'o'], [1, 35, '8'], [6, 30, '6'], [1, 44, 'a']], { pits: [[9, 20, 'w']] }),
+    seg(46, [[1, 1, 'C'], [1, 7, 'NN'], [6, 11, '===='], [9, 16, '===='], [10, 17, '1'], [6, 21, '==='], [1, 17, 'A'], [1, 25, '8'], [6, 32, '$'], [1, 38, 'z']]),
+    // Дънерите над пропастта
+    seg(48, [[2, 4, 'BBB', 2], [2, 8, 'M'], [5, 14, 'oo'], [2, 25, 'BBB', 2], [7, 18, '6'], [4, 33, 'SSS'], [6, 38, 'SSS'], [7, 39, 'x']], { pits: [[7, 18], [32, 12]] }),
+    seg(46, [[1, 1, 'C'], [1, 6, 'M'], [10, 10, 'BBBBBB', 10], [11, 12, '8'], [11, 18, '==='], [12, 19, '2'], [7, 22, '==='], [4, 26, '===='], [1, 25, 'A'], [1, 34, 'Y'], [1, 41, 'a']]),
+    seg(50, [[1, 9, '9'], [1, 15, '9'], [2, 20, 'BBB', 2], [2, 24, 'M'], [5, 30, 'oo'], [2, 39, 'BBB', 2], [7, 20, '6'], [1, 45, 'z']], { pits: [[6, 14, 'w'], [23, 16]] }),
+    seg(48, [[1, 1, 'C'], [1, 8, '8'], [3, 12, '==='], [6, 16, '==='], [7, 17, '3'], [1, 18, 'A'], [6, 24, '$'], [1, 28, '8'], [1, 33, 'A'], [1, 43, 'E']]),
+  ],
+};
+
+// ---- src/levels/level29.js
+const LEVEL29 = {
+  id: 29, name: 'ИЗУМРУДЕНАТА МИНА', intro: 'Всичко, което свети, е на Дона.', cry: 'ОХХХ, ХЛАДНО КАТО В МАЗЕТО!', theme: 'mine', music: 'mine', heatSeconds: 130,
+  outro: 'ТУНЕЛЪТ ИЗЛИЗА В ДВОРА НА ДОНА!',
+  signs: ['[K] {fire} [L]'],
+  extras: {
+    M: [{ w: 56, dx: 10.5, sp: 1, style: 'cart' }, { w: 56, dx: 11.5, sp: 1.2, style: 'cart' }, { w: 48, dy: -7, sp: 0.8, style: 'lift' }],
+    '!': ['ЕДИН ЗА СПОМЕН, ДВА ЗА КОМШИИТЕ.'], Z: [{ len: 6, amp: 0.8 }, { len: 6, amp: 0.8, ph: 1.6 }], '@': [{ waves: ['AA', 'AAA'], title: 'НОЩНАТА СМЯНА' }],
+  },
+  chunks: [
+    seg(44, [[1, 2, 'P'], [1, 8, '!'], [2, 13, 'BB', 2], [1, 19, 'A'], [3, 24, '===='], [4, 25, 'oo'], [9, 30, 'R'], [1, 35, '8'], [1, 40, 'X']], { roof: 2 }),
+    // Вагонетките
+    seg(48, [[2, 5, 'BBB', 2], [2, 9, 'M'], [5, 14, 'oo'], [2, 23, 'BBBB', 2], [3, 25, 'x'], [1, 32, 'A'], [9, 38, 'R'], [1, 44, 'a']], { roof: 2, pits: [[8, 15]] }),
+    seg(46, [[1, 1, 'C'], [1, 4, 'i'], [4, 9, 'II', 4], [3, 17, '==='], [6, 21, '===='], [7, 22, '1'], [1, 24, '0'], [1, 34, 'A'], [1, 41, 'x']], { roof: 2 }),
+    // Топките
+    seg(46, [[10, 11, 'Z'], [10, 21, 'Z'], [2, 15, 'BB', 2], [2, 25, 'BB', 2], [4, 11, 'o'], [4, 21, 'o'], [1, 33, 'A'], [1, 42, 'a']], { roof: 1, pits: [[8, 3], [17, 4]] }),
+    seg(46, [[1, 1, 'C'], [1, 5, 'n'], [1, 11, '@'], [3, 15, '===='], [3, 23, '===='], [1, 37, 'x']], { roof: 2 }),
+    seg(50, [[2, 4, 'BBB', 2], [2, 8, 'M'], [5, 13, 'oo'], [2, 23, 'BBB', 2], [1, 29, 'M'], [9, 33, 'BBBBBB', 9], [10, 35, '2'], [6, 40, '==='], [3, 44, '===']], { roof: 1, pits: [[7, 16]] }),
+    seg(48, [[1, 1, 'C'], [9, 8, 'L'], [9, 14, 'L'], [3, 17, '==='], [6, 21, '==='], [7, 22, '3'], [1, 23, 'A'], [9, 29, 'R'], [1, 34, 'A'], [1, 43, 'E']], { roof: 2 }),
+  ],
+};
+
+// ---- src/levels/level30.js
+const LEVEL30 = {
+  id: 30, arena: true, name: 'ХАСИЕНДАТА', intro: 'Дон Мустачо кани на гости. Без изход.', cry: 'МУСТАК, ИДВАМ ЗА ТЕБ!', theme: 'hacienda', music: 'hacienda', heatSeconds: 90,
+  outro: 'ДОНЪТ ТЕ ЧАКА НА БАЛКОНА!',
+  signs: [],
+  extras: {
+    M: [{ w: 56, dx: 13, sp: 1.1, style: 'cart' }, { w: 48, dy: -8, sp: 0.9, style: 'lift' }], O: [7],
+    '!': ['ХУБАВ ДВОР. КЪДЕ ТИ Е ГРОЗДЕТО?'], '@': [{ waves: ['AA', 'A7A', '6AA'], title: 'ЛИЧНАТА ОХРАНА' }],
+  },
+  chunks: [
+    seg(46, [[1, 2, 'P'], [1, 7, '!'], [1, 14, 'A'], [2, 18, 'BB', 2], [4, 22, '===='], [5, 23, 'oo'], [6, 30, '6'], [1, 32, 'A'], [1, 40, 'Y']]),
+    seg(48, [[3, 8, 'BBB', 3], [6, 12, 'BBBBB', 6], [7, 13, 'x'], [6, 21, 'BBBBB', 6], [9, 27, 'BBBB', 9], [10, 28, '0'], [4, 32, '==='], [1, 40, 'A'], [1, 45, 'a']], { pits: [[17, 4]] }),
+    seg(50, [[1, 1, 'C'], [2, 4, 'BBB', 2], [2, 8, 'M'], [5, 14, 'oo'], [2, 25, 'BBB', 2], [7, 19, '6'], [4, 33, 'SSS'], [6, 38, 'SSS'], [7, 39, '1']], { pits: [[7, 18], [32, 12]] }),
+    seg(46, [[1, 5, 'n'], [1, 11, '@'], [3, 14, '===='], [3, 24, '===='], [1, 37, 'f'], [1, 42, 'x']]),
+    seg(46, [[1, 1, 'C'], [1, 6, 'M'], [10, 10, 'BBBBBB', 10], [11, 12, 'A'], [11, 18, '==='], [12, 19, '2'], [7, 22, '==='], [4, 26, '===='], [1, 25, '7'], [1, 33, 'H'], [1, 41, 'a']]),
+    seg(48, [[1, 8, '9'], [1, 14, '9'], [4, 14, 'o'], [1, 20, '9'], [6, 28, '$'], [1, 33, '8'], [1, 39, 'A'], [1, 44, 'x']], { pits: [[5, 20, 'w']] }),
+    seg(50, [[1, 1, 'C'], [1, 6, 'O'], [9, 10, 'BBBB'], [10, 11, '3'], [6, 16, '==='], [3, 20, '==='], [1, 22, 'A'], [1, 29, 'Y'], [1, 36, 'l'], [1, 44, 'E']]),
+  ],
+};
+
+// Дворът на Дона: битката в четири рунда. Балконът вдясно е негов.
+const ARENA3 = {
+  id: 30, boss: 'don', ending: 'ending3', name: 'ДОН МУСТАЧО', intro: '„В тази страна климатикът е един! И е златен!“', theme: 'hacienda', music: 'boss3', heatSeconds: 900, signs: [], outro: 'ДОНЪТ ПАДНА! НО КАКЪВ Е ТОЗИ ЗВУК?', cry: 'ОБРЪСНИ СЕ!!!',
+  chunks: [seg(20, [[3, 3, '===='], [4, 15, '====='], [1, 2, 'P']])],
+};
+
 // ---- src/levels/index.js
-// След ниво 10 и след ниво 20 стои битката с боса; на картата тя е част от нивото преди нея
+// След нива 10, 20 и 30 стои битката с боса; на картата тя е част от нивото преди нея
 const LEVELS = [LEVEL1, LEVEL2, LEVEL3, LEVEL4, LEVEL5, LEVEL6, LEVEL7, LEVEL8, LEVEL9, LEVEL10, ARENA,
-  LEVEL11, LEVEL12, LEVEL13, LEVEL14, LEVEL15, LEVEL16, LEVEL17, LEVEL18, LEVEL19, LEVEL20, ARENA2];
-const levelIndex = (id) => (id <= 10 ? id - 1 : id);
+  LEVEL11, LEVEL12, LEVEL13, LEVEL14, LEVEL15, LEVEL16, LEVEL17, LEVEL18, LEVEL19, LEVEL20, ARENA2,
+  LEVEL21, LEVEL22, LEVEL23, LEVEL24, LEVEL25, LEVEL26, LEVEL27, LEVEL28, LEVEL29, LEVEL30, ARENA3];
+const levelIndex = (id) => id - 1 + Math.floor((id - 1) / 10);
 
 // ---- src/scenes/scenes.js
 // Екрани: заглавие, представяне на героя, ниво, пауза, резултати, край на животите.
@@ -8841,7 +10169,7 @@ function recordLevel(level, run) {
   const id = LEVELS[level].id, old = save.levels[id] || { parts: [false, false, false], time: Infinity };
   save.levels[id] = { done: true, parts: old.parts.map((v, i) => v || !!run.parts[i]), time: Math.min(old.time || Infinity, run.time) };
   save.stats.time += run.time;
-  save.unlocked = Math.max(save.unlocked, Math.min(id + 1, 20));
+  save.unlocked = Math.max(save.unlocked, Math.min(id + 1, 30));
   storeSave();
 }
 
@@ -8904,7 +10232,7 @@ function drawBack(g, label = 'НАЗАД') {
   drawText(g, label, 30, 8, { align: 'center', outline: INK });
 }
 const backTapped = () => tapIn(0, 0, 62, 26);
-const ANIM_NAMES = { idle: 'СТОИ', wipe: 'БЪРШЕ ПОТ', walk: 'ХОДИ', run: 'ТИЧА', jump: 'СКАЧА', fall: 'ПАДА', wall: 'НА СТЕНА', punch: 'УДРЯ', shoot: 'ДИСТАНЦИОННО', slide: 'ПЛЪЗГА СЕ', crouch: 'КЛЯКА', crawl: 'ПЪЛЗИ', swim: 'ПЛУВА', hurt: 'ОХ', rage: 'ЯРОСТ', win: 'ПОБЕДА', sit: 'СЕДИ', hug: 'ПРЕГРЪЩА' };
+const ANIM_NAMES = { idle: 'СТОИ', wipe: 'БЪРШЕ ПОТ', walk: 'ХОДИ', run: 'ТИЧА', jump: 'СКАЧА', fall: 'ПАДА', wall: 'НА СТЕНА', punch: 'УДРЯ', shoot: 'ДИСТАНЦИОННО', slide: 'ПЛЪЗГА СЕ', crouch: 'КЛЯКА', crawl: 'ПЪЛЗИ', swim: 'ПЛУВА', hurt: 'ОХ', rage: 'ЯРОСТ', win: 'ПОБЕДА', sit: 'СЕДИ', hug: 'ПРЕГРЪЩА', dance: 'ТАНЦУВА', katana: 'КАТАНА' };
 class HeroScene {
   constructor(game) {
     this.game = game;
@@ -9070,7 +10398,7 @@ class PlayScene {
     g.fillRect(0, 90 - h / 2, VW, h);
     if (k < 1) return;
     drawPortrait(g, 'angry', 26, 68, { t: this.t });
-    drawText(g, this.def.boss ? 'ПОСЛЕДНА БИТКА' : (this.def.id > 10 ? 'СВЯТ 2, НИВО ' + (this.def.id - 10) : 'НИВО ' + this.def.id), 108, 60, { color: '#ffe36b', outline: INK });
+    drawText(g, this.def.boss ? 'ПОСЛЕДНА БИТКА' : (this.def.id > 10 ? `СВЯТ ${Math.ceil(this.def.id / 10)}, НИВО ${((this.def.id - 1) % 10) + 1}` : 'НИВО ' + this.def.id), 108, 60, { color: '#ffe36b', outline: INK });
     wrapText(this.def.name, 96).forEach((l, i) => drawText(g, l, 108, 74 + i * 17, { scale: 2, outline: INK }));
     drawText(g, this.def.intro, 108, 116, { color: '#ffe9d0', outline: INK });
   }
@@ -9140,16 +10468,16 @@ class OverScene {
   }
 }
 
-const DEBUG_SCENES = [['НАЧАЛО', 'intro'], ['МАРТИН ЗВЪНИ', 'intro', { part: 2 }], ['КРАЖБАТА', 'intro', { part: 3 }], ['ЯРОСТ', 'intro', { part: 5 }], ['КАРТА', 'map'], ['ПРЕГРЪДКА', 'ending'], ['У ДОМА', 'ending', { part: 2 }], ['НА ЖИВО', 'ending', { part: 3 }], ['КИРКАТА', 'ending', { part: 5 }], ['ТИШИНА', 'ending', { part: 6 }], ['НАДПИСИ', 'credits'], ['СВЯТ 2', 'intro2'], ['МАГАЗИНЪТ', 'intro2', { part: 3 }], ['СПАСЯВАНЕ', 'rescue'], ['ФИНАЛ 2', 'ending2'], ['НАДПИСИ 2', 'credits', { two: true }], ['ГЕРОЙ', 'hero']];
+const DEBUG_SCENES = [['НАЧАЛО', 'intro'], ['МАРТИН ЗВЪНИ', 'intro', { part: 2 }], ['КРАЖБАТА', 'intro', { part: 3 }], ['ЯРОСТ', 'intro', { part: 5 }], ['КАРТА', 'map'], ['ПРЕГРЪДКА', 'ending'], ['У ДОМА', 'ending', { part: 2 }], ['НА ЖИВО', 'ending', { part: 3 }], ['КИРКАТА', 'ending', { part: 5 }], ['ТИШИНА', 'ending', { part: 6 }], ['НАДПИСИ', 'credits'], ['СВЯТ 2', 'intro2'], ['МАГАЗИНЪТ', 'intro2', { part: 3 }], ['СПАСЯВАНЕ', 'rescue'], ['ФИНАЛ 2', 'ending2'], ['НАДПИСИ 2', 'credits', { two: true }], ['СВЯТ 3', 'intro3'], ['СКОКЪТ', 'intro3', { part: 6 }], ['ГАНГСТЕРИТЕ', 'gang'], ['ГОВОРИ МАРТИН', 'show3'], ['ФИНАЛ 3', 'ending3'], ['ЗАТВОРЪТ', 'ending3', { part: 3 }], ['НАДПИСИ 3', 'credits', { three: true }], ['ГЕРОЙ', 'hero']];
 class DebugScene {
   constructor(game) {
     this.t = 0;
     this.lv = this.ph = this.sc = 0;
     this.menu = new Menu([
-      { label: 'НИВО', get: () => `← ${this.lv + 1} →`, set: (d) => (this.lv = (this.lv + d + 20) % 20), act: () => game.go('play', { level: levelIndex(this.lv + 1) }) },
-      { label: 'БОС ФАЗА', get: () => `← ${this.ph + 1} →`, set: (d) => (this.ph = (this.ph + d + 7) % 7), act: () => game.go('play', { level: this.ph < 3 ? 10 : 21, run: { ...newRun(), phase: this.ph < 3 ? this.ph : this.ph - 3 } }) },
+      { label: 'НИВО', get: () => `← ${this.lv + 1} →`, set: (d) => (this.lv = (this.lv + d + 30) % 30), act: () => game.go('play', { level: levelIndex(this.lv + 1) }) },
+      { label: 'БОС ФАЗА', get: () => `← ${this.ph + 1} →`, set: (d) => (this.ph = (this.ph + d + 11) % 11), act: () => game.go('play', { level: this.ph < 3 ? 10 : this.ph < 7 ? 21 : 32, run: { ...newRun(), phase: this.ph < 3 ? this.ph : (this.ph - 3) % 4 } }) },
       { label: 'СЦЕНА', get: () => `← ${DEBUG_SCENES[this.sc][0]} →`, set: (d) => (this.sc = (this.sc + d + DEBUG_SCENES.length) % DEBUG_SCENES.length), act: () => game.go(DEBUG_SCENES[this.sc][1], DEBUG_SCENES[this.sc][2]) },
-      { label: 'ОТКЛЮЧИ КАРТАТА', act: () => { save.unlocked = 20; } },
+      { label: 'ОТКЛЮЧИ КАРТАТА', act: () => { save.unlocked = 30; } },
       { label: 'НЕУЯЗВИМ', get: () => (game.god ? 'ДА' : 'НЕ'), set: () => (game.god = !game.god) },
       { label: 'КУТИИ', get: () => (game.boxes ? 'ДА' : 'НЕ'), set: () => (game.boxes = !game.boxes) },
       { label: 'НАЗАД', act: () => game.go('title') },
@@ -9857,6 +11185,440 @@ class Ending2Scene extends Story {
   }
 }
 
+// ---- src/scenes/story3.js
+// Истории от третия свят: лайвовете, бягството, Дон Мустачо, предаването на Мартин и затворът.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Едър Стоян за кадър от телефона
+const bigStoyan = (g, anim, t, x, foot, dir = 1, k = 3) => { const s = stoyanFrame(anim, Math.floor(t / 9) % 4, dir); g.drawImage(s, Math.round(x - (s.width * k) / 2), Math.round(foot - s.height * k), s.width * k, s.height * k); };
+const say = (g, list, t, each, who) => { const [w, text] = list[Math.min(list.length - 1, Math.floor(t / each))]; const [x, y] = who[w]; speech(g, text, x, y); };
+// Острието следва ръцете от анимацията
+const BLADES = [[6, -34, 10, -58], [16, -20, 40, -24], [12, -12, 30, 2], [-10, -20, -34, -34]];
+function blade(g, t, x, foot, k = 1) {
+  const [a, b, c, d] = BLADES[Math.floor(t / 9) % 4], n = Math.round(Math.hypot(c - a, d - b));
+  for (let i = 0; i <= n; i++) { const q = i / n, X = x + (a + (c - a) * q) * k, Y = foot + (b + (d - b) * q) * k; slab(g, X - 1, Y - 1, 2 + k, 2 + k, INK); }
+  for (let i = 0; i <= n; i++) { const q = i / n, X = x + (a + (c - a) * q) * k, Y = foot + (b + (d - b) * q) * k; slab(g, X, Y, k, k, q < 0.22 ? '#c8302c' : i % 5 ? '#e8eef8' : '#ffffff'); }
+}
+const DANCE_TALK = [[30, 'баба_Пена', 'Кръшно, баба, кръшно!'], [110, 'желе_мече', 'и аз се друсам'], [190, 'полицай_Петров', 'Гривната подскача. Продължавай.'], [270, 'кокошка_91', 'Ко-ко-кючек!'], [350, 'домоуправител', 'Полилеят на долния етаж падна.'], [430, 'гълъб_паша', 'ОЩЕ! ОЩЕ!']];
+const SWORD_TALK = [[20, 'баба_Пена', 'Остави ножа, ще се порежеш!'], [90, 'чихуахуа', 'Джаф?!'], [160, 'домоуправител', 'Това беше общата щора.'], [230, 'прахосмукачка', 'пак аз ли ще чистя'], [300, 'полицай_Петров', 'Това реквизит ли е?']];
+const SHOUT_TALK = [[20, 'комар_XXL', 'Пуканки някой?'], [90, 'гларус_варна', 'И аз крещя така. За риба.'], [160, 'баба_Пена', 'Аз с дядо ти 50 години така.'], [230, 'симон_бизнес', 'При мен беше тихо.'], [300, 'мартин_инфо', 'Записвам си. За архива.']];
+
+// Блокът отвън: прозорецът на Стоян е на третия етаж
+function block(g, t, broken) {
+  drawBackground(g, 'panel', 30, 40, t);
+  slab(g, 78, -4, 164, 152, '#b8a894'); slab(g, 78, -4, 4, 152, '#d0c0ac');
+  for (let r = 0; r < 4; r++) {
+    slab(g, 78, 32 + r * 36, 164, 2, '#8c7c6c');
+    for (let c = 0; c < 4; c++) { const x = 90 + c * 38, y = 4 + r * 36, mine = r === 1 && c === 1; slab(g, x, y, 24, 20, INK); slab(g, x + 2, y + 2, 20, 16, mine ? (broken ? '#241c30' : '#ffe08a') : (r + c) % 3 ? '#6c8498' : '#88a0b4'); if (mine && broken) for (let i = 0; i < 5; i++) slab(g, x + 2 + i * 4, y + (i % 2 ? 2 : 13), 3, 5, '#d8f4ff'); }
+  }
+  for (const [r, s] of [[0, '4'], [1, '3'], [2, '2'], [3, '1']]) drawText(g, s, 83, 11 + r * 36, { color: '#5c4c3c' });
+  slab(g, 0, 146, VW, 40, '#7c7c84'); slab(g, 0, 146, VW, 3, '#b0b0b8');
+  // Сергията на баба Пена под прозореца
+  slab(g, 196, 116, 3, 32, '#7a4c26'); slab(g, 236, 116, 3, 32, '#7a4c26');
+  for (let i = 0; i < 6; i++) slab(g, 192 + i * 8, 110, 8, 8, i % 2 ? '#ffffff' : '#e8432f');
+}
+const INTRO3 = [
+  { n: 520, clean: true, rate: () => 0.6, start() { playMusic('chalga'); }, step(t) { if (t % 34 === 0) sfx('coin'); }, draw(g, t) {
+    live(g, t, 1200 + t * 9, 'happy', { comments: DANCE_TALK, guest: () => {
+      for (let i = 0; i < 3; i++) { g.globalAlpha = 0.18; slab(g, 14 + i * 56, 38, 46, 114, ['#ff4a7c', '#ffd23c', '#4bb4e8'][(i + Math.floor(t / 18)) % 3]); g.globalAlpha = 1; }
+      bigStoyan(g, 'dance', t, 94, 152 - (Math.floor(t / 9) % 2) * 2, Math.floor(t / 72) % 2 ? -1 : 1, 2.5);
+      anklet(g, 74, 150, t);
+      for (let i = 0; i < 4; i++) g.drawImage(ART.note(), 20 + i * 44, 44 + Math.round(Math.sin(t * 0.08 + i * 2) * 7));
+    } });
+    drawText(g, 'ЛАЙВ 1: КЮЧЕК', 12, 39, { color: '#ffe36b', outline: INK });
+  } },
+  { n: 300, rate: () => 0.42, start() { playMusic('home'); }, draw(g, t) {
+    room(g, t, { ac: true, temp: 18 });
+    drawStoyan(g, 'sit', t, 62, 138, {});
+    put(g, annaSprite(t > 150 ? 0 : 3, -1), 128, 146);
+    slab(g, 150, 98, 2, 44, INK); slab(g, 145, 84, 12, 18, INK); slab(g, 146, 86, 10, 13, '#59d4ff'); // телефон на стойка
+    speech(g, t < 150 ? 'АЗ ВЕЧЕ СЪМ ИНФЛУЕНСЪР!' : 'ТИ СИ АРЕСТУВАН, СТОЯНЕ.', t < 150 ? 84 : 128, 90);
+    caption(g, t < 150 ? 'ДВА МЕСЕЦА ДОМАШЕН АРЕСТ. ВРЕМЕ Е ЗА КАРИЕРА.' : 'ЛАЙВ СУТРИН. ЛАЙВ НА ОБЯД. ЛАЙВ ДОКАТО СПИ.');
+  } },
+  { n: 420, clean: true, rate: () => 0.6, start() { playMusic('boss2'); }, step(t) { if (t % 36 === 9) sfx('whiff'); if (t % 108 === 60) sfx('crash'); }, draw(g, t) {
+    live(g, t, 4800 + t * 7, 'furious', { comments: SWORD_TALK, guest: () => {
+      const hit = Math.min(3, Math.floor((t + 48) / 108));
+      for (let i = 0; i < 3; i++) { const cut = i < hit; slab(g, 14 + i * 56, 38, 40, cut ? 40 + (i % 2) * 9 : 100, '#4a8c9c'); slab(g, 14 + i * 56, 38, 3, cut ? 40 : 100, '#6cb4c4'); if (cut) slab(g, 10 + i * 56, 146, 46, 6, '#3c7484'); }
+      bigStoyan(g, 'katana', t, 94, 152, 1, 2.5);
+      blade(g, t, 94, 152, 2);
+    } });
+    drawText(g, 'ЛАЙВ 2: КАТАНА', 12, 39, { color: '#ffe36b', outline: INK });
+  } },
+  { n: 420, clean: true, rate: () => 0.6, start() { playMusic('market'); }, step(t) { if (t % 70 === 10) sfx('yap'); if (t % 70 === 45) sfx('roar'); }, draw(g, t) {
+    live(g, t, 7700 + t * 5, 'furious', { comments: SHOUT_TALK, guest: () => {
+      const a = Math.floor(t / 70) % 2, j = t % 4 < 2 ? 1 : 0, L = ['КОЙ СРЯЗА ЩОРИТЕ?!', 'ИЗКУСТВО Е, БЕ!', 'А АЙРЯНА КОЙ ГО ИЗПИ?!', 'ЖЕГАТА!', 'МЕ-СЕЦИ! ЧАКАМ! ПИЦА!', 'НЕ МОГА ДО ВРАТАТА!'][Math.min(5, Math.floor(t / 70))];
+      drawPortrait(g, a ? 'furious' : 'angry', 14 + a * j, 68, { t });
+      g.drawImage(annaPortrait('shock'), 106 + (1 - a) * j, 68);
+      speech(g, L, 94, 62);
+      for (let i = 0; i < 5; i++) slab(g, 82 + hash2(i, t >> 3) * 20, 74 + i * 11, 7, 3, a ? '#ff4a3c' : '#ffd23c');
+    } });
+    drawText(g, 'ЛАЙВ 3: СЕМЕЕН', 12, 39, { color: '#ffe36b', outline: INK });
+  } },
+  // Омръзна му
+  { n: 330, rate: () => 0.45, start() { playMusic('home'); }, step(t) { if (t % 60 === 0) sfx('warn'); if (t === 230) sfx('roar'); }, draw(g, t) {
+    room(g, t, { ac: true, temp: 18 });
+    drawStoyan(g, t < 220 ? 'sit' : 'rage', t, t < 220 ? 62 : 120, t < 220 ? 138 : 146, { heat: t > 220 ? 4 : 1 });
+    if (t > 220) anklet(g, 117, 144, t * 3);
+    if (t < 220) { panelBox(g, 214, 40, 84, 60, '#4a5a6c'); drawText(g, 'ДЕН 64', 256, 46, { align: 'center', color: '#ffe36b' }); for (let i = 0; i < 32; i++) slab(g, 221 + (i % 16) * 4 + (i % 16 > 7 ? 4 : 0), 60 + (i >> 4) * 16, 2, 11, '#ffffff'); }
+    speech(g, t < 110 ? 'ВЧЕРА ГЛЕДАХ ПЕРАЛНЯТА.' : t < 220 ? 'ТЯ ПОНЕ СЕ ВЪРТИ.' : 'СТИГА! ИЗЛИЗАМ!', t < 220 ? 92 : 124, t < 220 ? 94 : 100);
+    caption(g, t < 220 ? 'ЕДИН ДЕН ДОРИ КЛИПКЛОП СВЪРШИ.' : 'И ТОГАВА МУ ОМРЪЗНА.');
+  } },
+  // Гривната
+  { n: 260, rate: () => 0.5, start() { playMusic('boss'); }, step(t) { if (t === 60 || t === 110) sfx('zap'); if (t === 160) sfx('crash'); }, draw(g, t) {
+    shakeAt(g, t > 160 && t < 190 ? 5 : 0, () => {
+      slab(g, -8, -8, VW + 16, VH + 16, '#6c4a34'); for (let y = 0; y < VH; y += 22) slab(g, 0, y, VW, 2, '#5a3a28');
+      slab(g, 134, -8, 54, 118, INK); slab(g, 137, -8, 48, 118, '#d8946c'); slab(g, 141, -8, 9, 118, '#f0b48c');
+      slab(g, 128, 106, 92, 32, INK); slab(g, 131, 106, 86, 28, '#d8946c'); slab(g, 128, 128, 96, 10, '#c8402c'); slab(g, 160, 108, 12, 22, '#e8604c');
+      const cut = t > 160, k = Math.max(0, t - 160);
+      for (const s of cut ? [-1, 1] : [0]) { const X = 128 + s * k * 1.6, Y = 60 - (s ? k * 1.4 - k * k * 0.05 : 0); slab(g, X, Y, s ? 34 : 66, 24, INK); slab(g, X + 2, Y + 2, s ? 30 : 62, 20, '#4a4f60'); if (s <= 0) { slab(g, X + 22, Y - 3, 20, 29, '#8a93a8'); slab(g, X + 28, Y + 7, 8, 8, cut ? '#3a1c18' : t % 20 < 10 ? '#ff3a2c' : '#5a1c18'); } }
+      if (!cut) { const a = t % 50 < 25 ? 5 : 0; slab(g, 194 - a, 58 - a, 70, 6, '#c8ccd8'); slab(g, 194 - a, 78 + a, 70, 6, '#a0a8b8'); slab(g, 262 - a, 54 - a, 60, 12, '#e8432f'); slab(g, 262 - a, 76 + a, 60, 12, '#e8432f'); }
+      if (cut && t < 215) drawText(g, 'ЩРАК!', 90, 30, { scale: 4, align: 'center', color: '#ffe36b', outline: INK });
+    });
+    caption(g, t < 160 ? 'НОЖИЦАТА ЗА ЛАМАРИНА НА ДЯДО МУ. НАЙ-СЕТНЕ.' : 'ГРИВНАТА СПРЯ ДА МИГА. ПОЛИЦИЯТА ЗАПОЧНА.');
+  } },
+  // Скокът от третия етаж
+  { n: 280, rate: (t) => (t > 60 && t < 150 ? 0.7 : 0.5), step(t) { if (t === 60) sfx('crash'); if (t === 70) sfx('jump'); if (t === 122) { sfx('crate'); } if (t === 142) sfx('stomp'); if (t === 200) sfx('honk'); }, draw(g, t) {
+    shakeAt(g, t > 121 && t < 160 ? 5 : 0, () => {
+      block(g, t, t > 60);
+      const k = t - 62;
+      if (k > 0 && k < 62) { const x = 142 + k * 1.2, y = 62 - k * 1.5 + k * k * 0.045; drawStoyan(g, k < 26 ? 'jump' : 'fall', t, x, Math.min(y, 146), {}); if (k < 46) speech(g, 'АЙДЕЕЕ!', x, y - 34); }
+      for (let i = 0; i < 9; i++) if (k > 0 && k < 70) slab(g, 142 + (hash2(i, 1) - 0.2) * k * 1.8, 48 + (hash2(i, 2) - 0.7) * k + k * k * 0.03, 3, 3, '#d8f4ff');
+      if (t < 124) put(g, grannySprite(0, -1), 262, 147);
+      else { put(g, grannySprite((t >> 3) % 2, -1), 262, 147); for (let i = 0; i < 14; i++) { const q = t - 124; slab(g, 216 + (hash2(i, 4) - 0.5) * Math.min(q, 40) * 2, Math.min(144, 120 - hash2(i, 5) * q * 1.4 + q * q * 0.05), 4, 4, i % 2 ? '#e8432f' : '#8dd66a'); } drawStoyan(g, 'hurt', t, 218, 147, {}); }
+      if (t > 160) speech(g, 'ДОМАТИТЕ МИ!', 262, 96);
+    });
+    caption(g, t < 62 ? 'ТРЕТИ ЕТАЖ. ТОЙ БЕШЕ СИГУРЕН, ЧЕ Е ПЪРВИ.' : t < 160 ? 'БЪЛГАРСКИЯТ СУПЕРГЕРОЙ НЕ НОСИ ПЕЛЕРИНА.' : 'ПРИЗЕМЯВАНЕТО БЕШЕ МЕКО. ЗА ДОМАТИТЕ НЕ.');
+  } },
+  // Един аспирин
+  { n: 420, rate: () => 0.45, start() { playMusic('basement'); }, step(t) { if (t % 70 === 1) sfx('honk'); if (t === 230) sfx('gulp'); if (t === 290) sfx('power'); }, draw(g, t) {
+    block(g, t, true);
+    siren(g, t);
+    const go = Math.max(0, t - 330);
+    drawStoyan(g, t < 230 ? 'hurt' : t < 290 ? 'wipe' : t < 330 ? 'win' : 'run', t, 150 + go * 2.4, 148, {});
+    if (t < 230) for (let i = 0; i < 3; i++) g.drawImage(ART.star(), Math.round(146 + Math.cos(t * 0.15 + i * 2.1) * 14), Math.round(104 + Math.sin(t * 0.15 + i * 2.1) * 3));
+    if (t > 120 && t < 255) { panelBox(g, 18, 40, 76, 62, '#e8f4fc'); slab(g, 42, 58, 28, 28, INK); slab(g, 44, 60, 24, 24, '#ffffff'); slab(g, 46, 71, 20, 2, '#b8c4d0'); drawText(g, 'АСПИРИН', 56, 46, { align: 'center', color: '#c8302c' }); drawText(g, '1 БР.', 56, 91, { align: 'center', color: INK }); }
+    if (t < 330) speech(g, t < 110 ? 'СЧУПИХ СИ ВСИЧКО. И ОЧИЛАТА.' : t < 230 ? 'НЯМА НУЖДА ОТ ЛЕКАР.' : 'КАТО НОВ!', 160, 104);
+    if (t > 200) put(g, copSprite((t >> 3) % 2, 1), Math.min(100, -30 + (t - 200) * 0.8), 148);
+    if (t > 260) speech(g, 'СТОЙ! ПОЛИЦИЯ!', clamp(-30 + (t - 200) * 0.8, 50, 100), 96);
+    caption(g, t < 230 ? 'ДВЕ РЕБРА, ЕДИН ГЛЕЗЕН И ЧЕСТТА МУ.' : 'ЕДИН АСПИРИН ОПРАВЯ ВСИЧКО. ТАКА Е ОТ КАЗАРМАТА.');
+  } },
+  // Самолетът
+  { n: 400, rate: () => 0.45, start() { playMusic('chase'); sfx('buzz'); }, step(t) { if (t === 200) sfx('bell'); }, draw(g, t) {
+    if (t < 170) {
+      drawBackground(g, 'night', t * 3, 20, t);
+      const x = 60 + t * 0.7, y = 76 + Math.sin(t * 0.05) * 6;
+      for (let i = 0; i < 12; i++) slab(g, x - i * 11 - (t % 11), y + 24, 6, 1, '#8890b8');
+      g.drawImage(planeSide(1), Math.round(x), Math.round(y));
+    } else {
+      slab(g, 0, 0, VW, VH, '#d8e0e8'); for (let i = 0; i < 4; i++) { slab(g, 20 + i * 80, 26, 40, 48, '#a8b4c4'); slab(g, 24 + i * 80, 30, 32, 40, '#1c2450'); slab(g, 30 + i * 80, 40 + (i * 7) % 20, 1, 1, '#ffffff'); }
+      slab(g, 0, 12, VW, 6, '#b0bcc8');
+      for (const x of [46, 126, 206]) { slab(g, x, 84, 30, 62, INK); slab(g, x + 1, 85, 28, 60, '#3c5cac'); slab(g, x + 4, 86, 22, 12, '#e8eef8'); slab(g, x + 20, 118, 34, 28, '#2c4484'); }
+      slab(g, 0, 146, VW, 40, '#5c6478');
+      drawStoyan(g, 'sit', t, 148, 142, {});
+      put(g, llamaSprite(0, -1), 236, 128);
+      g.drawImage(ART.banichka(), 172, 112);
+      say(g, [['s', 'ИМА ЛИ ВТОРА ПОРЦИЯ?'], ['s', 'А, АЗ СИ НОСЯ БАНИЧКИ.'], ['s', 'И ЕДНА ЛЮТЕНИЦА. ЗА ДОМАКИНИТЕ.']], t - 170, 76, { s: [160, 100] });
+    }
+    caption(g, t < 170 ? 'ПЪРВИЯТ ПОЛЕТ НАВЪН. ПОСОКА: КЪДЕТО ИМА БИЛЕТИ.' : 'БОГОТА, КОЛУМБИЯ. ЕДНА ПОСОКА, РЪЧЕН БАГАЖ: ЧОРАП.');
+  } },
+  { n: 260, rate: () => 0.5, start() { playMusic('bogota'); }, step(t) { if (t === 40) sfx('life'); }, draw(g, t) {
+    drawBackground(g, 'bogota', t * 0.3, 30, t);
+    slab(g, 0, 146, VW, 40, '#a08a7c'); slab(g, 0, 146, VW, 2, '#dccaba');
+    drawStoyan(g, t < 90 ? 'walk' : 'win', t, Math.min(150, 10 + t * 1.6), 148, {});
+    put(g, llamaSprite((t >> 4) % 2, -1), 250, 147);
+    g.drawImage(parrotSprite((t >> 2) % 2, -1), 214, 60 + Math.round(Math.sin(t * 0.07) * 6));
+    drawText(g, 'СВЯТ 3: СТОЯН В КОЛУМБИЯ', VW / 2, 26, { scale: 2, align: 'center', color: '#ffe36b', outline: INK });
+    if (t > 100) speech(g, 'ДОБЪР ДЕН! ОТ БЪЛГАРИЯ СЪМ!', 158, 108);
+    caption(g, 'НИКОЙ НЕ ГО ПОЗНАВА. ТОВА ЩЕ СЕ ПРОМЕНИ ДО ОБЯД.');
+  } },
+];
+class Intro3Scene extends Story {
+  constructor(game, { part = 0 } = {}) {
+    super(game, INTRO3, part);
+    this.canSkip = true;
+  }
+  finish() {
+    save.seenIntro3 = true;
+    storeSave();
+    this.game.go('play', { level: levelIndex(21) });
+  }
+}
+
+// --- Грешната маса
+function cafe(g, t) {
+  drawBackground(g, 'plaza', 60, 30, t);
+  slab(g, 0, 138, VW, 44, '#b48460'); slab(g, 0, 138, VW, 2, '#fadcb0');
+  slab(g, 176, 22, 134, 6, '#6c3c24'); for (let i = 0; i < 9; i++) slab(g, 176 + i * 15, 28, 15, 9, i % 2 ? '#fff4dc' : '#2f8a5c');
+}
+const goldenTable = (g, food) => { slab(g, 196, 116, 60, 5, INK); slab(g, 197, 117, 58, 3, '#d8a048'); slab(g, 224, 121, 5, 26, '#7a4c26'); if (food) for (let i = 0; i < 3; i++) { slab(g, 204 + i * 15, 111, 11, 5, INK); slab(g, 205 + i * 15, 112, 9, 3, '#ffd870'); } };
+const GANG_WHO = { s: [150, 100], d: [212, 82], b: [70, 92] };
+const GANG_STORY = [
+  { n: 420, rate: () => 0.42, start() { playMusic('bogota'); }, step(t) { if (t === 120 || t === 170) sfx('gulp'); }, draw(g, t) {
+    cafe(g, t);
+    put(g, donSprite(t > 315 ? 2 : 0, -1), 278);
+    goldenTable(g, t < 170);
+    drawStoyan(g, 'idle', t, Math.min(172, 40 + t * 1.6), 148, {});
+    say(g, [['s', 'СВОБОДНО ЛИ Е? БЛАГОДАРЯ!'], ['s', 'КАКВИ СА ТИЯ ПИТКИ? БЕЗ СИРЕНЕ?'], ['s', 'ЕТО ВИ ИСТИНСКА БАНИЧКА. ОТ ВЧЕРА Е.'], ['d', 'ТОВА... Е МОЯТА... МАСА!']], t, 105, { s: [150, 100], d: [220, 78] });
+    caption(g, t < 210 ? 'СТОЯН СЯДА НА ПЪРВАТА СВОБОДНА МАСА.' : 'МАСАТА НЕ Е СВОБОДНА. НИКОГА НЕ Е БИЛА.');
+  } },
+  { n: 420, rate: () => 0.42, start() { playMusic('basement'); }, draw(g, t) {
+    cafe(g, t);
+    slab(g, 0, 0, VW, VH, '#1a102060');
+    face(g, donPortrait(t > 210 ? 'mad' : 'smug'), 236, 30, '#c8402c');
+    drawText(g, 'ДОН МУСТАЧО', 268, 98, { align: 'center', color: '#ffe36b', outline: INK });
+    panelBox(g, 20, 30, 64, 64, '#3f7a6c'); drawPortrait(g, t > 315 ? 'shocked' : 'calm', 20, 30, { t });
+    speech(g, ['ТИ СИ ГОЛИЯТ ОТ ИНТЕРНЕТ! С КАТАНАТА!', 'ТИ ЛИ ПРАЩАШ КОНКУРЕНЦИЯТА?', 'ДА! ПОЧТИ ЧЕТИРИНАЙСЕТ ХИЛЯДИ ЛАЙКА!', 'ЗНАЧИ ИСКАШ МОЯ ЗЛАТЕН КЛИМАТИК!'][Math.min(3, Math.floor(t / 105))], Math.floor(t / 105) === 2 ? 126 : 194, Math.floor(t / 105) === 2 ? 126 : 122);
+    if (t > 315) { panelBox(g, 124, 40, 72, 44, '#ffe9a0'); g.drawImage(ART.goldAc(false), 128, 46, 64, 32); }
+    caption(g, t < 210 ? 'ДОНЪТ ДЪРЖИ ВСИЧКИЯ СТУД В БОГОТА.' : 'СТОЯН ЧУ САМО ЕДНА ДУМА: „КЛИМАТИК“.');
+  } },
+  { n: 300, rate: (t) => (t < 100 ? 0.45 : 0.6), start() { playMusic('boss3'); }, step(t) { if (t === 90) sfx('punch'); if (t === 100) sfx('crash'); if (t === 200) sfx('roar'); }, draw(g, t) {
+    shakeAt(g, t > 88 && t < 130 ? 6 : 0, () => {
+      cafe(g, t);
+      const k = Math.max(0, t - 90);
+      put(g, donSprite(t > 90 ? 6 : 0, -1, t > 90), 284);
+      if (t < 90) goldenTable(g, false); else for (let i = 0; i < 10; i++) slab(g, 224 + (hash2(i, 1) - 0.5) * Math.min(k, 60) * 2, Math.min(143, 118 - hash2(i, 2) * k * 1.6 + k * k * 0.05), 8, 4, '#d8a048');
+      for (const [i, x] of [[0, 40], [1, 82], [2, 236]]) { const hit = i === 1 && k > 0; if (hit) { if (k < 90) g.drawImage(banditSprite(3, 1, i), Math.round(62 - k * 1.6), Math.round(100 - k * 1.5 + k * k * 0.04)); } else put(g, banditSprite(t > 60 ? 2 : (t >> 4) % 2, x < 150 ? 1 : -1, i), x); }
+      drawStoyan(g, t < 70 ? 'idle' : t < 110 ? 'punch' : 'rage', t < 110 ? t - 70 : t, 138, 148, { dir: t < 130 ? -1 : 1, heat: 3 });
+      if (k > 10 && k < 90) { const q = hatSprite((t >> 2) % 2); g.drawImage(q, Math.round(90 - k), Math.round(80 - k)); }
+      if (k > 0 && k < 40) drawText(g, 'ФРАС!', 100, 50, { scale: 3, align: 'center', color: '#ffe36b', outline: INK });
+      if (t < 70) speech(g, 'РИЗАТА! КЪДЕ ТИ Е РИЗАТА, ГРИНГО?', 110, 90);
+      if (t > 200) speech(g, 'ХВАНЕТЕ ГООО!', 262, 84);
+    });
+    caption(g, t < 90 ? 'ИМА ВЪПРОСИ, КОИТО НЕ СЕ ЗАДАВАТ.' : t < 200 ? 'ЕДНА РИЗА ПО-КЪСНО.' : 'ВЕЧЕ ГО ПОЗНАВА ЦЯЛА БОГОТА.');
+  } },
+  { n: 210, rate: () => 0.55, start() { playMusic('chase'); }, draw(g, t) {
+    drawBackground(g, 'plaza', t * 4, 30, t);
+    slab(g, 0, 138, VW, 44, '#b48460'); slab(g, 0, 138, VW, 2, '#fadcb0');
+    drawStoyan(g, 'run', t, 200, 148, {});
+    for (let i = 0; i < 3; i++) put(g, banditSprite((t + i * 4 >> 3) % 2, 1, i), 26 + i * 40 + Math.sin(t * 0.05 + i) * 6);
+    speech(g, 'А СМЕТКАТА КОЙ ЩЕ Я ПЛАТИ?!', 210, 108);
+    caption(g, 'ЦЕЛТА: ЗЛАТНИЯТ КЛИМАТИК. ПРОБЛЕМЪТ: ВСИЧКИ ОСТАНАЛИ.');
+  } },
+];
+class GangScene extends Story {
+  constructor(game, args = {}) {
+    super(game, GANG_STORY, args.part || 0);
+    this.canSkip = true;
+    this.args = args;
+  }
+  finish() {
+    if (this.args.run) this.game.go('result', { level: this.args.level, run: this.args.run });
+    else this.game.go('map');
+  }
+}
+
+// --- „Говори Мартин“: на живо от верандата на хотела
+function studio(g, t) {
+  slab(g, 0, 0, 118, VH, '#3c2458'); for (let i = 0; i < 6; i++) slab(g, i * 22, 0, 9, 132, '#4a2e6c');
+  slab(g, 8, 22, 102, 26, INK); slab(g, 9, 23, 100, 24, '#c8302c'); drawText(g, 'ГОВОРИ МАРТИН', 59, 27, { align: 'center', color: '#ffe36b' }); drawText(g, 'ТОЙ ПИТА, ТИ ПЕЕШ', 59, 38, { align: 'center', color: '#ffffff' });
+  put(g, martinSprite(t % 240 > 170 ? 4 : 0, 1), 56, 130);
+  slab(g, 14, 112, 92, 34, INK); slab(g, 15, 113, 90, 32, '#e8a040'); slab(g, 12, 110, 96, 5, INK); slab(g, 13, 111, 94, 3, '#ffd890');
+  slab(g, 80, 98, 2, 12, INK); slab(g, 78, 92, 6, 7, '#8a93a8');
+  g.drawImage(ART.banichka(), 24, 101);
+}
+function veranda(g, t) {
+  drawBackground(g, 'hotel', 90, 10, t);
+  slab(g, 118, 0, 202, 10, '#e86a8c'); for (let i = 0; i < 13; i++) slab(g, 120 + i * 16, 10, 9, 6, '#ffaac0');
+  slab(g, 118, 140, 202, 44, '#dcb494'); slab(g, 118, 140, 202, 2, '#ffffff');
+  for (let x = 124; x < 320; x += 11) slab(g, x, 112, 4, 28, '#fff4e4');
+  slab(g, 118, 108, 202, 5, '#ffffff'); slab(g, 118, 112, 202, 1, '#d0a088');
+  slab(g, 266, 128, 32, 3, '#7a4c26'); slab(g, 280, 131, 4, 16, '#7a4c26'); g.drawImage(ART.umbrella(), 262, 66);
+  slab(g, 270, 120, 5, 8, '#ffb04a'); slab(g, 271, 117, 1, 4, '#ff4a7c');
+  slab(g, 284, 124, 10, 4, INK); slab(g, 285, 125, 8, 2, '#8a93a8');
+}
+// Цигара и дим; димът се издига и се разсейва
+function smoke(g, t, x, y) {
+  slab(g, x, y, 8, 3, INK); slab(g, x + 1, y + 1, 5, 1, '#ffffff'); slab(g, x + 6, y + 1, 2, 1, t % 60 < 34 ? '#ff8a3c' : '#c8402c');
+  for (let i = 0; i < 9; i++) { const k = (t + i * 13) % 117; g.globalAlpha = 0.5 * (1 - k / 117); const s = 2 + Math.floor(k / 26); slab(g, x + 8 + Math.sin(k * 0.06 + i) * (3 + k * 0.05), y - 2 - k * 0.55, s, s, '#ffffff'); g.globalAlpha = 1; }
+}
+function onAir(g, t, q, a, moodS, { smokeOn = true } = {}) {
+  veranda(g, t);
+  drawStoyan(g, 'sit', t, 206, 142, {});
+  if (smokeOn) smoke(g, t, 214, 121);
+  panelBox(g, 124, 22, 64, 64, '#3f7a6c'); drawPortrait(g, moodS, 124, 22, { t });
+  if (smokeOn) smoke(g, t + 40, 164, 72);
+  studio(g, t);
+  slab(g, 117, 0, 3, VH, INK);
+  slab(g, 252, 22, 60, 12, '#e8222c'); drawText(g, 'НА ЖИВО', 282, 24, { align: 'center', color: '#ffffff' });
+  drawText(g, 'БОГОТА', 282, 37, { align: 'center', color: '#ffffff', outline: INK });
+  if (q) speech(g, q, 92, 86);
+  if (a) speech(g, a, 216, 106);
+}
+const pickLine = (t, each, list) => list[Math.min(list.length - 1, Math.floor(t / each))];
+const SHOW3 = [
+  { n: 260, rate: () => 0.45, start() { playMusic('show'); }, step(t) { if (t === 30 || t === 60) sfx('warn'); if (t === 130) sfx('ok'); }, draw(g, t) {
+    drawBackground(g, 'hotel', 90, 10, t);
+    veranda(g, t);
+    drawStoyan(g, t < 130 ? 'idle' : 'sit', t, 206, 142, {});
+    if (t > 130) smoke(g, t, 214, 121);
+    speech(g, t < 130 ? 'МАРТИН?! ТОЗИ НОМЕР ОТКЪДЕ ГО ИМАШ?' : 'НА ЖИВО ЛИ? АМИ ДОБРЕ. МАЛКО.', 200, 98);
+    panelBox(g, 16, 30, 84, 70, '#4a5a6c'); g.drawImage(martinPortrait('sly'), 26 + (t < 130 && t % 6 < 3 ? 1 : 0), 34);
+    caption(g, t < 130 ? 'СТАЯ 305. СТОЯН ТЪКМО ЩЕШЕ ДА СЕДНЕ.' : 'НЕ МОЖЕ ДА ОТКАЖЕ НА КАМЕРА. ТОВА Е БОЛЕСТ.');
+  } },
+  { n: 460, rate: () => 0.4, draw(g, t) {
+    const [q, a] = pickLine(t, 115, [['СТОЯНЕ, КАК СИ?', ''], ['', 'ЧУДЕСНО! 24 ГРАДУСА И НИКАКЪВ ЗАКОН!'], ['А ЗА СИМОН КАКВО ЩЕ КАЖЕШ?', ''], ['', 'СИМОН?! ДЪРЖИ МЕ ДА НЕ СТАНА!']]);
+    onAir(g, t, q, a, t > 345 ? 'angry' : 'happy');
+    caption(g, t < 230 ? 'ЗРИТЕЛИТЕ: 312. ОТ ТЯХ ПОЛИЦАИ: 280.' : 'МАРТИН ЗНАЕ КЪДЕ ДА НАТИСНЕ.');
+  } },
+  { n: 575, rate: () => 0.4, step(t) { if (t === 345) sfx('roar'); }, draw(g, t) {
+    const a = pickLine(t, 115, ['ИЗКУПИ ВСИЧКИ КЛИМАТИЦИ!', 'ОТКРАДНА АННА! И НЕ Я ВЪРНА ИЗМИТА!', 'И КОЙ Е С ГРИВНА? АЗ!', 'ТОЙ ОЩЕ СИ ХОДИ С ТЕНИСКА!!!', 'ЩЕ МУ ПУСНА ПАРНОТО. ПРЕЗ ЮЛИ.']);
+    shakeAt(g, t > 345 && t < 400 ? 3 : 0, () => onAir(g, t, '', a, t > 230 ? 'furious' : 'angry'));
+    caption(g, t < 345 ? 'ОПЛАКВАНЕТО ПРОДЪЛЖИ ДВЕ ЦИГАРИ И ПОЛОВИНА.' : 'МАРТИН КИМА И ЗАПИСВА.');
+  } },
+  { n: 575, rate: () => 0.4, step(t) { if (t === 460) sfx('ok'); }, draw(g, t) {
+    const [q, a] = pickLine(t, 115, [['А ПОЛИЦИЯТА?', ''], ['', 'ПОЛИЦИЯТА? ТУК НЕ МОЖЕ ДА МЕ ХВАНЕ!'], ['', 'ДО БОГОТА НЯМА АВТОБУС. ПРОВЕРИХ.'], ['ХУБАВА ВЕРАНДА. КОЙ ХОТЕЛ Е?', ''], ['', '„ПАРАИСО“! ТРЕТИ ЕТАЖ! ПРЕПОРЪЧВАМ!']]);
+    onAir(g, t, q, a, 'happy');
+    if (t > 230 && t < 460) { drawText(g, 'ПИТА ПРОСТО ТАКА', 59, 54, { align: 'center', color: '#ffe36b' }); }
+    caption(g, t < 345 ? 'СТОЯН ОБЯСНЯВА ГЕОГРАФИЯТА.' : 'ТРИ ЕТАЖА. ПАК ТРИ. НЕ СИ ВЗЕ ПОУКА.');
+  } },
+  { n: 240, rate: () => 0.45, start() { playMusic('basement'); }, step(t) { if (t === 60) sfx('crate'); }, draw(g, t) {
+    veranda(g, t);
+    drawStoyan(g, t < 60 ? 'sit' : 'idle', t, 206, 142, {});
+    for (let i = 0; i < 2; i++) if (t > 40) put(g, banditSprite(t > 150 ? 2 : (t >> 3) % 2, -1, i), Math.max(262 + i * 30, 350 - t + i * 30), 146);
+    if (t > 60) speech(g, t < 150 ? 'ОТ РУМСЪРВИСА ЛИ СТЕ?' : 'ДОНЪТ СЪЩО ГЛЕДА ПРЕДАВАНЕТО!', t < 150 ? 200 : 230, 98);
+    caption(g, t < 60 ? 'КРАЙ НА ПРЕДАВАНЕТО.' : 'ОКАЗА СЕ, ЧЕ ИМА ЗРИТЕЛИ И В КОЛУМБИЯ.');
+  } },
+];
+class Show3Scene extends Story {
+  constructor(game, args = {}) {
+    super(game, SHOW3, args.part || 0);
+    this.canSkip = true;
+    this.args = args;
+  }
+  finish() {
+    if (this.args.run) this.game.go('result', { level: this.args.level, run: this.args.run });
+    else this.game.go('map');
+  }
+}
+
+// --- Финалът: арестът, самолетът обратно, килията
+function patio(g, t) {
+  drawBackground(g, 'hacienda', 60, 40, t);
+  slab(g, 0, 140, VW, 42, '#bc7c50'); slab(g, 0, 140, VW, 2, '#bce074');
+}
+function cell(g, t) {
+  slab(g, 0, 0, VW, VH, '#6c7078');
+  for (let y = 0; y < 132; y += 12) for (let x = (y / 12) % 2 ? -12 : 0; x < VW; x += 24) { slab(g, x, y, 23, 11, '#7c8088'); slab(g, x, y, 23, 1, '#8c9098'); }
+  slab(g, 0, 132, VW, 50, '#4c5058'); slab(g, 0, 132, VW, 2, '#3a3e46');
+  // Прозорче с решетка
+  slab(g, 214, 22, 56, 38, INK); slab(g, 217, 25, 50, 32, '#ffd890'); for (let i = 0; i < 4; i++) slab(g, 224 + i * 12, 22, 3, 38, INK);
+  g.globalAlpha = 0.14; for (let i = 0; i < 60; i++) slab(g, 208 - i * 1.6, 60 + i * 1.3, 60, 2, '#ffe8a0'); g.globalAlpha = 1;
+  // Нар и чертички
+  slab(g, 20, 112, 92, 6, INK); slab(g, 21, 113, 90, 4, '#8a93a8'); slab(g, 22, 107, 88, 6, '#9c8468'); slab(g, 22, 118, 3, 26, INK); slab(g, 106, 118, 3, 26, INK);
+  for (let i = 0; i < 9; i++) slab(g, 128 + i * 5, 44, 2, 9, '#d8dce4');
+  return t;
+}
+const cellBars = (g) => { for (let x = 6; x < VW; x += 30) { slab(g, x, 0, 6, VH, INK); slab(g, x + 1, 0, 3, VH, '#5a6278'); slab(g, x + 1, 0, 1, VH, '#8a93a8'); } };
+const ENDING3 = [
+  { n: 360, rate: () => 0.45, start() { playMusic('love'); }, step(t) { if (t === 230) { playMusic(''); sfx('honk'); } }, draw(g, t) {
+    patio(g, t);
+    put(g, donSprite(3, -1), 262, 148);
+    for (let i = 0; i < 3; i++) g.drawImage(ART.star(), Math.round(258 + Math.cos(t * 0.15 + i * 2.1) * 16), Math.round(88 + Math.sin(t * 0.15 + i * 2.1) * 3));
+    drawStoyan(g, t < 230 ? 'win' : 'idle', t, 120, 148, {});
+    g.drawImage(ART.goldAc(false), 88, 86 + Math.round(Math.sin(t * 0.1) * 2), 64, 32);
+    say(g, [['d', 'ТИ МИ СЧУПИ... МУСТАКА...'], ['s', 'ЗЛАТЕН Е! И ИМА РЕЖИМ „НОЩ“!'], ['s', 'КОЙ ЗВЪНИ ПО ТОВА ВРЕМЕ?']], t, 115, { s: [128, 84], d: [230, 86] });
+    if (t > 230) siren(g, t);
+    caption(g, t < 230 ? 'ДОНЪТ Е ПОБЕДЕН. КЛИМАТИКЪТ Е НА СТОЯН. ЗА ОСЕМ СЕКУНДИ.' : 'ТАЗИ СИРЕНА Я ЗНАЕ. ТЯ Е ОТ СОФИЯ.');
+  } },
+  { n: 460, rate: () => 0.42, start() { playMusic('basement'); }, step(t) { if (t % 80 === 1) sfx('honk'); if (t === 350) sfx('crate'); }, draw(g, t) {
+    patio(g, t);
+    siren(g, t);
+    put(g, donSprite(5, -1), 286, 148);
+    const p = Math.min(74, -20 + t * 1.6);
+    put(g, copSprite(t < 60 ? (t >> 3) % 2 : 2, 1), p, 148);
+    put(g, copSprite((t >> 4) % 2, -1), Math.max(188, 340 - t * 1.8), 148);
+    drawStoyan(g, t < 60 ? 'idle' : 'hurt', t, 130, 148, { heat: 2 });
+    say(g, [['p', 'ДОБЪР ДЕН, СТОЯНЕ. ПОЛИЦАЙ ПЕТРОВ.'], ['s', 'НО ДО ТУК НЯМА АВТОБУС!'], ['p', 'ИМА САМОЛЕТ. КОМАНДИРОВЪЧНИ СЪЩО.'], ['p', 'ГРИВНАТА СТРУВАШЕ 340 ЛЕВА!']], t, 115, { p: [116, 96], s: [148, 110] });
+    caption(g, t < 345 ? 'ПОЛИЦИЯТА ПАК ПРИСТИГА ТОЧНО НАКРАЯ.' : 'ЗЛАТНИЯТ КЛИМАТИК ОСТАВА В КОЛУМБИЯ. БОЛИ.');
+  } },
+  { n: 330, rate: () => 0.45, start() { playMusic('home'); sfx('buzz'); }, draw(g, t) {
+    if (t < 140) { drawBackground(g, 'night', 500 - t * 3, 20, t); g.drawImage(planeSide(-1), Math.round(210 - t * 0.8), Math.round(74 + Math.sin(t * 0.05) * 6)); }
+    else {
+      slab(g, 0, 0, VW, VH, '#d8e0e8'); for (let i = 0; i < 4; i++) { slab(g, 20 + i * 80, 26, 40, 48, '#a8b4c4'); slab(g, 24 + i * 80, 30, 32, 40, '#1c2450'); }
+      slab(g, 0, 146, VW, 40, '#5c6478');
+      for (const x of [66, 126, 186]) { slab(g, x, 84, 30, 62, INK); slab(g, x + 1, 85, 28, 60, '#3c5cac'); slab(g, x + 4, 86, 22, 12, '#e8eef8'); }
+      put(g, copSprite(0, 1), 96, 144); put(g, copSprite(0, -1), 216, 144);
+      drawStoyan(g, 'sit', t, 154, 142, {});
+      speech(g, t < 235 ? 'ПОНЕ ДО ПРОЗОРЕЦА ДА БЯХ.' : 'КОЙ МЕ ИЗДАДЕ? САМО 312 ДУШИ ЗНАЕХА!', 160, 100);
+    }
+    caption(g, t < 140 ? 'СЪЩИЯТ САМОЛЕТ. ОБРАТНАТА ПОСОКА.' : 'МЯСТО 14Б. ПО СРЕДАТА. ТОВА ВЕЧЕ Е НАКАЗАНИЕ.');
+  } },
+  { n: 460, rate: () => 0.42, start() { playMusic('prison'); sfx('land'); }, step(t) { if (t === 230) sfx('grumble'); }, draw(g, t) {
+    cell(g, t);
+    drawStoyan(g, 'sit', t, 66, 116, { heat: 2 });
+    put(g, grannySprite(0, -1), 176, 148);
+    cellBars(g);
+    say(g, [['s', 'А КЛИМАТИКЪТ КЪДЕ Е?'], ['b', 'НЯМА, БАБА. ИМА ПРОЗОРЧЕ.'], ['s', 'А ВИЕ ЗАЩО СТЕ ТУК?'], ['b', 'БАСТУН. ДЪЛГА ИСТОРИЯ.']], t, 115, { s: [90, 76], b: [190, 98] });
+    caption(g, t < 230 ? 'СОФИЯ. ЗАТВОРЪТ. 36 ГРАДУСА В КИЛИЯТА.' : 'СТОЯН Е В ЗАТВОРА. ТОЗИ ПЪТ БЕЗ ЛАЙВ.');
+  } },
+  // Кой изпя всичко
+  { n: 575, rate: () => 0.42, start() { playMusic('show'); }, step(t) { if (t === 230) sfx('warn'); }, draw(g, t) {
+    slab(g, 0, 0, VW, VH, '#4a5a6c'); for (let i = 0; i < 9; i++) slab(g, i * 38, 0, 18, 134, '#52647a');
+    slab(g, 0, 134, VW, 48, '#3a3f52');
+    drawText(g, 'РАЙОННО. ТРИ ДНИ ПО-РАНО.', VW / 2, 22, { align: 'center', color: '#ffe36b', outline: INK });
+    put(g, martinSprite(t > 345 ? 5 : 0, 1), 110, 142);
+    put(g, copSprite(0, -1), 214, 142);
+    slab(g, 134, 114, 58, 32, INK); slab(g, 135, 115, 56, 30, '#a86f38'); slab(g, 132, 112, 62, 4, '#e8b878');
+    for (let i = 0; i < (t < 345 ? 2 : 4); i++) g.drawImage(ART.banichka(), 138 + i * 12, 103);
+    if (t > 230) face(g, martinPortrait('sly'), 14, 36, '#c8a0d8');
+    say(g, [['p', 'И ТАКА, КЪДЕ Е ТОЙ?'], ['m', 'АЗ? НИЩО НЯМА ДА КАЖА!'], ['m', 'ХОТЕЛ „ПАРАИСО“, СТАЯ 305, ВЕРАНДАТА.'], ['p', 'ДВЕ БАНИЧКИ, КАКТО ВИНАГИ?'], ['m', 'ЧЕТИРИ. ИНФЛАЦИЯ.']], t, 115, { p: [214, 86], m: [142, 86] });
+    caption(g, t < 230 ? 'НЯКОЙ Е ИЗПЯЛ ВСИЧКО НА ПОЛИЦИЯТА.' : 'МАРТИН. РАЗБИРА СЕ, ЧЕ Е МАРТИН.');
+  } },
+  { n: 250, rate: (t) => (t < 90 ? 0.45 : 0.7), start() { playMusic(''); }, step(t) { if (t === 90) sfx('roar'); if (t === 180) sfx('crash'); }, draw(g, t) {
+    if (t < 90) { cell(g, t); drawStoyan(g, 'sit', t, 66, 116, { heat: 3 }); cellBars(g); g.drawImage(parrotSprite((t >> 3) % 2, -1), 236, 40); speech(g, 'МАРТИН! МАРТИН! ЧЕТИРИ БАНИЧКИ!', 206, 38); return caption(g, 'ПАПАГАЛЪТ БЕШЕ ДОЛЕТЯЛ ЧАК ОТ БОГОТА.'); }
+    shakeAt(g, 7, () => { slab(g, -8, -8, VW + 16, VH + 16, t % 8 < 4 ? '#c8402c' : '#e86a30'); drawPortrait(g, 'furious', 64, -6, { t, red: 1, scale: 3 }); });
+    cellBars(g);
+    drawText(g, 'МАРТИИИН!!!', VW / 2, 140, { scale: 3, align: 'center', color: '#ffe36b', outline: INK });
+  } },
+  // Намек за четвъртия свят
+  { n: 460, rate: () => 0.42, start() { playMusic('prison'); }, step(t) { if (t > 60 && t < 230 && t % 26 === 0) sfx('crate'); if (t === 250) sfx('honk'); if (t === 330) sfx('power'); }, draw(g, t) {
+    if (t < 230) {
+      cell(g, t);
+      slab(g, 0, 0, VW, VH, '#14183c70');
+      drawStoyan(g, 'crouch', t, 150, 148, {});
+      slab(g, 164, 138 + (t % 26 < 13 ? 2 : 0), 10, 2, '#e8eef8'); slab(g, 173, 136 + (t % 26 < 13 ? 2 : 0), 5, 5, '#c4ccda');
+      for (let i = 0; i < 7; i++) slab(g, 178 + hash2(i, t >> 3) * 22, 144 - hash2(i, 3) * 8, 4, 3, '#8c9098');
+      slab(g, 176, 145, 24, 5, INK);
+      speech(g, 'С ЛЪЖИЦА. КАТО ПО ФИЛМИТЕ.', 158, 106);
+      return caption(g, 'НОЩ ПЪРВА. ОСТАВАТ ЧЕТИРИНАЙСЕТ МЕТРА.');
+    }
+    drawBackground(g, 'night', 40, 30, t);
+    slab(g, 0, 140, VW, 42, '#3a3e4c'); slab(g, 20, 48, 118, 94, '#5c6070'); for (let i = 0; i < 6; i++) slab(g, 28 + i * 18, 62, 10, 12, i === 3 && t % 40 < 20 ? '#ffe08a' : '#20243c');
+    slab(g, 16, 42, 126, 7, '#4a4e5e');
+    g.drawImage(golfSide(), 196, 120); slab(g, 214, 124, 18, 9, '#141828'); slab(g, 235, 124, 22, 9, '#141828'); put(g, annaSprite(t % 60 < 30 ? 2 : 0, -1), 186, 146); if (t % 50 < 26) { g.globalAlpha = 0.25; for (let i = 0; i < 26; i++) slab(g, 268 + i * 2, 130 - i * 0.4, 2, 4 + i * 0.8, '#ffe8a0'); g.globalAlpha = 1; }
+    speech(g, 'СТОЯНЕ, НОСЯ АЙРЯН И ВЪЖЕ!', 196, 98);
+    if (t > 330) drawText(g, 'СВЯТ 4: СКОРО', VW / 2, 24, { scale: 3, align: 'center', color: '#ffe36b', outline: INK });
+    caption(g, 'НЯКОЙ ЧАКА ОТВЪН СЪС ЗАПАЛЕН ГОЛФ.');
+  } },
+];
+class Ending3Scene extends Story {
+  constructor(game, { part = 0 } = {}) {
+    super(game, ENDING3, part);
+    this.canSkip = true;
+  }
+  finish() {
+    save.finished3 = true;
+    storeSave();
+    this.game.go('credits', { three: true });
+  }
+}
+
 // ---- src/game/race.js
 // Гонка с Голфа: псевдо-3D път, трафик, препятствия, Симон отпред. Мерки: метри и кадри.
 
@@ -10366,11 +12128,15 @@ class DriveScene extends PlayScene {
 
 
 
-// Двата свята на картата: 20 нива, по 10 на страница
+
+// Трите свята на картата: 30 нива, по 10 на страница
 const NODES = [[30, 112], [70, 84], [40, 62], [92, 36], [138, 60], [126, 104], [178, 116], [222, 88], [206, 46], [280, 62],
-  [28, 62], [76, 34], [120, 56], [84, 82], [34, 104], [96, 116], [150, 104], [200, 110], [252, 90], [286, 62]];
+  [28, 62], [76, 34], [120, 56], [84, 82], [34, 104], [96, 116], [150, 104], [200, 110], [252, 90], [286, 62],
+  [32, 38], [80, 46], [48, 78], [30, 110], [88, 112], [120, 82], [140, 44], [186, 68], [226, 106], [282, 74]];
 const LANDS = ['#c9a878', '#6cb04a', '#e0b070', '#e89cc0', '#4a4a7c', '#6c6a74', '#54bcd4', '#b08878', '#7c8aa8', '#c8e8f8',
-  '#8c8a94', '#a8a49c', '#d8b8d0', '#c86c50', '#c8a468', '#7c4c9c', '#f0d890', '#5c6a5c', '#6c8ca0', '#8cc070'];
+  '#8c8a94', '#a8a49c', '#d8b8d0', '#c86c50', '#c8a468', '#7c4c9c', '#f0d890', '#5c6a5c', '#6c8ca0', '#8cc070',
+  '#a8b8c8', '#d88c74', '#e8b45c', '#7c7884', '#f0b4a0', '#a8bcc4', '#4c9c48', '#24744c', '#5c5468', '#c87c4c'];
+const HEADS = ['КЪМ КЛИМАТИКА', 'КЪМ СИМОН', 'КЪМ ДОНА'], MAP_SONGS = ['title', 'chase', 'bogota'];
 
 function mapCanvas(world) {
   const [c, g] = makeCanvas(VW, 136), P = NODES.slice(world * 10, world * 10 + 10);
@@ -10391,23 +12157,26 @@ function mapCanvas(world) {
   return c;
 }
 const ICONS = [() => grannySprite(0, 1), () => chickenSprite(0, 1, false), () => jarSprite(0), () => bearSprite(false, 0, 1), () => pigeonSprite(0, 1), () => martinSprite(2, 1), () => ART.umbrella(), () => managerSprite(0, 1), () => acSprite(), () => freonSprite(0, 1),
-  () => golfSide(), () => scooterSprite(0, 1), () => mimicSprite(1, 1), () => guardSprite(0, 1), () => dogSprite(0, 1), () => annaSprite(0, 1), () => gullSprite(1, 1), () => golfSide(true), () => droneSprite(0), () => simonSprite(0, 1)];
+  () => golfSide(), () => scooterSprite(0, 1), () => mimicSprite(1, 1), () => guardSprite(0, 1), () => dogSprite(0, 1), () => annaSprite(0, 1), () => gullSprite(1, 1), () => golfSide(true), () => droneSprite(0), () => simonSprite(0, 1),
+  () => planeSide(1), () => llamaSprite(0, 1), () => banditSprite(0, 1), () => kickerSprite(2, 1), () => ART.umbrella(), () => parrotSprite(0, 1), () => ART.barrel(0), () => frogSprite(0, 1), () => banditSprite(2, 1, 1), () => donSprite(0, 1)];
 
 class MapScene {
   constructor(game, { at, expand } = {}) {
     this.game = game;
     this.t = 0;
-    this.i = expand ? 10 : Math.min(at ?? save.unlocked - 1, save.unlocked - 1);
-    // Коя страница се вижда: 0 до 1, плъзга се плавно
-    this.pan = expand ? 0 : this.page;
+    // expand: номерът на новия свят, който се отваря след финала
+    this.i = expand ? expand * 10 : Math.min(at ?? save.unlocked - 1, save.unlocked - 1);
+    // Коя страница се вижда: 0 до 2, плъзга се плавно
+    this.pan = expand ? expand - 1 : this.page;
     this.wait = expand ? 200 : 0;
     [this.x, this.y] = NODES[this.i];
-    playMusic(this.page ? 'chase' : 'title');
+    playMusic(MAP_SONGS[this.page]);
   }
-  get page() { return this.i >= 10 ? 1 : 0; }
+  get page() { return Math.floor(this.i / 10); }
   start() {
     sfx('ok');
     if (this.i === 10 && !save.seenIntro2) this.game.go('intro2');
+    else if (this.i === 20 && !save.seenIntro3) this.game.go('intro3');
     else this.game.go('play', { level: levelIndex(this.i + 1) });
   }
   pick(to) {
@@ -10416,14 +12185,22 @@ class MapScene {
     this.i = to;
     if (this.page !== was) {
       [this.x, this.y] = NODES[to];
-      playMusic(this.page ? 'chase' : 'title');
+      playMusic(MAP_SONGS[this.page]);
     }
+  }
+  // Жълтите надписи горе: предишен и следващ свят
+  flip(d) {
+    const to = (this.page + d) * 10 + (d < 0 ? 9 : 0);
+    if (to < 0 || to >= 30) return;
+    if (to >= save.unlocked) return sfx('whiff');
+    sfx('move');
+    this.pick(to);
   }
   update() {
     this.t++;
     if (this.wait > 0) {
       if (--this.wait === 120) sfx('power');
-      if (this.wait < 120) this.pan += (1 - this.pan) * 0.05;
+      if (this.wait < 120) this.pan += (this.page - this.pan) * 0.05;
       return;
     }
     const p = input.pressed, [nx, ny] = NODES[this.i];
@@ -10433,7 +12210,7 @@ class MapScene {
     const d = p.right || p.up ? 1 : p.left || p.down ? -1 : 0;
     if (d) {
       const to = this.i + d;
-      if (to < 0 || to >= 20) return;
+      if (to < 0 || to >= 30) return;
       if (to >= save.unlocked) return sfx('whiff');
       this.pick(to);
       sfx('move');
@@ -10441,13 +12218,9 @@ class MapScene {
     if (p.jump || p.ok || p.shoot) return this.start();
     if (p.pause || backTapped()) return this.game.go('title');
     if (!input.tap) return;
-    // Докосване: ниво се пуска направо, жълтият надпис горе сменя света
-    if (tapIn(236, 0, 84, 26)) {
-      const to = this.page ? 9 : 10;
-      if (to >= save.unlocked) return sfx('whiff');
-      sfx('move');
-      return this.pick(to);
-    }
+    // Докосване: ниво се пуска направо, надписите горе сменят света
+    if (tapIn(258, 0, 62, 26)) return this.flip(1);
+    if (tapIn(194, 0, 62, 26)) return this.flip(-1);
     if (input.tap.y > 134) return this.start();
     let to = -1, near = 18;
     for (let i = this.page * 10; i < this.page * 10 + 10; i++) { const r = Math.hypot(input.tap.x - NODES[i][0], input.tap.y - NODES[i][1]); if (r < near) { near = r; to = i; } }
@@ -10458,7 +12231,7 @@ class MapScene {
   }
   draw(g) {
     const t = this.t;
-    for (const w of [0, 1]) {
+    for (const w of [0, 1, 2]) {
       const ox = Math.round((w - this.pan) * VW);
       if (Math.abs(ox) >= VW) continue;
       g.drawImage(cached('map' + w, () => mapCanvas(w)), ox, 0);
@@ -10474,11 +12247,11 @@ class MapScene {
     g.fillStyle = INK;
     g.fillRect(0, 0, VW, 21);
     if (!this.wait) drawStoyan(g, Math.abs(NODES[this.i][0] - this.x) > 3 ? 'run' : 'idle', t, Math.round(this.x + (this.page - this.pan) * VW), Math.round(this.y) - 8, { dir: this.dir || 1 });
-    drawText(g, this.page ? 'КЪМ СИМОН' : 'КЪМ КЛИМАТИКА', VW / 2 - 8, 7, { align: 'center', color: '#ffd23c' });
+    drawText(g, HEADS[this.page], 134, 7, { align: 'center', color: '#ffd23c' });
     drawBack(g);
     if (save.unlocked > 10) {
-      panelBox(g, 240, 4, 75, 14, '#3f7a6c');
-      drawText(g, this.page ? '← СВЯТ 1' : 'СВЯТ 2 →', 277, 8, { align: 'center', outline: INK });
+      if (this.page > 0) { panelBox(g, 197, 4, 56, 14, '#3f7a6c'); drawText(g, '← СВЯТ ' + this.page, 225, 8, { align: 'center', outline: INK }); }
+      if ((this.page + 1) * 10 < Math.min(30, save.unlocked)) { panelBox(g, 260, 4, 56, 14, '#3f7a6c'); drawText(g, `СВЯТ ${this.page + 2} →`, 288, 8, { align: 'center', outline: INK }); }
     }
     const D = LEVELS[levelIndex(this.i + 1)], L = save.levels[this.i + 1];
     g.fillStyle = INK;
@@ -10514,17 +12287,28 @@ const PARADE2 = [
   ['ЧИХУАХУА', (t) => dogSprite((t >> 3) % 2, -1)], ['КАШОН С КРАЧЕТА', (t) => mimicSprite(1 + ((t >> 3) % 2), -1)], ['ДРОН', (t) => droneSprite((t >> 1) % 2), 2], ['КРАДЛИВА ЧАЙКА', (t) => gullSprite((t >> 3) % 2, -1), 2],
   ['МАРТИН (ПАК ОТ НЕГО)', (t) => martinSprite(t % 160 < 80 ? 2 : 1, -1)], ['ГОЛФ 6', () => golfSide()], ['ПОЛИЦАЙ', () => copSprite(0, -1)], ['СИМОН', () => simonSprite(3, -1)], ['АННА', (t) => annaSprite((t >> 4) % 2, -1)], ['НОВИЯТ КЛИМАТИК', () => acSprite()],
 ];
+const PARADE3 = [
+  ['БАНДИТ С ШАПКА', (t) => banditSprite((t >> 4) % 2, -1)], ['ЛАМА', (t) => llamaSprite((t >> 3) % 2, -1)], ['ПАПАГАЛ ДОНОСНИК', (t) => parrotSprite((t >> 2) % 2, -1), 2], ['ХЛАПЕ С ТОПКА', (t) => kickerSprite((t >> 3) % 3, -1)],
+  ['ЖАБКА', (t) => frogSprite((t >> 4) % 2, -1), 1], ['КАЙМАН', (t) => caimanSprite((t >> 5) % 2, -1)], ['БЪЧВА КАФЕ', (t) => ART.barrel((t >> 2) % 8)], ['МАРТИН (СТАВА НАВИК)', (t) => martinSprite(t % 160 < 80 ? 4 : 1, -1)],
+  ['ДОН МУСТАЧО', (t) => donSprite(t % 160 < 80 ? 3 : 5, -1)], ['ПОЛИЦАЙ ПЕТРОВ', () => copSprite(0, -1)], ['САМОЛЕТЪТ', () => planeSide(-1), 2], ['ЗЛАТНИЯТ КЛИМАТИК', () => ART.goldAc(false)],
+];
 const GAP = 124;
 
 class CreditsScene {
-  constructor(game, { two = false } = {}) {
+  constructor(game, { two = false, three = false } = {}) {
     this.game = game;
     this.t = 0;
     this.two = two;
-    this.parade = two ? PARADE2 : PARADE;
-    playMusic(two ? 'chase' : 'title');
-    const st = save.stats, parts = Object.entries(save.levels).reduce((n, [id, l]) => n + (id > 10 === two ? l.parts.filter(Boolean).length : 0), 0);
-    this.lines = two ? [
+    this.three = three;
+    this.parade = three ? PARADE3 : two ? PARADE2 : PARADE;
+    playMusic(three ? 'bogota' : two ? 'chase' : 'title');
+    const st = save.stats, parts = Object.entries(save.levels).reduce((n, [id, l]) => n + (Math.ceil(id / 10) === (three ? 3 : two ? 2 : 1) ? l.parts.filter(Boolean).length : 0), 0);
+    this.lines = three ? [
+      ['СВЯТ 3: СТОЯН В КОЛУМБИЯ', '#ffd23c'], [''], ['В ГЛАВНАТА РОЛЯ', '#9ad8ff'], ['СТОЯН КОЛЕВ, ТУРИСТ'], [''], ['В РОЛЯТА НА МУСТАКА', '#9ad8ff'], ['ДОН МУСТАЧО'], [''],
+      ['ИЗПЯ ВСИЧКО НА ПОЛИЦИЯТА', '#9ad8ff'], ['МАРТИН, ЗА ЧЕТИРИ БАНИЧКИ'], [''], ['МЕДИЦИНСКИ ЕКИП', '#9ad8ff'], ['ЕДИН АСПИРИН'], [''], ['ТВОЯТ РЕЗУЛТАТ', '#9ad8ff'],
+      ['ВРЕМЕ  ' + fmtTime(st.time)], ['ПАДАНИЯ И ПРЕГРЯВАНИЯ  ' + st.deaths], ['НАМЕРЕНИ ЧАСТИ  ' + parts + ' ОТ 30'], [parts === 30 ? 'СТИГАТ И ЗА КЛИМАТИК В КИЛИЯТА!' : 'ОСТАНАЛИТЕ ЧАСТИ СА В КОЛУМБИЯ...', '#8dff9a'],
+      [''], ['НИТО ЕДНА ЛАМА НЕ Е ОБИДЕНА.'], ['ДОМАТИТЕ НА БАБА ПЕНА: ДА.'],
+    ] : two ? [
       ['СВЯТ 2: ЛЮБОВ И ФРЕОН', '#ffd23c'], [''], ['В ГЛАВНИТЕ РОЛИ', '#9ad8ff'], ['СТОЯН КОЛЕВ'], ['АННА ОТ КАСАТА'], [''], ['ИЗКУПИ ВСИЧКО', '#9ad8ff'], ['СИМОН'], [''],
       ['ПАК ИЗДАДЕ ВСИЧКО', '#9ad8ff'], ['МАРТИН. ТОЗИ ПЪТ БЕЗ БАНИЧКИ.'], [''], ['КАСКАДЬОР', '#9ad8ff'], ['ЕДИН ЧЕРЕН ГОЛФ 6'], [''], ['ТВОЯТ РЕЗУЛТАТ', '#9ad8ff'],
       ['ВРЕМЕ  ' + fmtTime(st.time)], ['ПАДАНИЯ И ПРЕГРЯВАНИЯ  ' + st.deaths], ['НАМЕРЕНИ ЧАСТИ  ' + parts + ' ОТ 30'], [parts === 30 ? 'ИМА ГИ И ЗА РЕЗЕРВЕН КЛИМАТИК!' : 'ОСТАНАЛИТЕ ЧАСТИ ТЕ ЧАКАТ...', '#8dff9a'],
@@ -10542,7 +12326,7 @@ class CreditsScene {
     const p = input.pressed;
     if (input.tap) this.fast = !this.fast;
     this.t += input.down.jump || input.down.right || (input.touch && this.fast) ? 4 : 1;
-    if (this.t > this.end + 60 && (p.jump || p.ok || p.pause || p.shoot || input.tap)) this.game.go(this.two ? 'title' : 'map', this.two ? {} : { expand: true });
+    if (this.t > this.end + 60 && (p.jump || p.ok || p.pause || p.shoot || input.tap)) this.game.go(this.three ? 'title' : 'map', this.three ? {} : { expand: this.two ? 2 : 1 });
   }
   draw(g) {
     const t = this.t;
@@ -10551,6 +12335,13 @@ class CreditsScene {
     g.fillRect(0, 0, VW, VH);
     if (t > this.end) {
       drawText(g, 'КРАЙ', VW / 2, 34, { scale: 5, align: 'center', color: '#ffd23c', outline: INK });
+      if (this.three) {
+        drawStoyan(g, 'sit', t, 150, 136, { heat: 2 });
+        for (let x = 104; x < 204; x += 14) { g.fillStyle = INK; g.fillRect(x, 84, 5, 60); g.fillStyle = '#8a93a8'; g.fillRect(x + 1, 84, 2, 60); }
+        g.drawImage(martinSprite(4, -1), 228, 92);
+        g.drawImage(llamaSprite((t >> 4) % 2, 1), 48, 116);
+        return drawText(g, '„Мартине, като изляза... Скоро. С лъжица.“', VW / 2, 158, { align: 'center', outline: INK });
+      }
       if (this.two) {
         drawStoyan(g, 'win', t, 140, 142, {});
         g.drawImage(annaSprite((t >> 4) % 2, -1), 160, 97);
@@ -10597,7 +12388,8 @@ class CreditsScene {
 
 
 
-const SCENES = { title: TitleScene, hero: HeroScene, play: PlayScene, result: ResultScene, over: OverScene, debug: DebugScene, intro: IntroScene, ending: EndingScene, map: MapScene, credits: CreditsScene, intro2: Intro2Scene, rescue: RescueScene, ending2: Ending2Scene };
+
+const SCENES = { title: TitleScene, hero: HeroScene, play: PlayScene, result: ResultScene, over: OverScene, debug: DebugScene, intro: IntroScene, ending: EndingScene, map: MapScene, credits: CreditsScene, intro2: Intro2Scene, rescue: RescueScene, ending2: Ending2Scene, intro3: Intro3Scene, gang: GangScene, show3: Show3Scene, ending3: Ending3Scene };
 const STEP = 1000 / 60;
 const params = new URLSearchParams(location.search);
 

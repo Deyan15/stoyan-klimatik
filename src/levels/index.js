@@ -18,8 +18,19 @@ import { LEVEL17 } from './level17.js';
 import { LEVEL18 } from './level18.js';
 import { LEVEL19 } from './level19.js';
 import { LEVEL20, ARENA2 } from './level20.js';
+import { LEVEL21 } from './level21.js';
+import { LEVEL22 } from './level22.js';
+import { LEVEL23 } from './level23.js';
+import { LEVEL24 } from './level24.js';
+import { LEVEL25 } from './level25.js';
+import { LEVEL26 } from './level26.js';
+import { LEVEL27 } from './level27.js';
+import { LEVEL28 } from './level28.js';
+import { LEVEL29 } from './level29.js';
+import { LEVEL30, ARENA3 } from './level30.js';
 
-// След ниво 10 и след ниво 20 стои битката с боса; на картата тя е част от нивото преди нея
+// След нива 10, 20 и 30 стои битката с боса; на картата тя е част от нивото преди нея
 export const LEVELS = [LEVEL1, LEVEL2, LEVEL3, LEVEL4, LEVEL5, LEVEL6, LEVEL7, LEVEL8, LEVEL9, LEVEL10, ARENA,
-  LEVEL11, LEVEL12, LEVEL13, LEVEL14, LEVEL15, LEVEL16, LEVEL17, LEVEL18, LEVEL19, LEVEL20, ARENA2];
-export const levelIndex = (id) => (id <= 10 ? id - 1 : id);
+  LEVEL11, LEVEL12, LEVEL13, LEVEL14, LEVEL15, LEVEL16, LEVEL17, LEVEL18, LEVEL19, LEVEL20, ARENA2,
+  LEVEL21, LEVEL22, LEVEL23, LEVEL24, LEVEL25, LEVEL26, LEVEL27, LEVEL28, LEVEL29, LEVEL30, ARENA3];
+export const levelIndex = (id) => id - 1 + Math.floor((id - 1) / 10);

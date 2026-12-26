@@ -91,7 +91,7 @@ export function recordLevel(level, run) {
   const id = LEVELS[level].id, old = save.levels[id] || { parts: [false, false, false], time: Infinity };
   save.levels[id] = { done: true, parts: old.parts.map((v, i) => v || !!run.parts[i]), time: Math.min(old.time || Infinity, run.time) };
   save.stats.time += run.time;
-  save.unlocked = Math.max(save.unlocked, Math.min(id + 1, 20));
+  save.unlocked = Math.max(save.unlocked, Math.min(id + 1, 30));
   storeSave();
 }
 
@@ -154,7 +154,7 @@ export function drawBack(g, label = 'НАЗАД') {
   drawText(g, label, 30, 8, { align: 'center', outline: INK });
 }
 export const backTapped = () => tapIn(0, 0, 62, 26);
-const ANIM_NAMES = { idle: 'СТОИ', wipe: 'БЪРШЕ ПОТ', walk: 'ХОДИ', run: 'ТИЧА', jump: 'СКАЧА', fall: 'ПАДА', wall: 'НА СТЕНА', punch: 'УДРЯ', shoot: 'ДИСТАНЦИОННО', slide: 'ПЛЪЗГА СЕ', crouch: 'КЛЯКА', crawl: 'ПЪЛЗИ', swim: 'ПЛУВА', hurt: 'ОХ', rage: 'ЯРОСТ', win: 'ПОБЕДА', sit: 'СЕДИ', hug: 'ПРЕГРЪЩА' };
+const ANIM_NAMES = { idle: 'СТОИ', wipe: 'БЪРШЕ ПОТ', walk: 'ХОДИ', run: 'ТИЧА', jump: 'СКАЧА', fall: 'ПАДА', wall: 'НА СТЕНА', punch: 'УДРЯ', shoot: 'ДИСТАНЦИОННО', slide: 'ПЛЪЗГА СЕ', crouch: 'КЛЯКА', crawl: 'ПЪЛЗИ', swim: 'ПЛУВА', hurt: 'ОХ', rage: 'ЯРОСТ', win: 'ПОБЕДА', sit: 'СЕДИ', hug: 'ПРЕГРЪЩА', dance: 'ТАНЦУВА', katana: 'КАТАНА' };
 export class HeroScene {
   constructor(game) {
     this.game = game;
@@ -320,7 +320,7 @@ export class PlayScene {
     g.fillRect(0, 90 - h / 2, VW, h);
     if (k < 1) return;
     drawPortrait(g, 'angry', 26, 68, { t: this.t });
-    drawText(g, this.def.boss ? 'ПОСЛЕДНА БИТКА' : (this.def.id > 10 ? 'СВЯТ 2, НИВО ' + (this.def.id - 10) : 'НИВО ' + this.def.id), 108, 60, { color: '#ffe36b', outline: INK });
+    drawText(g, this.def.boss ? 'ПОСЛЕДНА БИТКА' : (this.def.id > 10 ? `СВЯТ ${Math.ceil(this.def.id / 10)}, НИВО ${((this.def.id - 1) % 10) + 1}` : 'НИВО ' + this.def.id), 108, 60, { color: '#ffe36b', outline: INK });
     wrapText(this.def.name, 96).forEach((l, i) => drawText(g, l, 108, 74 + i * 17, { scale: 2, outline: INK }));
     drawText(g, this.def.intro, 108, 116, { color: '#ffe9d0', outline: INK });
   }
@@ -390,16 +390,16 @@ export class OverScene {
   }
 }
 
-const DEBUG_SCENES = [['НАЧАЛО', 'intro'], ['МАРТИН ЗВЪНИ', 'intro', { part: 2 }], ['КРАЖБАТА', 'intro', { part: 3 }], ['ЯРОСТ', 'intro', { part: 5 }], ['КАРТА', 'map'], ['ПРЕГРЪДКА', 'ending'], ['У ДОМА', 'ending', { part: 2 }], ['НА ЖИВО', 'ending', { part: 3 }], ['КИРКАТА', 'ending', { part: 5 }], ['ТИШИНА', 'ending', { part: 6 }], ['НАДПИСИ', 'credits'], ['СВЯТ 2', 'intro2'], ['МАГАЗИНЪТ', 'intro2', { part: 3 }], ['СПАСЯВАНЕ', 'rescue'], ['ФИНАЛ 2', 'ending2'], ['НАДПИСИ 2', 'credits', { two: true }], ['ГЕРОЙ', 'hero']];
+const DEBUG_SCENES = [['НАЧАЛО', 'intro'], ['МАРТИН ЗВЪНИ', 'intro', { part: 2 }], ['КРАЖБАТА', 'intro', { part: 3 }], ['ЯРОСТ', 'intro', { part: 5 }], ['КАРТА', 'map'], ['ПРЕГРЪДКА', 'ending'], ['У ДОМА', 'ending', { part: 2 }], ['НА ЖИВО', 'ending', { part: 3 }], ['КИРКАТА', 'ending', { part: 5 }], ['ТИШИНА', 'ending', { part: 6 }], ['НАДПИСИ', 'credits'], ['СВЯТ 2', 'intro2'], ['МАГАЗИНЪТ', 'intro2', { part: 3 }], ['СПАСЯВАНЕ', 'rescue'], ['ФИНАЛ 2', 'ending2'], ['НАДПИСИ 2', 'credits', { two: true }], ['СВЯТ 3', 'intro3'], ['СКОКЪТ', 'intro3', { part: 6 }], ['ГАНГСТЕРИТЕ', 'gang'], ['ГОВОРИ МАРТИН', 'show3'], ['ФИНАЛ 3', 'ending3'], ['ЗАТВОРЪТ', 'ending3', { part: 3 }], ['НАДПИСИ 3', 'credits', { three: true }], ['ГЕРОЙ', 'hero']];
 export class DebugScene {
   constructor(game) {
     this.t = 0;
     this.lv = this.ph = this.sc = 0;
     this.menu = new Menu([
-      { label: 'НИВО', get: () => `← ${this.lv + 1} →`, set: (d) => (this.lv = (this.lv + d + 20) % 20), act: () => game.go('play', { level: levelIndex(this.lv + 1) }) },
-      { label: 'БОС ФАЗА', get: () => `← ${this.ph + 1} →`, set: (d) => (this.ph = (this.ph + d + 7) % 7), act: () => game.go('play', { level: this.ph < 3 ? 10 : 21, run: { ...newRun(), phase: this.ph < 3 ? this.ph : this.ph - 3 } }) },
+      { label: 'НИВО', get: () => `← ${this.lv + 1} →`, set: (d) => (this.lv = (this.lv + d + 30) % 30), act: () => game.go('play', { level: levelIndex(this.lv + 1) }) },
+      { label: 'БОС ФАЗА', get: () => `← ${this.ph + 1} →`, set: (d) => (this.ph = (this.ph + d + 11) % 11), act: () => game.go('play', { level: this.ph < 3 ? 10 : this.ph < 7 ? 21 : 32, run: { ...newRun(), phase: this.ph < 3 ? this.ph : (this.ph - 3) % 4 } }) },
       { label: 'СЦЕНА', get: () => `← ${DEBUG_SCENES[this.sc][0]} →`, set: (d) => (this.sc = (this.sc + d + DEBUG_SCENES.length) % DEBUG_SCENES.length), act: () => game.go(DEBUG_SCENES[this.sc][1], DEBUG_SCENES[this.sc][2]) },
-      { label: 'ОТКЛЮЧИ КАРТАТА', act: () => { save.unlocked = 20; } },
+      { label: 'ОТКЛЮЧИ КАРТАТА', act: () => { save.unlocked = 30; } },
       { label: 'НЕУЯЗВИМ', get: () => (game.god ? 'ДА' : 'НЕ'), set: () => (game.god = !game.god) },
       { label: 'КУТИИ', get: () => (game.boxes ? 'ДА' : 'НЕ'), set: () => (game.boxes = !game.boxes) },
       { label: 'НАЗАД', act: () => game.go('title') },

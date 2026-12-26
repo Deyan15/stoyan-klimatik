@@ -6,7 +6,7 @@ const OPEN = (ch) => !'#BJNm{}45'.includes(ch);
 // Облик на земята и блоковете за всеки свят:
 // g = [почва, светла, тъмна, ръб, отгоре, отгоре светло, отгоре тъмно, камък], grass = трева
 // hues = [основа, тъмно, светло, фуга], cap = покрив [основа, светло, тъмно]
-const SKINS = {
+export const SKINS = {
   panel: { g: ['#8a5638', '#a66e48', '#6d4029', '#4d2e20', '#c9bda8', '#f2e8d2', '#978a7c', '#b8a48c'], win: true, cap: ['#7d7280', '#b9aeb8', '#3a2c34'], hues: [['#d9b48f', '#c49a74', '#f0d2ae', '#8c6a52'], ['#a9c0bd', '#8da6a4', '#cbdcd6', '#637a7a'], ['#d9c27c', '#c0a862', '#f0dea2', '#877240']] },
   village: { grass: true, g: ['#7a4c2c', '#98643c', '#5e3820', '#40261a', '#62a838', '#a4dc58', '#3f7a28', '#a89880'], brick: true, cap: ['#b8472c', '#e87a50', '#7a2a1c'], hues: [['#e8dcc4', '#ccbca0', '#faf2e0', '#a08c70'], ['#c8986a', '#a87a50', '#e4bc90', '#7c5434']] },
   market: { g: ['#7c6a60', '#94807a', '#5e5048', '#3e3430', '#b8a08c', '#e4d0b8', '#8a7464', '#a08c80'], win: true, cap: ['#c8402c', '#ff8a6a', '#7a2018'], hues: [['#e0c090', '#c4a274', '#f6dcb4', '#94744c'], ['#c89c94', '#a87c76', '#e4c0b6', '#7c5450']] },
@@ -157,7 +157,7 @@ function balconyTile(left, right) {
   return c;
 }
 // Задна стена на изкопи и басейни
-const PITS = { panel: '#6b4636', village: '#6b4636', market: '#5c4c44', factory: '#5e2e50', train: '#1c1826', basement: '#36343e', aqua: '#4c9cb4', tower: '#4c3c40', store: '#30384a', castle: '#3c6494', jam: '#4a4450', mall: '#6c5474', gym: '#4c3c44', site: '#7c5c40', club: '#3a2058', beach: '#a88050', port: '#44505c', villa: '#6c5038' };
+export const PITS = { panel: '#6b4636', village: '#6b4636', market: '#5c4c44', factory: '#5e2e50', train: '#1c1826', basement: '#36343e', aqua: '#4c9cb4', tower: '#4c3c40', store: '#30384a', castle: '#3c6494', jam: '#4a4450', mall: '#6c5474', gym: '#4c3c44', site: '#7c5c40', club: '#3a2058', beach: '#a88050', port: '#44505c', villa: '#6c5038' };
 function pitTile(depth, v, theme) {
   const [c, g] = makeCanvas(TILE, TILE);
   const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
@@ -177,7 +177,7 @@ function jellyTile(l, r_, v) {
   for (const [on, x, d] of [[l, 0, 1], [r_, 15, -1]]) if (on) { px(x, 0, 1, 16, '#1c6a30'); for (let y = 0; y < 16; y += 1) px(x + d, y, d > 0 ? 1 + ((y + v) % 5 > 2) : 1, 1, '#c8ffc8'); }
   return c;
 }
-const BOUNCE = { village: ['#e8b838', '#ffe07a', '#a87818'], factory: ['#ff5a8a', '#ffb0c8', '#b82858'], aqua: ['#ff8a4a', '#ffd0a4', '#c04c18'] };
+export const BOUNCE = { village: ['#e8b838', '#ffe07a', '#a87818'], factory: ['#ff5a8a', '#ffb0c8', '#b82858'], aqua: ['#ff8a4a', '#ffd0a4', '#c04c18'] };
 function bounceTile(theme, up, l, r_, v) {
   const [c, g] = makeCanvas(TILE, TILE), [base, hi, lo] = BOUNCE[theme] || BOUNCE.factory;
   const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
@@ -221,7 +221,7 @@ function spikeTile(theme) {
     }
   return c;
 }
-const BACKS = { train: ['#1e1a2c', '#14101e', '#2a2438'], factory: ['#6c3c64', '#583050', '#7c4a74'], basement: ['#2c2a34', '#201e28', '#38363f'], store: ['#2c3448', '#222838', '#363f56'], castle: ['#3c5c94', '#30497a', '#4a6ca8'], tower: ['#54444c', '#443640', '#604e56'], aqua: ['#2a7c94', '#206478', '#3a90a8'], village: ['#5c4030', '#4a3224', '#6c4c3a'] };
+export const BACKS = { train: ['#1e1a2c', '#14101e', '#2a2438'], factory: ['#6c3c64', '#583050', '#7c4a74'], basement: ['#2c2a34', '#201e28', '#38363f'], store: ['#2c3448', '#222838', '#363f56'], castle: ['#3c5c94', '#30497a', '#4a6ca8'], tower: ['#54444c', '#443640', '#604e56'], aqua: ['#2a7c94', '#206478', '#3a90a8'], village: ['#5c4030', '#4a3224', '#6c4c3a'] };
 function backTile(v, up, theme) {
   const [c, g] = makeCanvas(TILE, TILE);
   const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
