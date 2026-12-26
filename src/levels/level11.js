@@ -4,9 +4,9 @@ export const LEVEL11 = {
   outro: 'СИМОН ЗАВИ В ЗАДРЪСТВАНЕТО!',
   drive: {
     len: 3600, lose: 230,
-    track: [[40], [34, 1.6], [20], [40, -2.2], [26, 0, 0.9], [34, 2.6], [18], [30, -1.4, -0.7], [30, 1.8], [22, 0, 1.2], [44, -2.8], [24], [36, 2, 0.6], [30, -2]],
-    plan: ['holes', 'cars', 'cones', 'slick', 'zebra', 'cars', 'fix', 'front', 'works2', 'holes', 'tram', 'cars', 'zebra', 'cones', 'front', 'slick', 'fix', 'works2', 'tram'],
-    throws: ['box', 'tire', 'papers', 'slick', 'box', 'ac'],
+    track: [[40], [34, 1.2], [20], [40, -1.6], [26, 0, 0.7], [34, 1.8], [18], [30, -1.1, -0.5], [30, 1.4], [22, 0, 0.9], [44, -1.9], [24], [36, 1.5, 0.5], [30, -1.5]],
+    plan: ['hole', 'car', 'works', 'zebra', 'fix', 'tram', 'slick', 'car', 'works', 'fix', 'hole', 'tram'],
+    throws: ['box', 'tire', 'ac'],
     parts: [[820, -0.66], [1980, 0.66], [3050, 0]],
   },
 };

@@ -4,9 +4,9 @@ export const LEVEL18 = {
   outro: 'СИМОН ИЗБЯГА КЪМ ПРИСТАНИЩЕТО!',
   drive: {
     night: true, truck: 14, lose: 240,
-    track: [[50], [34, 1.6], [16], [4, 0, 0, 'lip'], [6, 0, 0, 'gap'], [30], [30, -2, 0.6], [44, 1.2, 0, 'tunnel'], [24], [34, 2.4], [14], [4, 0, 0, 'lip'], [7, 0, 0, 'gap'], [34], [30, -2.4], [24, 0, 1], [40, -1, 0, 'tunnel'], [30, 2]],
-    plan: ['cars', 'thug', 'holes', 'trucks', 'radar', 'cones', 'thug', 'fix', 'trucks', 'works2', 'cars', 'slick', 'thug', 'radar', 'holes', 'fix'],
-    throws: ['ac', 'box', 'ac', 'papers', 'tire'],
-    parts: [[560, 0.66], [1300, -0.66], [2100, 0.66]],
+    track: [[50], [34, 1.2], [16], [4, 0, 0, 'lip'], [6, 0, 0, 'gap'], [30], [30, -1.5, 0.5], [44, 0.9, 0, 'tunnel'], [24], [34, 1.7], [14], [4, 0, 0, 'lip'], [7, 0, 0, 'gap'], [34], [30, -1.7], [24, 0, 0.8], [40, -0.8, 0, 'tunnel'], [30, 1.5]],
+    plan: ['car', 'hole', 'truck', 'fix', 'works', 'car', 'slick', 'fix', 'truck'],
+    throws: ['ac', 'box', 'tire'],
+    parts: [[400, 0.66], [900, -0.66], [1350, 0.66]],
   },
 };

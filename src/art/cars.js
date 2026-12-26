@@ -80,23 +80,14 @@ export const truckRear = (hurt, f) => once(`truckR${hurt}${f}`, () => {
   return p.outline('#14121a').canvas({});
 });
 const CAR_COLS = [['#e8b040', '#ffd878', '#a87420'], ['#4a8ac8', '#84bcec', '#2c5c90'], ['#c84a3c', '#f0887c', '#8a2c24'], ['#6cac5c', '#a4d890', '#447838'], ['#d8dce8', '#ffffff', '#9098a8']];
-export const trafficRear = (n, front = false) => once(`traf${n}${front}`, () => {
+export const trafficRear = (n) => once(`traf${n % 5}`, () => {
   const [b, hi, dk] = CAR_COLS[n % 5], W = 50, H = 38, p = new Pix(W, H);
   wheels(p, W, H - 1);
   for (let y = 2; y < 16; y++) { const k = (y - 2) / 14; p.rect(12 - k * 5, y, W - 24 + k * 10, 1, y < 4 ? hi : b); }
   p.rect(12, 5, W - 24, 9, '#4c6880').rect(12, 5, W - 24, 3, '#8cb0c8').rect(4, 15, W - 8, 14, b).rect(5, 15, W - 10, 1, hi).rect(3, 27, W - 6, 5, dk);
-  for (const x of [5, W - 12]) p.rect(x, 18, 7, 6, front ? '#fff6c0' : '#c8242c').rect(x + 1, 19, 3, 3, front ? '#ffffff' : '#ff8a7a');
-  if (front) p.rect(15, 19, W - 30, 5, '#2a2836'); else if (n % 5 === 1) for (let k = 0; k < 3; k++) p.rect(14 + k * 8, -1, 7, 4, ['#e8432f', '#6cb04a', '#ffd23c'][k]);
-  return carPlate(p.outline('#14121a').canvas({}), 5, 25, front ? 27 : 20);
-});
-// Черната кола на охраната
-export const thugRear = (f) => once('thug' + f, () => {
-  const W = 56, H = 40, p = new Pix(W, H);
-  wheels(p, W, H - 1);
-  for (let y = 3; y < 17; y++) { const k = (y - 3) / 14; p.rect(13 - k * 6, y, W - 26 + k * 12, 1, y < 5 ? '#4a4c60' : '#16161e'); }
-  p.rect(13, 6, W - 26, 9, '#2c3040').rect(18, 7, 7, 8, '#dca07c').rect(31, 7, 7, 8, '#dca07c').rect(17, 9, 9, 2, '#0a0a10').rect(30, 9, 9, 2, '#0a0a10');
-  p.rect(3, 16, W - 6, 15, '#1c1c26').rect(4, 16, W - 8, 1, '#5c6078').rect(5, 20, 16, 3, f ? '#ff4a3c' : '#8a1c20').rect(W - 21, 20, 16, 3, f ? '#ff4a3c' : '#8a1c20').rect(3, 30, W - 6, 4, '#0e0e14');
-  return carPlate(p.outline('#0a0910').canvas({}), 5, 28, 24);
+  for (const x of [5, W - 12]) p.rect(x, 18, 7, 6, '#c8242c').rect(x + 1, 19, 3, 3, '#ff8a7a');
+  if (n % 5 === 1) for (let k = 0; k < 3; k++) p.rect(14 + k * 8, -1, 7, 4, ['#e8432f', '#6cb04a', '#ffd23c'][k]);
+  return carPlate(p.outline('#14121a').canvas({}), 5, 25, 20);
 });
 export const tramRear = () => once('tram', () => {
   const W = 66, H = 88, p = new Pix(W, H).rect(28, 0, 10, 4, '#5a6278').rect(4, 4, W - 8, 74, '#e8a828').rect(4, 4, W - 8, 4, '#ffd878').rect(4, 46, W - 8, 32, '#c8402c').rect(4, 46, W - 8, 2, '#ffe8c8').rect(10, 14, W - 20, 26, '#4c6880').rect(10, 14, W - 20, 8, '#8cb0c8').rect(8, 60, 9, 7, '#ff8a7a').rect(W - 17, 60, 9, 7, '#ff8a7a').rect(6, 78, W - 12, 7, '#2a2836');
@@ -134,12 +125,10 @@ export const roadThing = (kind, t = 0) => {
   if (kind === 'box') return ART.dropBox();
   if (kind === 'ac') return ART.smallAc(false);
   if (kind === 'tire') return P('tire' + f, 20, 20, (p) => { for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) { const r = Math.hypot(x, y); if (r < 9.3 && r > 3.6) p.set(10 + x, 10 + y, Math.floor(Math.atan2(y, x) * 2 + f) % 2 ? '#2a2836' : '#4a4858'); } });
-  if (kind === 'papers') return P('papers' + f, 22, 16, (p) => { for (let i = 0; i < 6; i++) p.rect(1 + ((i * 7 + f * 3) % 14), 1 + ((i * 5) % 9), 7, 5, i % 2 ? '#ffffff' : '#e4e0d4').rect(2 + ((i * 7 + f * 3) % 14), 3 + ((i * 5) % 9), 5, 1, '#8a93a8'); });
   if (kind === 'nitro') return P('nitro', 18, 26, (p) => { p.rect(6, 0, 6, 4, '#c4ccda').rect(3, 4, 12, 21, '#2f6fd8').rect(4, 5, 3, 18, '#8cc0ff').rect(3, 12, 12, 6, '#ffffff').rect(8, 13, 3, 4, '#ff7a2c'); });
   if (kind === 'wrench') return P('wrench', 20, 20, (p) => { p.limb(5, 15, 14, 6, 4, 4, '#dce2ec', '#a0a8bc', '#6c7488').rect(12, 1, 3, 5, '#a0a8bc').rect(16, 5, 4, 3, '#a0a8bc').rect(2, 14, 4, 4, '#a0a8bc'); });
   if (kind === 'coin') return ART.coin((t >> 3) % 4);
   if (kind === 'ramp') return P('ramp', 76, 26, (p) => { for (let y = 0; y < 24; y++) p.rect(8 - y * 0.3, y + 1, 60 + y * 0.6, 1, y % 8 < 4 ? '#ffd23c' : '#3a3444'); for (let k = 0; k < 3; k++) for (let i = 0; i < 6; i++) p.rect(38 - i * 3, 4 + k * 7 + i * 0.6, i * 6 + 2, 1, '#ff7a2c'); });
-  if (kind === 'radar') return P('radar' + f, 34, 70, (p) => { p.rect(15, 22, 4, 48, '#8a93a8').rect(5, 2, 24, 20, '#e8ecf4').rect(8, 5, 18, 10, '#2a2836').rect(12, 6, 9, 8, f ? '#8ff0ff' : '#3c5c78').rect(8, 17, 18, 3, '#2f5aa0'); });
   if (kind === 'zebra') return ART.sign();
   if (kind === 'slipper') return ART.foeSlipper((t >> 2) % 4);
   if (kind.startsWith('part')) return ART.part(+kind[4]);
